@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkScan{0%{transform:translateY(-34px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes pkShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+@keyframes pkSheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pkFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(-4deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div style="position: absolute; inset: 0; padding: 64px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+
+<div style="position: relative; height: 150px; display: flex; justify-content: center; align-items: center">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="width: 118px; height: 118px; border-radius: 34px; object-fit: cover; animation: pkFloat 4s ease-in-out infinite; box-shadow: 0 24px 48px -12px rgba(35,35,38,.3)">
+<span style="position: absolute; left: 50%; top: 10px; margin-left: 40px; background: #C2415B; color: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800; animation: pkPop .5s .4s both">Bella’s plan is saved</span>
+</div>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; text-align: center; animation: pkUp .5s both">{{ heading }}</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #525058; text-align: center">One account for your whole household.</p>
+
+<button type="button" onClick="{{ apple }}" style="height: 54px; border: none; border-radius: 16px; background: #000000; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; animation: pkUp .5s .1s both">
+<svg width="18" height="20" viewBox="0 0 17 20" fill="#FFFFFF" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"></path></svg>Continue with Apple</button>
+<button type="button" onClick="{{ apple }}" style="height: 54px; border-radius: 16px; border: 1.5px solid #D5CFD2; background: #FFFFFF; color: #232326; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; animation: pkUp .5s .15s both">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"></path><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"></path><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"></path><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3c.9-2.8 3.4-5.2 6.4-5.2z"></path></svg>Continue with Google</button>
+
+<div style="display: flex; align-items: center; gap: 10px; color: #525058; font-size: 12px; font-weight: 700"><span style="flex: 1; height: 1px; background: #ECE7E9"></span>or with email<span style="flex: 1; height: 1px; background: #ECE7E9"></span></div>
+
+<div style="{{ formStyle }}">
+<label for="email" style="font-size: 13px; font-weight: 800">Email</label>
+<input id="email" type="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="you@example.com" style="{{ emailStyle }}">
+<sc-if value="{{ emailBad }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #A73048">Please enter a valid email address.</span></sc-if>
+<label for="pw" style="font-size: 13px; font-weight: 800; margin-top: 4px">Password</label>
+<div style="position: relative">
+<input id="pw" type="{{ pwType }}" value="{{ pw }}" onChange="{{ setPw }}" placeholder="At least 8 characters" style="width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; border: 1.5px solid #D5CFD2; background: #FFFFFF; padding: 0 60px 0 16px; font-family: Manrope, sans-serif; font-size: 16px; color: #232326">
+<button type="button" onClick="{{ togglePw }}" style="position: absolute; right: 4px; top: 4px; height: 44px; padding: 0 12px; border: none; background: transparent; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #43434A; cursor: pointer">{{ pwToggle }}</button>
+</div>
+<div style="height: 6px; border-radius: 6px; background: #ECE7E9; overflow: hidden"><div style="{{ strength }}"></div></div>
+<sc-if value="{{ pwShort }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #A73048">Use at least 8 characters.</span></sc-if>
+</div>
+<button type="button" onClick="{{ submit }}" style="height: 54px; border: none; border-radius: 999px; background: #C2415B; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">{{ cta }}</button>
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700">
+<button type="button" onClick="{{ toggleMode }}" style="border: none; background: transparent; padding: 10px 0; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; color: #C2415B; cursor: pointer">{{ switchLabel }}</button>
+<button type="button" onClick="{{ openReset }}" style="border: none; background: transparent; padding: 10px 0; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; color: #43434A; cursor: pointer">Forgot password?</button>
+</div>
+</div>
+
+<sc-if value="{{ faceid }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(35,35,38,.55); display: flex; align-items: center; justify-content: center; animation: pkFade .25s both">
+<div style="width: 190px; height: 190px; border-radius: 40px; background: rgba(248,245,241,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; animation: pkPop .4s both">
+<sc-if value="{{ scanning }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; width: 76px; height: 76px; overflow: hidden">
+<svg width="76" height="76" viewBox="0 0 76 76" fill="none" stroke="#232326" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 22V12a8 8 0 0 1 8-8h10M54 4h10a8 8 0 0 1 8 8v10M72 54v10a8 8 0 0 1-8 8H54M22 72H12a8 8 0 0 1-8-8V54"></path><path d="M28 30v5M48 30v5M38 32v12h-4M30 52c4 4 12 4 16 0"></path></svg>
+<span style="position: absolute; left: 8px; right: 8px; top: 38px; height: 3px; border-radius: 3px; background: #C2415B; animation: pkScan 1s ease-in-out infinite"></span>
+</div>
+<span style="font-size: 14px; font-weight: 800">Face ID</span>
+</sc-if>
+<sc-if value="{{ verified }}" hint-placeholder-val="{{ false }}">
+<span style="width: 76px; height: 76px; border-radius: 50%; background: #78927B; display: flex; align-items: center; justify-content: center; animation: pkPop .45s both"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 14px; font-weight: 800">Welcome, Maya</span>
+<a href="Home.dc.html" style="height: 40px; padding: 0 18px; border-radius: 999px; background: #232326; color: #FFFFFF; display: flex; align-items: center; font-size: 13px; font-weight: 800; text-decoration: none">Open PawKeep</a>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ reset }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(35,35,38,.45); animation: pkFade .25s both">
+<button type="button" aria-label="Close" onClick="{{ closeReset }}" style="position: absolute; inset: 0; border: none; background: transparent; cursor: pointer"></button>
+<div role="dialog" aria-label="Reset password" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8F5F1; border-radius: 28px 28px 0 0; padding: 12px 24px 36px; display: flex; flex-direction: column; gap: 12px; animation: pkSheet .45s cubic-bezier(.16,1,.3,1) both">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 5px; background: #D5CFD2"></span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 600">Reset your password</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #43434A">We’ll email a secure reset link to {{ emailShown }}. It works for 30 minutes.</p>
+<button type="button" onClick="{{ closeReset }}" style="height: 52px; border: none; border-radius: 999px; background: #232326; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Send reset link</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'create', email: 'maya@example.com', pw: '', show: false, tried: false, bad: false, face: 0, reset: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const st = this.state;
+    const okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email);
+    const len = st.pw.length;
+    const lvl = len === 0 ? 0 : len < 8 ? 1 : /\d/.test(st.pw) && /[A-Za-z]/.test(st.pw) ? 3 : 2;
+    const go = () => { this.setState({ face: 1 }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ face: 2 }), 1500); };
+    return {
+      heading: st.mode === 'create' ? 'Create your PawKeep account' : 'Welcome back',
+      cta: st.mode === 'create' ? 'Create account' : 'Sign in',
+      switchLabel: st.mode === 'create' ? 'I have an account' : 'Create an account',
+      toggleMode: () => this.setState({ mode: st.mode === 'create' ? 'signin' : 'create' }),
+      email: st.email, pw: st.pw,
+      setEmail: (e) => this.setState({ email: e.target.value, bad: false }),
+      setPw: (e) => this.setState({ pw: e.target.value }),
+      pwType: st.show ? 'text' : 'password', pwToggle: st.show ? 'Hide' : 'Show',
+      togglePw: () => this.setState({ show: !st.show }),
+      emailBad: st.bad,
+      pwShort: st.tried && len < 8,
+      emailStyle: 'height: 52px; border-radius: 14px; background: #FFFFFF; padding: 0 16px; font-family: Manrope, sans-serif; font-size: 16px; color: #232326; border: 1.5px solid ' + (st.bad ? '#C2415B' : '#D5CFD2'),
+      formStyle: 'display: flex; flex-direction: column; gap: 6px; animation: ' + (st.bad ? 'pkShake .4s both' : 'none'),
+      strength: 'height: 6px; border-radius: 6px; transition: all .4s; width: ' + (lvl * 33.4) + '%; background: ' + ['#ECE7E9', '#C2415B', '#D4A338', '#78927B'][lvl],
+      submit: () => { if (!okEmail || len < 8) this.setState({ bad: !okEmail, tried: true }); else go(); },
+      apple: go,
+      faceid: st.face > 0, scanning: st.face === 1, verified: st.face === 2,
+      reset: st.reset, emailShown: okEmail ? st.email : 'your email',
+      openReset: () => this.setState({ reset: true }),
+      closeReset: () => this.setState({ reset: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

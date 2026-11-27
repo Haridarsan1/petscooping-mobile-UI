@@ -1,0 +1,149 @@
+import type { Pet } from './types';
+
+/** Demonstration learning content. Medical guidance is reviewed by independent licensed veterinarians before launch. */
+
+export type LessonState = 'done' | 'now' | 'next' | 'locked' | 'goal';
+export type CareLesson = { title: string; meta: string; state: LessonState; slug: string };
+export type CarePath = { id: string; label: string; lessons: CareLesson[] };
+
+const L = (title: string, meta: string, state: LessonState, slug: string): CareLesson => ({ title, meta, state, slug });
+
+export const CARE_PATHS: CarePath[] = [
+  {
+    id: 'puppy',
+    label: 'New puppy basics',
+    lessons: [
+      L('Name response', '4 min · stamp earned', 'done', 'name-response'),
+      L('House training', '5 min · done Nov 22', 'done', 'house-training'),
+      L('Teach “Sit”', '3 min · in progress', 'now', 'sit'),
+      L('Crate comfort', '4 min', 'next', 'crate-comfort'),
+      L('First leash walks', '5 min', 'locked', 'first-leash-walks'),
+      L('Leave it', '4 min', 'locked', 'leave-it'),
+      L('Gentle handling', '4 min', 'locked', 'gentle-handling'),
+      L('Puppy graduate', 'Path stamp + certificate', 'goal', 'puppy-graduate'),
+    ],
+  },
+  {
+    id: 'manners',
+    label: 'Everyday manners',
+    lessons: [
+      L('Stay', '4 min', 'next', 'stay'),
+      L('Come when called', '5 min', 'locked', 'come'),
+      L('Loose-leash walking', '6 min', 'locked', 'loose-leash'),
+      L('Polite greetings', '4 min', 'locked', 'polite-greetings'),
+      L('Manners star', 'Path stamp', 'goal', 'manners-star'),
+    ],
+  },
+  {
+    id: 'body',
+    label: 'Reading body language',
+    lessons: [
+      L('Calm or stressed?', 'Interactive · 4 min', 'now', 'body-language'),
+      L('Play styles', '3 min', 'next', 'play-styles'),
+      L('Signs to call the vet', '3 min · to be reviewed by a licensed vet', 'locked', 'signs-vet'),
+      L('Pet whisperer', 'Path stamp', 'goal', 'pet-whisperer'),
+    ],
+  },
+  {
+    id: 'home',
+    label: 'Home care how-tos',
+    lessons: [
+      L('Brushing', '3 min', 'done', 'brushing'),
+      L('Nail care without stress', '5 min', 'now', 'nail-care'),
+      L('Teeth cleaning', '4 min', 'next', 'teeth'),
+      L('Bath time at home', '5 min', 'locked', 'bath'),
+      L('Home care pro', 'Path stamp', 'goal', 'home-care-pro'),
+    ],
+  },
+];
+
+export type LessonStep = { title: string; body: string; comfort: string; caption: string };
+export type QuizQuestion = { text: string; options: [string, string]; right: 0 | 1; why: string };
+export type LessonContent = {
+  slug: string;
+  petName: string;
+  pathLabel: string;
+  lessonNo: number;
+  lessonTotal: number;
+  steps: LessonStep[];
+  quiz: QuizQuestion[];
+  tips: { q: string; a: string }[];
+  stampName: string;
+  goalReps: number;
+};
+
+export const LESSONS: Record<string, LessonContent> = {
+  sit: {
+    slug: 'sit',
+    petName: 'Bella',
+    pathLabel: 'New puppy basics',
+    lessonNo: 3,
+    lessonTotal: 8,
+    goalReps: 5,
+    stampName: 'SIT STAR',
+    steps: [
+      { title: 'Hold a treat at her nose', body: 'Let Bella sniff a small treat held right at nose level. Stay standing and relaxed.', comfort: 'Use tiny, soft treats so she can eat quickly and stay focused.', caption: 'Treat right at her nose' },
+      { title: 'Move it slowly up and back', body: 'Raise the treat slowly over her head. As her nose follows it up, her bottom naturally lowers.', comfort: 'Too fast and she’ll jump. Slow is the secret, and you can’t do it wrong.', caption: 'Slowly up and back' },
+      { title: 'Reward the moment she sits', body: 'The instant her bottom touches the floor, say “Yes!” and give the treat. Timing matters more than the word.', comfort: 'Missed the moment? No problem. Simply try again; every repetition counts.', caption: '' },
+      { title: 'Keep sessions short and happy', body: 'Practise for two minutes, three times a day. Stop while she’s still keen.', comfort: 'Ending on a success builds her confidence, and yours.', caption: '' },
+    ],
+    quiz: [
+      { text: 'Bella jumps up instead of sitting. What helps?', options: ['Say “Sit” louder', 'Hold the treat lower and move slower'], right: 1, why: 'A low, slow treat keeps her paws down so her bottom lowers instead.' },
+      { text: 'When should the treat arrive?', options: ['The instant her bottom touches the floor', 'A few seconds later, once she’s calm'], right: 0, why: 'Instant rewards tell her exactly which action earned the treat.' },
+    ],
+    tips: [
+      { q: 'She jumps up instead', a: 'Hold the treat lower and closer to her nose, and move it more slowly.' },
+      { q: 'She backs away', a: 'Practise with her back near a wall or in a corner so she can’t step back.' },
+      { q: 'She loses interest', a: 'Try a tastier treat, or stop and try again after a nap.' },
+    ],
+  },
+};
+
+export type BodyPartKey = 'ears' | 'eyes' | 'whiskers' | 'paws' | 'tail';
+export type BodyPart = { key: BodyPartKey; name: string; x: number; y: number; calm: [string, string]; stress: [string, string] };
+/** x/y are positions in a 390×300 photo frame (converted to percentages when drawn). */
+export const BODY_PARTS: BodyPart[] = [
+  { key: 'ears', name: 'Ears', x: 163, y: 32, calm: ['Upright and facing forward', 'Relaxed ears point up and a little forward. Milo is alert and comfortable.'], stress: ['Flattened sideways or back', '“Airplane ears” mean worry or irritation. Give space and speak softly.'] },
+  { key: 'eyes', name: 'Eyes', x: 119, y: 88, calm: ['Soft gaze and slow blinks', 'A slow blink is a sign of trust. Try slowly blinking back.'], stress: ['Wide pupils, hard stare', 'Big pupils in normal light can signal fear or overstimulation.'] },
+  { key: 'whiskers', name: 'Whiskers', x: 189, y: 126, calm: ['Loose and out to the sides', 'Relaxed whiskers sit naturally away from the face.'], stress: ['Pulled back flat', 'Whiskers pressed against the cheeks often mean fear.'] },
+  { key: 'paws', name: 'Posture', x: 78, y: 256, calm: ['The “loaf”: paws tucked in', 'Tucked paws mean Milo feels safe enough not to need a quick escape.'], stress: ['Crouched, weight shifted back', 'A low crouch means ready to bolt. Don’t reach in; let them come to you.'] },
+  { key: 'tail', name: 'Body & tail', x: 262, y: 194, calm: ['Soft body, tail loose or wrapped', 'A loose, still body is a content cat.'], stress: ['Tail thrashing or tucked, fur puffed', 'A lashing tail means irritation building. Pause the petting.'] },
+];
+
+export type SwipeQuizCard = { image: Pet['image']; who: string; text: string; answer: 'calm' | 'stress'; why: string };
+export const BODY_QUIZ: SwipeQuizCard[] = [
+  { image: 'milo', who: 'Cat', text: 'Ears forward, slow blinks at you, paws tucked under.', answer: 'calm', why: 'Slow blinks and a tucked “loaf” are classic signs of a relaxed, trusting cat.' },
+  { image: 'pepper', who: 'Dog', text: 'Lip licking, yawning, and the whites of the eyes showing.', answer: 'stress', why: 'Licking, yawning and “whale eye” are early stress signals in dogs.' },
+  { image: 'bella', who: 'Dog', text: 'Loose, wiggly body and a soft, open mouth.', answer: 'calm', why: 'A wiggly body and soft mouth usually mean a happy, relaxed dog.' },
+  { image: 'rosie', who: 'Dog', text: 'Tail tucked, body low, ears pinned back.', answer: 'stress', why: 'A tucked tail and lowered body mean a dog feels unsure or afraid. Give space.' },
+];
+
+export type StampDef = { id: string; title: string; date: string; hint: string; earned: boolean; color?: string; rot?: number; how: string };
+export const PASSPORT_STAMPS: StampDef[] = [
+  { id: 'hello', title: 'Hello Bella', date: 'Oct 18', hint: 'Joined', earned: true, color: '#232326', rot: -6, how: 'Earned when Bella joined PawKeep.' },
+  { id: 'groom', title: 'First groom', date: 'Nov 20', hint: 'Groom day', earned: true, color: '#C2415B', rot: 5, how: 'Earned after Bella’s first at-home grooming visit.' },
+  { id: 'name', title: 'Name pro', date: 'Nov 25', hint: 'Lesson', earned: true, color: '#3F5642', rot: -3, how: 'Earned by finishing the Name response lesson.' },
+  { id: 'vet', title: 'Vet check', date: 'Nov 2', hint: 'Wellness', earned: true, color: '#7A5A0E', rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
+  { id: 'week', title: 'Steady week', date: '4 of 5', hint: '1 more care day', earned: false, how: 'Care for Bella on 5 days in one week. Any lesson, logged play or visit counts.' },
+  { id: 'sit', title: 'Sit star', date: 'Lesson 3', hint: 'Today’s lesson', earned: false, how: 'Finish the Teach “Sit” lesson and one practice session.' },
+  { id: 'rings', title: 'Ring closer', date: '0 of 3', hint: 'Close all rings', earned: false, how: 'Close Learn, Care and Play rings on the same day.' },
+  { id: 'bday', title: 'Birthday', date: 'Feb 2027', hint: 'Bella turns 1', earned: false, how: 'A special stamp and card on Bella’s first birthday.' },
+];
+
+export const RECAP = {
+  petName: 'Bella',
+  month: 'November',
+  visits: 9,
+  visitBreakdown: '4 yard visits, 2 grooms, 2 training sessions and 1 home vet check. Every one with a photo report.',
+  minutes: 41,
+  lessons: 6,
+  topSkill: 'answering to her name',
+  newStamps: [
+    { label: ['FIRST', 'GROOM'], color: '#C2415B', rot: -8 },
+    { label: ['NAME', 'PRO'], color: '#3F5642', rot: 6 },
+    { label: ['VET', 'CHECK'], color: '#7A5A0E', rot: -4 },
+  ],
+  next: 'Next up: “Sit Star” and her Steady Week stamp.',
+};
+
+export type RecapType = typeof RECAP;

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Calm or stressed?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkRing{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes pkSwap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pkSwap2{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pkFlyR{to{opacity:0;transform:translateX(150%) rotate(18deg)}}
+@keyframes pkFlyL{to{opacity:0;transform:translateX(-150%) rotate(-18deg)}}
+@keyframes pkIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes pkStamp{0%{opacity:0;transform:scale(2.4) rotate(-25deg)}60%{opacity:1;transform:scale(.9) rotate(-6deg)}100%{opacity:1;transform:rotate(-6deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+
+<div style="position: absolute; left: 20px; right: 20px; top: 52px; display: flex; align-items: center; gap: 12px; z-index: 3">
+<a href="CareHub.dc.html" aria-label="Back to Care" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px -1px rgba(35,35,38,.08)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div role="tablist" aria-label="Lesson parts" style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #ECE7E9; border-radius: 14px; padding: 4px">
+<button type="button" role="tab" aria-selected="{{ onExplore }}" onClick="{{ toExplore }}" style="{{ tabA }}">1 · Explore</button>
+<button type="button" role="tab" aria-selected="{{ onQuiz }}" onClick="{{ toQuiz }}" style="{{ tabB }}">2 · Swipe quiz</button>
+</div>
+</div>
+
+<sc-if value="{{ onExplore }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 112px 0 0 0; display: flex; flex-direction: column">
+<div style="position: relative; height: 300px; overflow: hidden; margin: 0 0; animation: pkIn .5s both">
+<img src="/_blob/5be03c02f2fbab2c96647211ba28380f" alt="Milo the tabby cat lying on a sofa" style="{{ photoStyle }}">
+<sc-for list="{{ spots }}" as="h" hint-placeholder-count="5">
+<button type="button" onClick="{{ h.pick }}" aria-label="{{ h.aria }}" aria-pressed="{{ h.on }}" style="{{ h.btn }}">
+<span style="{{ h.ring }}"></span>
+<span style="{{ h.dot }}"></span>
+</button>
+</sc-for>
+<span style="position: absolute; left: 14px; bottom: 12px; background: rgba(35,35,38,.75); color: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800">Tap the glowing spots · {{ seenCount }} of 5 explored</span>
+</div>
+
+<div style="flex: 1; padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FFFFFF; border-radius: 16px; padding: 4px; box-shadow: 0 2px 6px -1px rgba(35,35,38,.06)">
+<button type="button" onClick="{{ toCalm }}" aria-pressed="{{ calm }}" style="{{ moodA }}">Relaxed</button>
+<button type="button" onClick="{{ toStress }}" aria-pressed="{{ stressed }}" style="{{ moodB }}">Stressed</button>
+</div>
+<div style="{{ infoCard }}">
+<span style="{{ infoTag }}">{{ part.name }} · {{ moodWord }}</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 18px; font-weight: 600; line-height: 1.3">{{ infoTitle }}</span>
+<span style="font-size: 14px; line-height: 1.5; color: #43434A">{{ infoBody }}</span>
+</div>
+<span style="font-size: 12px; line-height: 1.5; color: #525058">Guidance only. If behaviour changes suddenly, message your Care Coordinator or vet.</span>
+<button type="button" onClick="{{ toQuiz }}" style="margin-top: auto; height: 56px; border: none; border-radius: 999px; background: #C2415B; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">Test yourself: swipe quiz</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ onQuiz }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 112px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 14px; font-weight: 800">Card {{ cardNo }} of 4</span>
+<span style="font-size: 14px; font-weight: 800; color: #3F5642">{{ score }} correct</span>
+</div>
+<div style="position: relative; height: 470px">
+<sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 18px 14px 0; border-radius: 28px; background: #ECE7E9"></div></sc-if>
+<div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="{{ cardStyle }}">
+<img src="{{ card.img }}" alt="" draggable="false" style="width: 100%; height: 230px; border-radius: 20px; object-fit: cover; pointer-events: none">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #525058">{{ card.who }}</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 19px; font-weight: 600; line-height: 1.3">{{ card.text }}</span>
+<span style="position: absolute; left: 22px; top: 26px; border: 3px solid #C2415B; color: #C2415B; border-radius: 12px; padding: 6px 12px; font-family: Unbounded, sans-serif; font-size: 16px; font-weight: 700; transform: rotate(-12deg); background: rgba(255,255,255,.9); {{ stressLabel }}">STRESSED</span>
+<span style="position: absolute; right: 22px; top: 26px; border: 3px solid #3F5642; color: #3F5642; border-radius: 12px; padding: 6px 12px; font-family: Unbounded, sans-serif; font-size: 16px; font-weight: 700; transform: rotate(12deg); background: rgba(255,255,255,.9); {{ calmLabel }}">RELAXED</span>
+<sc-if value="{{ judged }}" hint-placeholder-val="{{ false }}">
+<div style="{{ verdictStyle }}">
+<span style="font-size: 15px; font-weight: 800">{{ verdictTitle }}</span>
+<span style="font-size: 13px; line-height: 1.45">{{ card.why }}</span>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; justify-content: center">
+<button type="button" onClick="{{ pickStress }}" aria-label="Stressed" style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid #C2415B; background: #FFFFFF; color: #C2415B; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</button>
+<span style="font-size: 13px; font-weight: 700; color: #525058; text-align: center; width: 150px">Drag the card, or tap. Left stressed, right relaxed.</span>
+<button type="button" onClick="{{ pickCalm }}" aria-label="Relaxed" style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid #78927B; background: #FFFFFF; color: #3F5642; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding-top: 30px">
+<span style="width: 140px; height: 140px; border-radius: 50%; border: 4px solid #3F5642; color: #3F5642; background: #FFFFFF; display: flex; align-items: center; justify-content: center; animation: pkStamp .7s cubic-bezier(.16,1,.3,1) both">
+<span style="width: 114px; height: 114px; border-radius: 50%; border: 2px solid #3F5642; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 700">{{ score }}/4</span><span style="font-size: 11px; font-weight: 800">PET READER</span></span>
+</span>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600; animation: pkUp .5s .4s both">{{ endTitle }}</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #43434A; animation: pkUp .5s .5s both">Reading small signals early helps you calm things down before stress builds. You’re one lesson closer to the Pet whisperer stamp.</p>
+<button type="button" onClick="{{ restart }}" style="height: 52px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #232326; background: transparent; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; color: #232326; cursor: pointer">Play again</button>
+<a href="CareHub.dc.html" style="margin-top: auto; width: 100%; height: 56px; border-radius: 999px; background: #C2415B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Back to Care</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'explore', spot: 'ears', mood: 'calm', seen: { ears: true }, swap: 0, i: 0, dx: 0, drag: false, judged: null, fly: null, score: 0 };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  decide(choice) {
+    const st = this.state;
+    if (st.judged || st.i >= 4) return;
+    const right = this.cards[st.i].answer === choice;
+    this.setState({ judged: right ? 'right' : 'wrong', fly: choice, dx: 0, drag: false, score: st.score + (right ? 1 : 0) });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ i: this.state.i + 1, judged: null, fly: null }), 1500);
+  }
+  renderVals() {
+    const st = this.state;
+    const parts = {
+      ears: { name: 'Ears', x: 163, y: 32, calm: ['Upright and facing forward', 'Relaxed ears point up and a little forward. Milo is alert and comfortable.'], stress: ['Flattened sideways or back', '“Airplane ears” mean worry or irritation. Give space and speak softly.'] },
+      eyes: { name: 'Eyes', x: 119, y: 88, calm: ['Soft gaze and slow blinks', 'A slow blink is a sign of trust. Try slowly blinking back.'], stress: ['Wide pupils, hard stare', 'Big pupils in normal light can signal fear or overstimulation.'] },
+      whiskers: { name: 'Whiskers', x: 189, y: 126, calm: ['Loose and out to the sides', 'Relaxed whiskers sit naturally away from the face.'], stress: ['Pulled back flat', 'Whiskers pressed against the cheeks often mean fear.'] },
+      paws: { name: 'Posture', x: 78, y: 256, calm: ['The “loaf”: paws tucked in', 'Tucked paws mean Milo feels safe enough not to need a quick escape.'], stress: ['Crouched, weight shifted back', 'A low crouch means ready to bolt. Don’t reach in; let them come to you.'] },
+      tail: { name: 'Body & tail', x: 262, y: 194, calm: ['Soft body, tail loose or wrapped', 'A loose, still body is a content cat.'], stress: ['Tail thrashing or tucked, fur puffed', 'A lashing tail means irritation building. Pause the petting.'] }
+    };
+    const order = ['ears', 'eyes', 'whiskers', 'paws', 'tail'];
+    const calm = st.mood === 'calm';
+    const p = parts[st.spot];
+    const info = calm ? p.calm : p.stress;
+    const accent = calm ? '#78927B' : '#C2415B';
+    const tab = (on) => 'height: 40px; border: none; border-radius: 11px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .3s; background: ' + (on ? '#FFFFFF' : 'transparent') + '; color: ' + (on ? '#232326' : '#525058');
+    const mood = (on, c) => 'height: 44px; border: none; border-radius: 12px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; transition: all .3s; background: ' + (on ? c : 'transparent') + '; color: ' + (on ? '#FFFFFF' : '#43434A');
+    const B = '/_blob/3abfd2c4e35887ece51e2504be4a333c', M = '/_blob/5be03c02f2fbab2c96647211ba28380f', R = '/_blob/2a58ef20b320780d07b37f846f4da728', P = '/_blob/828d4842f966a845a17b6a333c3cbc8b';
+    this.cards = [
+      { img: M, who: 'Cat', text: 'Ears forward, slow blinks at you, paws tucked under.', answer: 'calm', why: 'Slow blinks and a tucked “loaf” are classic signs of a relaxed, trusting cat.' },
+      { img: P, who: 'Dog', text: 'Lip licking, yawning, and the whites of the eyes showing.', answer: 'stress', why: 'Licking, yawning and “whale eye” are early stress signals in dogs.' },
+      { img: B, who: 'Dog', text: 'Loose, wiggly body and a soft, open mouth.', answer: 'calm', why: 'A wiggly body and soft mouth usually mean a happy, relaxed dog.' },
+      { img: R, who: 'Dog', text: 'Tail tucked, body low, ears pinned back.', answer: 'stress', why: 'A tucked tail and lowered body mean a dog feels unsure or afraid. Give space.' }
+    ];
+    const i = Math.min(st.i, 3);
+    const card = this.cards[i];
+    const dx = st.dx;
+    const anim = st.fly === 'calm' ? 'pkFlyR .45s .9s cubic-bezier(.5,0,.75,0) both' : st.fly === 'stress' ? 'pkFlyL .45s .9s cubic-bezier(.5,0,.75,0) both' : 'pkIn .4s cubic-bezier(.16,1,.3,1) both';
+    const right = st.judged === 'right';
+    return {
+      onExplore: st.tab === 'explore', onQuiz: st.tab === 'quiz',
+      tabA: tab(st.tab === 'explore'), tabB: tab(st.tab === 'quiz'),
+      toExplore: () => this.setState({ tab: 'explore' }),
+      toQuiz: () => this.setState({ tab: 'quiz' }),
+      photoStyle: 'width: 100%; height: 100%; object-fit: cover; transition: filter .6s; filter: ' + (calm ? 'none' : 'saturate(.7) contrast(1.05)'),
+      spots: order.map((k) => {
+        const s = parts[k], on = st.spot === k, seen = !!st.seen[k];
+        return { aria: 'Explore ' + s.name, on,
+          pick: () => this.setState({ spot: k, seen: { ...st.seen, [k]: true }, swap: st.swap + 1 }),
+          btn: 'position: absolute; left: ' + (s.x - 22) + 'px; top: ' + (s.y - 22) + 'px; width: 44px; height: 44px; border: none; background: transparent; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center',
+          ring: 'position: absolute; inset: 10px; border-radius: 50%; border: 2px solid #FFFFFF; animation: ' + (seen && !on ? 'none' : 'pkRing 1.6s infinite'),
+          dot: 'position: relative; width: ' + (on ? 22 : 16) + 'px; height: ' + (on ? 22 : 16) + 'px; border-radius: 50%; border: 3px solid #FFFFFF; transition: all .3s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 2px 8px rgba(0,0,0,.3); background: ' + (on ? accent : seen ? 'rgba(255,255,255,.6)' : '#F4C7CF') };
+      }),
+      seenCount: Object.keys(st.seen).length,
+      calm, stressed: !calm,
+      toCalm: () => this.setState({ mood: 'calm', swap: st.swap + 1 }),
+      toStress: () => this.setState({ mood: 'stress', swap: st.swap + 1 }),
+      moodA: mood(calm, '#78927B'), moodB: mood(!calm, '#C2415B'),
+      part: p, moodWord: calm ? 'relaxed' : 'stressed',
+      infoTitle: info[0], infoBody: info[1],
+      infoCard: 'background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border-left: 0; box-shadow: 0 10px 25px -4px rgba(35,35,38,.08); animation: ' + (st.swap % 2 ? 'pkSwap' : 'pkSwap2') + ' .35s both',
+      infoTag: 'align-self: flex-start; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; background: ' + (calm ? '#EBF3EC' : '#FBE9EC') + '; color: ' + (calm ? '#3F5642' : '#A73048'),
+      playing: st.i < 4, finished: st.i >= 4,
+      cardNo: i + 1, hasNext: st.i < 3, card, score: st.score,
+      cardStyle: 'position: absolute; inset: 0 0 18px; background: #FFFFFF; border-radius: 28px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 24px 48px -12px rgba(35,35,38,.2); ' + (st.fly ? 'animation: ' + anim : 'animation: pkIn .4s both; transform: translateX(' + dx + 'px) rotate(' + (dx / 18).toFixed(1) + 'deg); transition: ' + (st.drag ? 'none' : 'transform .35s cubic-bezier(.34,1.56,.64,1)')),
+      calmLabel: 'opacity: ' + (st.fly === 'calm' ? 1 : Math.max(0, Math.min(1, dx / 90))).toFixed(2),
+      stressLabel: 'opacity: ' + (st.fly === 'stress' ? 1 : Math.max(0, Math.min(1, -dx / 90))).toFixed(2),
+      judged: !!st.judged,
+      verdictTitle: right ? 'Spot on!' : 'Good guess, here’s the clue',
+      verdictStyle: 'margin-top: auto; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; animation: pkPop .35s both; background: ' + (right ? '#EBF3EC' : '#FDF6E2') + '; color: ' + (right ? '#3F5642' : '#7A5A0E'),
+      down: (e) => { if (st.judged) return; this.x0 = e.clientX; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} this.setState({ drag: true }); },
+      move: (e) => { if (!this.state.drag) return; this.setState({ dx: e.clientX - this.x0 }); },
+      up: () => { if (!this.state.drag) return; const d = this.state.dx; if (d > 90) this.decide('calm'); else if (d < -90) this.decide('stress'); else this.setState({ dx: 0, drag: false }); },
+      pickCalm: () => this.decide('calm'),
+      pickStress: () => this.decide('stress'),
+      endTitle: st.score >= 3 ? 'You read pets well' : 'Nice start, keep practising',
+      restart: () => this.setState({ i: 0, score: 0, judged: null, fly: null, dx: 0 })
+    };
+  }
+}
+</script>
+</body>
+</html>

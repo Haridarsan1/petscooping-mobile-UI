@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep Admin · Lesson studio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pkDash{from{stroke-dashoffset:220}to{stroke-dashoffset:0}}
+@keyframes pkGlow{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.25);opacity:.55}}
+@keyframes pkLit{0%,30%{background:#C2415B;color:#FFFFFF}36%,100%{background:rgba(255,255,255,.92);color:#232326}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<nav aria-label="Admin" style="flex: 1 1 220px; max-width: 260px; background: #232326; color: #FFFFFF; padding: 28px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 8px; padding: 0 10px 22px"><span style="font-family: Unbounded, sans-serif; font-size: 17px; font-weight: 600">PawKeep</span><span style="background: #43434A; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 800">ADMIN</span></span>
+<a href="AdminDashboard.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #D8D5DA; font-size: 14px; font-weight: 700; text-decoration: none">Dashboard</a>
+<a href="AdminDashboard.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #D8D5DA; font-size: 14px; font-weight: 700; text-decoration: none">Customers</a>
+<a href="AdminDashboard.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #D8D5DA; font-size: 14px; font-weight: 700; text-decoration: none">Scheduling</a>
+<a href="AdminDashboard.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #D8D5DA; font-size: 14px; font-weight: 700; text-decoration: none">Staff &amp; partners</a>
+<a href="AdminDashboard.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #D8D5DA; font-size: 14px; font-weight: 700; text-decoration: none">Issues</a>
+<a href="AdminDashboard.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; color: #D8D5DA; font-size: 14px; font-weight: 700; text-decoration: none">Farewell cases</a>
+<a href="AdminLessons.dc.html" aria-current="page" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.1); color: #FFFFFF; font-size: 14px; font-weight: 800; text-decoration: none">Lesson studio</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px clamp(16px, 3vw, 40px) 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 700; color: #525058">Lesson studio · New puppy basics</span>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 28px; font-weight: 600">Teach “Sit”</h1>
+</div>
+<span style="{{ statusChip }}">{{ statusText }}</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 1 1 240px; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px; animation: pkUp .5s both">
+<h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 800">Path lessons</h2>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; font-size: 14px"><span>1 · Name response</span><span style="font-size: 12px; font-weight: 800; color: #3F5642">Live</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; font-size: 14px"><span>2 · House training</span><span style="font-size: 12px; font-weight: 800; color: #3F5642">Live</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; font-size: 14px; background: #F3EFE9; font-weight: 800"><span>3 · Teach “Sit”</span><span style="font-size: 12px; font-weight: 800; color: {{ listColor }}">{{ listStatus }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; font-size: 14px"><span>4 · Crate comfort</span><span style="font-size: 12px; font-weight: 800; color: #525058">Draft</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; font-size: 14px"><span>5 · First leash walks</span><span style="font-size: 12px; font-weight: 800; color: #525058">Draft</span></div>
+</section>
+
+<section style="flex: 999 1 420px; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; animation: pkUp .5s .1s both">
+<h2 style="margin: 0; font-size: 15px; font-weight: 800">Steps</h2>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" style="{{ s.row }}">
+<span style="{{ s.num }}">{{ s.n }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: left"><span style="font-size: 14px; font-weight: 800">{{ s.title }}</span><span style="font-size: 12px; color: #525058">Overlay: {{ s.overlayName }}</span></span>
+</button>
+</sc-for>
+<div style="border-top: 1px solid #ECE7E9; padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 800">Animation overlay for step {{ curN }}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ overlays }}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.label }}</button>
+</sc-for>
+</div>
+<label for="caption" style="font-size: 13px; font-weight: 800; padding-top: 4px">Caption shown on video</label>
+<input id="caption" value="{{ caption }}" readonly style="height: 46px; border-radius: 12px; border: 1.5px solid #D5CFD2; padding: 0 14px; font-family: Manrope, sans-serif; font-size: 14px; color: #232326; background: #F8F5F1">
+</div>
+</section>
+
+<section style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; animation: pkUp .5s .2s both">
+<span style="font-size: 13px; font-weight: 800; color: #525058">Live preview</span>
+<div style="width: 240px; height: 430px; border-radius: 34px; background: #232326; padding: 10px; box-sizing: border-box">
+<div style="width: 100%; height: 100%; border-radius: 26px; overflow: hidden; background: #F8F5F1; display: flex; flex-direction: column">
+<div style="position: relative; height: 230px; overflow: hidden">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="Lesson video frame" style="width: 100%; height: 100%; object-fit: cover">
+<sc-if value="{{ ovNose }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><circle cx="110" cy="124" r="22" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="5 6" style="transform-box: fill-box; transform-origin: center; animation: pkGlow 1.6s infinite"></circle><circle cx="110" cy="124" r="6" fill="#C2415B" stroke="#FFFFFF" stroke-width="2.5"></circle></svg>
+</sc-if>
+<sc-if value="{{ ovPath }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><path d="M110 124 C108 96 114 72 132 58" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="220" style="animation: pkDash 1.8s cubic-bezier(.16,1,.3,1) infinite"></path><circle r="6" fill="#C2415B" stroke="#FFFFFF" stroke-width="2.5"><animateMotion dur="1.8s" repeatCount="indefinite" path="M110 124 C108 96 114 72 132 58"></animateMotion></circle></svg>
+</sc-if>
+<sc-if value="{{ ovPulse }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 220 230" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><circle cx="110" cy="124" r="10" fill="none" stroke="#F4C7CF" stroke-width="3"><animate attributeName="r" from="10" to="52" dur="1.5s" repeatCount="indefinite"></animate><animate attributeName="opacity" from="1" to="0" dur="1.5s" repeatCount="indefinite"></animate></circle></svg>
+</sc-if>
+<sc-if value="{{ ovBeat }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 8px; right: 8px; bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px"><span style="text-align: center; border-radius: 999px; padding: 6px 0; font-size: 10.5px; font-weight: 800; animation: pkLit 3s 0s infinite">Sits</span><span style="text-align: center; border-radius: 999px; padding: 6px 0; font-size: 10.5px; font-weight: 800; animation: pkLit 3s 1s infinite">“Yes!”</span><span style="text-align: center; border-radius: 999px; padding: 6px 0; font-size: 10.5px; font-weight: 800; animation: pkLit 3s 2s infinite">Treat</span></div>
+</sc-if>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10.5px; font-weight: 800; letter-spacing: .1em; color: #C2415B">STEP {{ curN }} OF 4</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 14px; font-weight: 600; line-height: 1.3">{{ curTitle }}</span>
+<span style="font-size: 11.5px; line-height: 1.45; color: #43434A">{{ caption }}</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; animation: pkUp .5s .3s both">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="{{ trainerBox }}">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 800">Certified trainer review</span><span style="font-size: 12px; color: #525058">Positive-reinforcement method check</span></span>
+<sc-if value="{{ needTrainer }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ approve }}" style="height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: #232326; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer">Approve</button></sc-if>
+<sc-if value="{{ trainerOk }}" hint-placeholder-val="{{ false }}"><span style="width: 32px; height: 32px; border-radius: 50%; background: #78927B; display: flex; align-items: center; justify-content: center; animation: pkPop .4s both"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 260px; border-radius: 16px; padding: 12px 14px; background: #F3EFE9">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 800">Vet advisor review</span><span style="font-size: 12px; color: #525058">Not needed: no health guidance</span></span>
+<span style="font-size: 12px; font-weight: 800; color: #525058">Skipped</span>
+</div>
+</div>
+<button type="button" onClick="{{ publish }}" disabled="{{ cantPublish }}" style="{{ publishStyle }}">{{ publishLabel }}</button>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 1, ov: ['nose', 'path', 'beat', 'none'], trainer: false, published: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const titles = ['Hold a treat at her nose', 'Move it slowly up and back', 'Reward the moment she sits', 'Keep sessions short and happy'];
+    const captions = ['Treat right at her nose', 'Slowly up and back', 'She sits, say “Yes!”, then treat', 'Two minutes, three times a day'];
+    const ovNames = { nose: 'Focus ring', path: 'Hand path', pulse: 'Reward pulse', beat: 'Timing beat', none: 'None' };
+    const steps = titles.map((t, i) => {
+      const on = i === st.sel;
+      return {
+        n: i + 1, title: t, on, overlayName: ovNames[st.ov[i]],
+        pick: () => this.setState({ sel: i }),
+        row: 'display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 14px; cursor: pointer; font-family: Manrope, sans-serif; color: #232326; transition: all .25s; border: 1.5px solid ' + (on ? '#232326' : '#ECE7E9') + '; background: ' + (on ? '#F8F5F1' : '#FFFFFF'),
+        num: 'width: 30px; height: 30px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: ' + (on ? '#C2415B' : '#F3EFE9') + '; color: ' + (on ? '#FFFFFF' : '#43434A')
+      };
+    });
+    const cur = st.ov[st.sel];
+    const overlays = ['nose', 'path', 'pulse', 'beat', 'none'].map((id) => ({
+      label: ovNames[id], on: id === cur,
+      pick: () => { const ov = st.ov.slice(); ov[st.sel] = id; this.setState({ ov, published: false }); },
+      style: 'height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (id === cur ? '#232326' : '#D5CFD2') + '; background: ' + (id === cur ? '#232326' : '#FFFFFF') + '; color: ' + (id === cur ? '#FFFFFF' : '#43434A')
+    }));
+    const can = st.trainer && !st.published;
+    const status = st.published ? ['Live in the app', '#EBF3EC', '#3F5642'] : st.trainer ? ['Ready to publish', '#FDF6E2', '#7A5A0E'] : ['In review', '#FBE9EC', '#A73048'];
+    return {
+      steps, overlays,
+      curN: st.sel + 1, curTitle: titles[st.sel], caption: captions[st.sel],
+      ovNose: cur === 'nose', ovPath: cur === 'path', ovPulse: cur === 'pulse', ovBeat: cur === 'beat',
+      needTrainer: !st.trainer, trainerOk: st.trainer,
+      approve: () => this.setState({ trainer: true }),
+      trainerBox: 'display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 260px; border-radius: 16px; padding: 12px 14px; transition: background .3s; background: ' + (st.trainer ? '#EBF3EC' : '#FBE9EC'),
+      cantPublish: !can,
+      publish: () => { if (can) this.setState({ published: true }); },
+      publishLabel: st.published ? 'Published to the app' : 'Publish lesson',
+      publishStyle: 'height: 52px; padding: 0 26px; border: none; border-radius: 999px; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; transition: all .3s; cursor: ' + (can ? 'pointer' : 'not-allowed') + '; background: ' + (st.published ? '#78927B' : can ? '#C2415B' : '#ECE7E9') + '; color: ' + (st.published || can ? '#FFFFFF' : '#525058'),
+      statusText: status[0],
+      statusChip: 'border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 800; transition: all .3s; background: ' + status[1] + '; color: ' + status[2],
+      listStatus: st.published ? 'Live' : 'In review',
+      listColor: st.published ? '#3F5642' : '#A73048'
+    };
+  }
+}
+</script>
+</body>
+</html>

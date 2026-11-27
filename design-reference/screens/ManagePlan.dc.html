@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Manage plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+.pk-col>*{flex-shrink:0}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkSheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkStripes{to{background-position:28px 0}}
+@keyframes pkBanner{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div class="pk-col" style="position: absolute; inset: 0; overflow-y: auto; padding: 52px 20px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Home.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Manage plan</h1>
+</div>
+
+<sc-if value="{{ banner }}" hint-placeholder-val="{{ false }}">
+<div style="background: #232326; color: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; animation: pkBanner .4s cubic-bezier(.16,1,.3,1) both">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 800">{{ bannerTitle }}</span><span style="font-size: 12px; color: #D8D5DA">{{ bannerSub }}</span></span>
+<button type="button" onClick="{{ undo }}" style="height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: #FFFFFF; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #232326; cursor: pointer">{{ undoLabel }}</button>
+</div>
+</sc-if>
+
+<div style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; animation: pkUp .5s both">
+<div style="display: flex; justify-content: space-between; align-items: flex-start">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #525058">Rivera household · 2 pets</span><span style="font-family: Unbounded, sans-serif; font-size: 26px; font-weight: 600">$454<span style="font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; color: #525058"> / month</span></span></span>
+<span style="{{ statusChip }}">{{ statusText }}</span>
+</div>
+<span style="font-size: 13px; color: #525058">Yard care · litter care · grooming · home vet · training · demo pricing</span>
+<a href="PlanBuilder.dc.html" style="align-self: flex-start; font-size: 14px; font-weight: 800; text-decoration: none; padding: 4px 0">Change services</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; animation: pkUp .5s .08s both">
+<button type="button" onClick="{{ openPause }}" style="height: 96px; border: none; border-radius: 20px; background: #FDF6E2; cursor: pointer; font-family: Manrope, sans-serif; color: #7A5A0E; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg><span style="font-size: 14px; font-weight: 800">Pause</span></button>
+<button type="button" onClick="{{ openVac }}" style="height: 96px; border: none; border-radius: 20px; background: #EBF3EC; cursor: pointer; font-family: Manrope, sans-serif; color: #3F5642; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20l7-14 7 14M12 6v-3"></path></svg><span style="font-size: 14px; font-weight: 800">Vacation</span></button>
+<button type="button" onClick="{{ openCancel }}" style="height: 96px; border: none; border-radius: 20px; background: #FFFFFF; cursor: pointer; font-family: Manrope, sans-serif; color: #43434A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg><span style="font-size: 14px; font-weight: 800">Cancel</span></button>
+</div>
+
+<h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 800">Upcoming visits</h2>
+<sc-for list="{{ visits }}" as="v" hint-placeholder-count="4">
+<div style="{{ v.wrap }}">
+<img src="{{ v.img }}" alt="" style="width: 44px; height: 44px; border-radius: 14px; object-fit: cover; flex: none">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="{{ v.titleStyle }}">{{ v.title }}</span>
+<span style="font-size: 12.5px; color: #525058">{{ v.when }}</span>
+</span>
+<sc-if value="{{ v.held }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; color: #7A5A0E">{{ v.heldText }}</span></sc-if>
+<sc-if value="{{ v.free }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ v.toggle }}" style="{{ v.btn }}">{{ v.btnText }}</button></sc-if>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #525058">How skips, pauses and cancellations affect billing is set by PawKeep’s approved service agreement. Everything here can be done online, any time.</p>
+</div>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(35,35,38,.45); animation: pkFade .25s both">
+<button type="button" aria-label="Close" onClick="{{ close }}" style="position: absolute; inset: 0; border: none; background: transparent; cursor: pointer"></button>
+<div role="dialog" aria-label="{{ sheetTitle }}" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8F5F1; border-radius: 28px 28px 0 0; padding: 12px 20px 32px; display: flex; flex-direction: column; gap: 14px; animation: pkSheet .45s cubic-bezier(.16,1,.3,1) both">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 5px; background: #D5CFD2"></span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 600">{{ sheetTitle }}</h2>
+
+<sc-if value="{{ isPause }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 14px; color: #43434A">All visits stop, then restart automatically. Lessons and chat stay on.</span>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="3">
+<button type="button" onClick="{{ w.pick }}" aria-pressed="{{ w.on }}" style="{{ w.style }}">{{ w.label }}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 34px; border-radius: 10px; background: #FFFFFF; overflow: hidden">
+<div style="{{ pauseBar }}"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #525058"><span>Nov 30</span><span>Dec 14</span><span>Dec 28</span></div>
+</div>
+<span style="font-size: 15px; font-weight: 800">Resumes {{ resumeDate }}</span>
+<button type="button" onClick="{{ confirmPause }}" style="height: 54px; border: none; border-radius: 999px; background: #232326; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Pause plan</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isVac }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; color: #43434A">{{ vacHint }}</span>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center">
+<span style="font-size: 11.5px; font-weight: 800; color: #525058">S</span><span style="font-size: 11.5px; font-weight: 800; color: #525058">M</span><span style="font-size: 11.5px; font-weight: 800; color: #525058">T</span><span style="font-size: 11.5px; font-weight: 800; color: #525058">W</span><span style="font-size: 11.5px; font-weight: 800; color: #525058">T</span><span style="font-size: 11.5px; font-weight: 800; color: #525058">F</span><span style="font-size: 11.5px; font-weight: 800; color: #525058">S</span>
+<sc-for list="{{ cal }}" as="c" hint-placeholder-count="35">
+<button type="button" onClick="{{ c.pick }}" disabled="{{ c.blank }}" aria-label="{{ c.aria }}" style="{{ c.style }}">{{ c.n }}</button>
+</sc-for>
+</div>
+<button type="button" onClick="{{ confirmVac }}" disabled="{{ noRange }}" style="{{ vacBtn }}">Set vacation mode</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCancel }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ c1 }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; color: #43434A">We’re sorry to see you go. What’s the main reason? (optional)</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ reasons }}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="{{ r.style }}">{{ r.label }}</button>
+</sc-for>
+</div>
+<div style="background: #FDF6E2; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 800; color: #7A5A0E">Need a break instead?</span>
+<span style="font-size: 13px; color: #7A5A0E">Pause for up to 4 weeks and keep Bella’s lessons, passport and history.</span>
+<button type="button" onClick="{{ openPause }}" style="align-self: flex-start; height: 40px; padding: 0 14px; border: 1.5px solid #7A5A0E; border-radius: 999px; background: transparent; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #7A5A0E; cursor: pointer">Pause instead</button>
+</div>
+<button type="button" onClick="{{ confirmCancel }}" style="height: 54px; border-radius: 999px; border: 1.5px solid #232326; background: transparent; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; color: #232326; cursor: pointer">Cancel my plan</button>
+</sc-if>
+<sc-if value="{{ c2 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 8px 0">
+<span style="width: 64px; height: 64px; border-radius: 50%; background: #EBF3EC; display: flex; align-items: center; justify-content: center; animation: pkPop .45s both"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3F5642" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 16px; font-weight: 800">Cancellation requested</span>
+<span style="font-size: 13px; line-height: 1.5; color: #43434A">No phone call needed. We’ll email your confirmation and final dates. Bella’s passport and records stay available to download.</span>
+<button type="button" onClick="{{ close }}" style="height: 48px; padding: 0 20px; border: none; border-radius: 999px; background: #232326; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Done</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sheet: null, weeks: 2, paused: null, vac: [null, null], vacSet: null, skipped: {}, reason: null, cstep: 1, cancelled: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const B = '/_blob/3abfd2c4e35887ece51e2504be4a333c', M = '/_blob/5be03c02f2fbab2c96647211ba28380f';
+    const vdefs = [
+      { id: 'v1', title: 'Yard care · Bella', when: 'Mon, Nov 30 · morning', img: B, day: 30, mon: 11 },
+      { id: 'v2', title: 'Litter care · Milo', when: 'Thu, Dec 3 · 9–11 AM', img: M, day: 3, mon: 12 },
+      { id: 'v3', title: 'Grooming · Bella & Milo', when: 'Sat, Dec 5 · afternoon', img: B, day: 5, mon: 12 },
+      { id: 'v4', title: 'Yard care · Bella', when: 'Mon, Dec 7 · morning', img: B, day: 7, mon: 12 },
+      { id: 'v5', title: 'Training · Bella', when: 'Wed, Dec 16 · 5 PM', img: B, day: 16, mon: 12 }
+    ];
+    const pauseEnd = { 1: 7, 2: 14, 4: 28 };
+    const inPause = (v) => st.paused && (v.mon === 11 || v.day < pauseEnd[st.paused]);
+    const vs = st.vacSet;
+    const inVac = (v) => vs && v.mon === 12 && v.day >= vs[0] && v.day <= vs[1];
+    const visits = vdefs.map((v, i) => {
+      const skip = !!st.skipped[v.id];
+      const held = !!(inPause(v) || inVac(v) || st.cancelled);
+      const off = skip || held;
+      return { ...v, held, free: !held,
+        heldText: st.cancelled ? 'Cancelled' : inPause(v) ? 'Paused' : 'Vacation',
+        titleStyle: 'font-size: 15px; font-weight: 800; transition: all .3s; text-decoration: ' + (off ? 'line-through' : 'none') + '; color: ' + (off ? '#7E7B86' : '#232326'),
+        wrap: 'display: flex; align-items: center; gap: 12px; border-radius: 18px; padding: 12px 14px; transition: all .35s; animation: pkUp .45s ' + (0.12 + i * 0.06).toFixed(2) + 's both; background: ' + (off ? '#F3EFE9' : '#FFFFFF'),
+        btnText: skip ? 'Undo' : 'Skip',
+        btn: 'height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (skip ? '#232326' : '#D5CFD2') + '; background: ' + (skip ? '#232326' : '#FFFFFF') + '; color: ' + (skip ? '#FFFFFF' : '#232326'),
+        toggle: () => this.setState({ skipped: { ...st.skipped, [v.id]: !skip } }) };
+    });
+    const status = st.cancelled ? ['Cancelling', '#F3EFE9', '#43434A'] : st.paused ? ['Paused', '#FDF6E2', '#7A5A0E'] : vs ? ['Vacation set', '#EBF3EC', '#3F5642'] : ['Active', '#EBF3EC', '#3F5642'];
+    const resume = { 1: 'Mon, Dec 7', 2: 'Mon, Dec 14', 4: 'Mon, Dec 28' };
+    const [a, b] = st.vac;
+    const cal = [];
+    for (let i = 0; i < 2; i++) cal.push({ n: '', blank: true, aria: '', pick: () => {}, style: 'height: 40px; border: none; background: transparent' });
+    for (let d = 1; d <= 31; d++) {
+      const lo = a && b ? Math.min(a, b) : a, hi = a && b ? Math.max(a, b) : a;
+      const inR = a && d >= lo && d <= (hi || lo);
+      const edge = d === a || d === b;
+      cal.push({ n: d, blank: false, aria: 'December ' + d,
+        pick: () => { if (!a || (a && b)) this.setState({ vac: [d, null] }); else this.setState({ vac: [a, d] }); },
+        style: 'height: 40px; border: none; cursor: pointer; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; transition: all .2s; border-radius: ' + (edge ? '50%' : '10px') + '; background: ' + (edge ? '#78927B' : inR ? '#D3E3D5' : 'transparent') + '; color: ' + (edge ? '#FFFFFF' : '#232326') });
+    }
+    const range = a && b ? [Math.min(a, b), Math.max(a, b)] : null;
+    const sheetTitles = { pause: 'Pause your plan', vac: 'Vacation mode', cancel: 'Cancel plan' };
+    const banner = st.paused ? ['Plan paused', 'Visits restart ' + resume[st.paused], 'Resume now'] : vs ? ['Vacation mode on', 'Dec ' + vs[0] + ' – Dec ' + vs[1] + ' · we’ll remind you the day before you’re back', 'Turn off'] : null;
+    return {
+      visits,
+      statusText: status[0],
+      statusChip: 'border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800; transition: all .3s; background: ' + status[1] + '; color: ' + status[2],
+      banner: !!banner && !st.cancelled, bannerTitle: banner ? banner[0] : '', bannerSub: banner ? banner[1] : '', undoLabel: banner ? banner[2] : '',
+      undo: () => this.setState({ paused: null, vacSet: null }),
+      sheetOpen: !!st.sheet, sheetTitle: sheetTitles[st.sheet] || '',
+      isPause: st.sheet === 'pause', isVac: st.sheet === 'vac', isCancel: st.sheet === 'cancel',
+      openPause: () => this.setState({ sheet: 'pause' }),
+      openVac: () => this.setState({ sheet: 'vac' }),
+      openCancel: () => this.setState({ sheet: 'cancel', cstep: st.cancelled ? 2 : 1 }),
+      close: () => this.setState({ sheet: null }),
+      weeks: [1, 2, 4].map((w) => ({ label: w + (w === 1 ? ' week' : ' weeks'), on: st.weeks === w, pick: () => this.setState({ weeks: w }),
+        style: 'flex: 1; height: 46px; border-radius: 14px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (st.weeks === w ? '#232326' : '#ECE7E9') + '; background: ' + (st.weeks === w ? '#232326' : '#FFFFFF') + '; color: ' + (st.weeks === w ? '#FFFFFF' : '#43434A') })),
+      pauseBar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; transition: width .6s cubic-bezier(.16,1,.3,1); background: repeating-linear-gradient(135deg, #D4A338 0 7px, #E6C473 7px 14px); animation: pkStripes 1s linear infinite; width: ' + (st.weeks / 4 * 100) + '%',
+      resumeDate: resume[st.weeks],
+      confirmPause: () => this.setState({ paused: st.weeks, vacSet: null, sheet: null }),
+      cal, noRange: !range,
+      vacHint: range ? 'Dec ' + range[0] + ' – Dec ' + range[1] + ': visits in this range are skipped.' : a ? 'Now tap your return date.' : 'Tap the day you leave.',
+      vacBtn: 'height: 54px; border: none; border-radius: 999px; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; transition: all .3s; cursor: ' + (range ? 'pointer' : 'not-allowed') + '; background: ' + (range ? '#232326' : '#ECE7E9') + '; color: ' + (range ? '#FFFFFF' : '#525058'),
+      confirmVac: () => { if (range) this.setState({ vacSet: range, paused: null, sheet: null }); },
+      c1: st.cstep === 1, c2: st.cstep === 2,
+      reasons: ['Too expensive', 'Moving away', 'Not using it enough', 'Something else'].map((r) => ({ label: r, on: st.reason === r, pick: () => this.setState({ reason: r }),
+        style: 'height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (st.reason === r ? '#232326' : '#D5CFD2') + '; background: ' + (st.reason === r ? '#232326' : '#FFFFFF') + '; color: ' + (st.reason === r ? '#FFFFFF' : '#43434A') })),
+      confirmCancel: () => this.setState({ cstep: 2, cancelled: true, paused: null, vacSet: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Lock-screen live visit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4C7CF}a:hover{color:#FFFFFF}
+@keyframes pkUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes pkDrop{from{opacity:0;transform:translateY(-40px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes pkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes pkBeat{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(2);opacity:0}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes pkZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #232326; font-family: Manrope, -apple-system, sans-serif; color: #FFFFFF">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: pkZoom 8s ease-out both">
+<span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.05) 40%, rgba(0,0,0,.45))"></span>
+
+<div style="{{ island }}">
+<sc-if value="{{ islandWide }}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; animation: pkPop .35s both"><span style="width: 22px; height: 22px; border-radius: 50%; background: #C2415B; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="6" cy="9" r="2.4"></circle><circle cx="10" cy="5" r="2.4"></circle><circle cx="14" cy="5" r="2.4"></circle><circle cx="18" cy="9" r="2.4"></circle><path d="M12 11c-3 0-6 3.5-6 6.2 0 1.8 1.5 2.8 3 2.3 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2.3C18 14.5 15 11 12 11z"></path></svg></span></span>
+<span style="font-size: 13px; font-weight: 800; color: #F4C7CF; animation: pkPop .35s both">{{ islandText }}</span>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; top: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: 0 2px 12px rgba(0,0,0,.3)">
+<span style="font-size: 18px; font-weight: 700">Friday, November 27</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 84px; font-weight: 600; line-height: 1">{{ clock }}</span>
+</div>
+
+<sc-if value="{{ banner }}" hint-placeholder-val="{{ false }}">
+<a href="VisitLive.dc.html" style="position: absolute; left: 12px; right: 12px; top: 290px; display: flex; gap: 12px; align-items: center; background: rgba(248,245,241,.94); color: #232326; border-radius: 22px; padding: 12px 14px; text-decoration: none; animation: pkDrop .5s cubic-bezier(.16,1,.3,1) both; box-shadow: 0 20px 40px -10px rgba(0,0,0,.4)">
+<span style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #C2415B; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="6" cy="9" r="2.4"></circle><circle cx="10" cy="5" r="2.4"></circle><circle cx="14" cy="5" r="2.4"></circle><circle cx="18" cy="9" r="2.4"></circle><path d="M12 11c-3 0-6 3.5-6 6.2 0 1.8 1.5 2.8 3 2.3 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2.3C18 14.5 15 11 12 11z"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="display: flex; justify-content: space-between"><span style="font-size: 13px; font-weight: 800">PawKeep</span><span style="font-size: 12px; color: #525058">now</span></span><span style="font-size: 14px; font-weight: 700">Bella’s report card is ready</span><span style="font-size: 13px; color: #43434A">3 photos · gate checked · tap to view</span></span>
+</a>
+</sc-if>
+
+<div style="position: absolute; left: 12px; right: 12px; bottom: 130px; background: rgba(35,35,38,.72); border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 14px; animation: pkUp .6s .2s both; backdrop-filter: blur(16px)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="display: flex; align-items: center; gap: 10px">
+<span style="width: 34px; height: 34px; border-radius: 10px; background: #C2415B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><circle cx="6" cy="9" r="2.4"></circle><circle cx="10" cy="5" r="2.4"></circle><circle cx="14" cy="5" r="2.4"></circle><circle cx="18" cy="9" r="2.4"></circle><path d="M12 11c-3 0-6 3.5-6 6.2 0 1.8 1.5 2.8 3 2.3 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2.3C18 14.5 15 11 12 11z"></path></svg></span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">{{ title }}</span><span style="font-size: 12.5px; color: #D8D5DA">Yard care for Bella</span></span>
+</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600; color: #F4C7CF">{{ eta }}</span>
+</div>
+<div style="position: relative; height: 30px">
+<span style="position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.2)"></span>
+<span style="{{ fill }}"></span>
+<span style="{{ van }}"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="animation: pkBob .6s ease-in-out infinite"><circle cx="15" cy="15" r="14" fill="#FFFFFF"></circle><path d="M8 11h9v7H8zM17 13h3l2 2.5V18h-5" fill="none" stroke="#232326" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="11" cy="19.5" r="1.6" fill="#232326"></circle><circle cx="19" cy="19.5" r="1.6" fill="#232326"></circle></svg></span>
+<span style="position: absolute; right: -2px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: {{ homeColor }}; border: 3px solid #FFFFFF; box-sizing: border-box"></span>
+</div>
+<span style="font-size: 13px; color: #D8D5DA">{{ sub }}</span>
+</div>
+
+<button type="button" onClick="{{ advance }}" style="position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px dashed rgba(255,255,255,.6); background: rgba(0,0,0,.25); color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap">{{ advanceLabel }}</button>
+<a href="Home.dc.html" style="position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap">Open PawKeep</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { s: 0 };
+  }
+  renderVals() {
+    const s = this.state.s;
+    const stages = [
+      { title: 'On the way', eta: '8 min', sub: 'Your Care Pro has your gate note.', pos: 18, clock: '10:22', island: '8 min' },
+      { title: 'Almost there', eta: '2 min', sub: 'Turning onto Bluebonnet Ln.', pos: 72, clock: '10:29', island: '2 min' },
+      { title: 'Cleaning the yard', eta: 'Here', sub: 'Checked in at 10:31 AM · Bella stays inside.', pos: 100, clock: '10:38', island: 'In yard' },
+      { title: 'All done', eta: 'Done', sub: 'Gate closed and photographed at 10:52 AM.', pos: 100, clock: '10:52', island: 'Done' }
+    ];
+    const c = stages[s];
+    return {
+      title: c.title, eta: c.eta, sub: c.sub, clock: c.clock,
+      islandText: c.island, islandWide: true,
+      island: 'position: absolute; left: 50%; top: 12px; transform: translateX(-50%); height: 36px; border-radius: 999px; background: #000000; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 7px; box-sizing: border-box; transition: width .5s cubic-bezier(.34,1.56,.64,1); width: ' + (s === 3 ? 140 : 190) + 'px',
+      fill: 'position: absolute; left: 0; top: 13px; height: 4px; border-radius: 4px; background: #F4C7CF; transition: width 1s cubic-bezier(.16,1,.3,1); width: ' + c.pos + '%',
+      van: 'position: absolute; top: 0; transition: left 1s cubic-bezier(.16,1,.3,1), opacity .4s; left: calc(' + c.pos + '% - 30px); opacity: ' + (s >= 2 ? 0 : 1),
+      homeColor: s >= 2 ? '#78927B' : '#C2415B',
+      banner: s === 3,
+      advanceLabel: s < 3 ? 'Demo: next update' : 'Replay',
+      advance: () => this.setState({ s: s < 3 ? s + 1 : 0 })
+    };
+  }
+}
+</script>
+</body>
+</html>

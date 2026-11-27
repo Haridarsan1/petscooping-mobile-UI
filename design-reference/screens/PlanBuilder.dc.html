@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Build your plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pkSheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkSlide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div style="position: absolute; inset: 0 0 112px 0; overflow-y: auto; padding: 52px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Home.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Build your plan</h1>
+<span style="font-size: 13px; color: #525058">The price updates as you choose</span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; animation: pkUp .5s both">
+<sc-for list="{{ counters }}" as="c" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 800">{{ c.label }}</span>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button type="button" onClick="{{ c.dec }}" aria-label="{{ c.decLabel }}" style="width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid #ECE7E9; background: #F8F5F1; font-size: 20px; font-weight: 700; color: #232326; cursor: pointer">−</button>
+<span style="font-size: 20px; font-weight: 800">{{ c.n }}</span>
+<button type="button" onClick="{{ c.inc }}" aria-label="{{ c.incLabel }}" style="width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid #ECE7E9; background: #F8F5F1; font-size: 20px; font-weight: 700; color: #232326; cursor: pointer">+</button>
+</div>
+</div>
+</sc-for>
+</div>
+
+<sc-for list="{{ services }}" as="s" hint-placeholder-count="5">
+<div style="{{ s.card }}">
+<div style="display: flex; gap: 12px; align-items: flex-start">
+<span style="{{ s.iconBox }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.icon }}"></path></svg>
+</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 16px; font-weight: 800">{{ s.name }}</span>
+<span style="font-size: 15px; font-weight: 800; color: {{ s.amtColor }}; transition: color .3s">{{ s.amtText }}</span>
+</div>
+<span style="font-size: 12px; font-weight: 700; color: #525058">{{ s.species }} · {{ s.desc }}</span>
+</div>
+</div>
+<sc-if value="{{ s.eligible }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; background: #F3EFE9; border-radius: 14px; padding: 4px">
+<sc-for list="{{ s.opts }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ s.blocked }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #525058">{{ s.blockNote }}</span>
+</sc-if>
+</div>
+</sc-for>
+
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #525058">Demonstration pricing from the PawKeep prototype. Final rates and terms are set in the service agreement. Clinical vet care is provided by independent licensed veterinarians.</p>
+</div>
+
+<div style="position: absolute; left: 12px; right: 12px; bottom: 20px; background: #232326; color: #FFFFFF; border-radius: 26px; padding: 14px 14px 14px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 30px 60px -15px rgba(35,35,38,.4)">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 12px; font-weight: 700; color: #D8D5DA">{{ countText }} · per month</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums">${{ shown }}</span>
+</div>
+<button type="button" onClick="{{ openSheet }}" style="height: 52px; padding: 0 22px; border: none; border-radius: 999px; background: #C2415B; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Review plan</button>
+</div>
+
+<sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(35,35,38,.45); animation: pkFade .25s both">
+<button type="button" aria-label="Close summary" onClick="{{ closeSheet }}" style="position: absolute; inset: 0; border: none; background: transparent; cursor: pointer"></button>
+<div role="dialog" aria-label="Plan summary" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8F5F1; border-radius: 28px 28px 0 0; padding: 12px 20px 32px; display: flex; flex-direction: column; gap: 14px; animation: pkSheet .45s cubic-bezier(.16,1,.3,1) both">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 5px; background: #D5CFD2"></span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 600">Your monthly plan</h2>
+<div style="display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border-radius: 18px; padding: 6px 16px">
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="4">
+<div style="{{ l.style }}">
+<span style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 14px; font-weight: 800">{{ l.name }}</span>
+<span style="font-size: 12px; color: #525058">{{ l.detail }}</span>
+</span>
+<span style="font-size: 14px; font-weight: 800">${{ l.amt }}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding: 14px 0 10px; font-size: 16px; font-weight: 800"><span>Total per month</span><span>${{ total }}</span></div>
+</div>
+<span style="font-size: 12px; line-height: 1.5; color: #525058">Demonstration pricing. In the live app, your plan is confirmed only after payment is approved and your first visit is scheduled.</span>
+<a href="Checkout.dc.html" style="height: 54px; border-radius: 999px; background: #C2415B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Continue to checkout</a>
+<a href="Home.dc.html" style="align-self: center; font-size: 14px; font-weight: 700; text-decoration: none; padding: 10px">Back to Home</a>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dogs: 1, cats: 1, yard: 1, litter: 2, groom: 1, vet: 1, train: 1, shown: 454, sheet: false };
+    this.target = 454;
+  }
+  componentDidUpdate() {
+    const t = this.total;
+    if (t !== this.target) {
+      this.target = t;
+      const from = this.state.shown;
+      const start = performance.now();
+      cancelAnimationFrame(this.raf);
+      const step = (now) => {
+        const k = Math.min(1, (now - start) / 550);
+        const e = 1 - Math.pow(1 - k, 3);
+        this.setState({ shown: Math.round(from + (t - from) * e) });
+        if (k < 1) this.raf = requestAnimationFrame(step);
+      };
+      this.raf = requestAnimationFrame(step);
+    }
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const st = this.state;
+    const pets = st.dogs + st.cats;
+    const defs = [
+      { key: 'yard', name: 'Yard waste removal', desc: 'gate photo every visit', species: 'Dogs only', ok: st.dogs > 0, need: 'Add a dog to choose yard care.', labels: ['Off', '1×/wk', '2×/wk', '3×/wk'], prices: [0, 79, 139, 189], icon: 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7', tint: '#EBF3EC', ink: '#3F5642' },
+      { key: 'litter', name: 'Litter box care', desc: 'scoop, refill, box wash', species: 'Cats only', ok: st.cats > 0, need: 'Add a cat to choose litter care.', labels: ['Off', '2 wks', '1×/wk', '2×/wk'], prices: [0, 45, 69, 119], icon: 'M4 10h16l-2 9H6zM8 10V6h8v4', tint: '#FDF6E2', ink: '#7A5A0E' },
+      { key: 'groom', name: 'Grooming at home', desc: '$69 per pet per session', species: 'Dogs & cats', ok: pets > 0, need: 'Add a pet first.', labels: ['Off', '1×/mo', '2×/mo'], prices: null, icon: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z', tint: '#FBE9EC', ink: '#A73048' },
+      { key: 'vet', name: 'Home vet care', desc: 'quarterly exam + vet chat', species: 'Dogs & cats', ok: pets > 0, need: 'Add a pet first.', labels: ['Off', 'On'], prices: [0, 49], icon: 'M12 5v14M5 12h14', tint: '#EBF3EC', ink: '#3F5642' },
+      { key: 'train', name: 'Training', desc: 'two 60-min sessions a month', species: 'Dogs only', ok: st.dogs > 0, need: 'Add a dog to choose training.', labels: ['Off', 'On'], prices: [0, 119], icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', tint: '#FBE9EC', ink: '#A73048' }
+    ];
+    const lines = [];
+    const services = defs.map((d) => {
+      const sel = d.ok ? st[d.key] : 0;
+      let amt = 0;
+      if (sel > 0) {
+        if (d.key === 'groom') {
+          amt = pets * sel * 69;
+          lines.push({ name: d.name, detail: pets + (pets === 1 ? ' pet' : ' pets') + ' × ' + sel + (sel === 1 ? ' session' : ' sessions') + ' × $69', amt });
+        } else {
+          amt = d.prices[sel];
+          lines.push({ name: d.name, detail: d.labels[sel].replace('/wk', ' a week').replace('2 wks', 'Every 2 weeks').replace('On', 'Monthly'), amt });
+          if (d.key === 'yard' && st.dogs > 1) { const x = (st.dogs - 1) * 12; amt += x; lines.push({ name: 'Additional dogs', detail: (st.dogs - 1) + ' × $12', amt: x }); }
+          if (d.key === 'litter' && st.cats > 1) { const x = (st.cats - 1) * 10; amt += x; lines.push({ name: 'Additional cats / boxes', detail: (st.cats - 1) + ' × $10', amt: x }); }
+        }
+      }
+      const active = sel > 0;
+      return {
+        name: d.name, desc: d.desc, species: d.species, icon: d.icon,
+        eligible: d.ok, blocked: !d.ok, blockNote: d.need,
+        amtText: active ? '$' + amt : (d.ok ? 'Off' : '—'),
+        amtColor: active ? '#232326' : '#525058',
+        card: 'background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; transition: all .35s cubic-bezier(.16,1,.3,1); border: 1.5px solid ' + (active ? '#232326' : '#ECE7E9') + '; opacity: ' + (d.ok ? 1 : 0.55) + '; transform: ' + (active ? 'translateY(-1px)' : 'none') + '; box-shadow: ' + (active ? '0 10px 25px -4px rgba(35,35,38,.1)' : 'none'),
+        iconBox: 'width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: ' + d.tint + '; color: ' + d.ink,
+        opts: d.labels.map((lab, i) => ({
+          label: lab, on: i === sel,
+          pick: () => this.setState({ [d.key]: i }),
+          style: 'flex: 1; height: 44px; border: none; border-radius: 11px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .25s cubic-bezier(.16,1,.3,1); background: ' + (i === sel ? (i === 0 ? '#FFFFFF' : '#232326') : 'transparent') + '; color: ' + (i === sel ? (i === 0 ? '#232326' : '#FFFFFF') : '#43434A')
+        }))
+      };
+    });
+    const total = lines.reduce((a, l) => a + l.amt, 0);
+    this.total = total;
+    const n = lines.filter((l) => l.name.indexOf('Additional') !== 0).length;
+    const clamp = (v) => Math.max(0, Math.min(4, v));
+    return {
+      counters: [
+        { label: 'Dogs', n: st.dogs, dec: () => this.setState({ dogs: clamp(st.dogs - 1) }), inc: () => this.setState({ dogs: clamp(st.dogs + 1) }), decLabel: 'Remove a dog', incLabel: 'Add a dog' },
+        { label: 'Cats', n: st.cats, dec: () => this.setState({ cats: clamp(st.cats - 1) }), inc: () => this.setState({ cats: clamp(st.cats + 1) }), decLabel: 'Remove a cat', incLabel: 'Add a cat' }
+      ],
+      services,
+      lines: lines.map((l, i) => ({ ...l, style: 'display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #ECE7E9; animation: pkSlide .4s ' + (0.15 + i * 0.07).toFixed(2) + 's both' })),
+      total, shown: st.shown,
+      countText: n + (n === 1 ? ' service' : ' services'),
+      sheet: st.sheet,
+      openSheet: () => this.setState({ sheet: true }),
+      closeSheet: () => this.setState({ sheet: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

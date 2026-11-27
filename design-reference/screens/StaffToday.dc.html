@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep Pro · Today's route</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkMarch{to{stroke-dashoffset:-24}}
+@keyframes pkBeat{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(2);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F3EFE9; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div style="position: absolute; inset: 0 0 84px 0; overflow-y: auto">
+
+<div style="background: #232326; color: #FFFFFF; padding: 56px 20px 20px; display: flex; flex-direction: column; gap: 16px; border-radius: 0 0 28px 28px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="display: flex; align-items: center; gap: 8px"><span style="font-family: Unbounded, sans-serif; font-size: 15px; font-weight: 600">PawKeep</span><span style="background: #C2415B; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 800">PRO</span></span>
+<span style="font-size: 13px; color: #D8D5DA">Fri, Nov 27</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">5 visits today</h1>
+<span style="font-size: 14px; color: #D8D5DA">Austin south route · about 5 hours</span>
+</div>
+<div style="position: relative; height: 120px; border-radius: 18px; background: #2E2E33; overflow: hidden">
+<svg viewBox="0 0 350 120" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Route map with five stops">
+<g stroke="#43434A" stroke-width="8" fill="none" stroke-linecap="round"><path d="M-10 40H360"></path><path d="M-10 92H360"></path><path d="M80 -10V130"></path><path d="M200 -10V130"></path><path d="M290 -10V130"></path></g>
+<path d="M30 40H80V92H200V40H290V92H330" fill="none" stroke="#F4C7CF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 10" style="animation: pkMarch .9s linear infinite"></path>
+<g font-family="Manrope, sans-serif" font-size="11" font-weight="800" text-anchor="middle">
+<circle cx="30" cy="40" r="11" fill="#78927B"></circle><text x="30" y="44" fill="#FFFFFF">1</text>
+<circle cx="80" cy="92" r="11" fill="#C2415B"></circle><text x="80" y="96" fill="#FFFFFF">2</text>
+<circle cx="200" cy="66" r="11" fill="#FFFFFF"></circle><text x="200" y="70" fill="#232326">3</text>
+<circle cx="290" cy="40" r="11" fill="#FFFFFF"></circle><text x="290" y="44" fill="#232326">4</text>
+<circle cx="330" cy="92" r="11" fill="#FFFFFF"></circle><text x="330" y="96" fill="#232326">5</text>
+</g>
+</svg>
+</div>
+<button type="button" onClick="{{ toggle }}" style="{{ startStyle }}">
+<sc-if value="{{ onRoute }}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 10px; height: 10px"><span style="position: absolute; inset: 0; border-radius: 50%; background: #FFFFFF; animation: pkBeat 1.4s infinite"></span><span style="position: absolute; inset: 0; border-radius: 50%; background: #FFFFFF"></span></span></sc-if>
+{{ startLabel }}
+</button>
+</div>
+
+<div style="padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ stops }}" as="s" hint-placeholder-count="5">
+<div style="{{ s.wrap }}">
+<div style="{{ s.card }}">
+<div style="display: flex; gap: 12px; align-items: center">
+<sc-if value="{{ s.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ s.img }}" alt="{{ s.alt }}" style="width: 52px; height: 52px; border-radius: 16px; object-fit: cover; flex: none"></sc-if>
+<sc-if value="{{ s.noImg }}" hint-placeholder-val="{{ false }}"><span style="width: 52px; height: 52px; border-radius: 16px; flex: none; background: #F3EFE9; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #43434A">{{ s.count }}</span></sc-if>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 800">{{ s.service }}</span><span style="font-size: 14px; font-weight: 800">{{ s.time }}</span></span>
+<span style="font-size: 13px; color: #525058">{{ s.who }}</span>
+</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="{{ s.statusChip }}">{{ s.status }}</span>
+<sc-for list="{{ s.flags }}" as="f" hint-placeholder-count="1"><span style="background: #FDF6E2; color: #7A5A0E; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800">{{ f }}</span></sc-for>
+</div>
+<sc-if value="{{ s.isNext }}" hint-placeholder-val="{{ false }}">
+<a href="StaffVisit.dc.html" style="height: 52px; border-radius: 16px; background: #C2415B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Open visit</a>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #FFFFFF; border-top: 1px solid #ECE7E9; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px 22px; box-sizing: border-box">
+<a href="StaffToday.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #C2415B; font-size: 11px; font-weight: 800"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Today</a>
+<button type="button" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; font-family: Manrope, sans-serif; color: #525058; font-size: 11px; font-weight: 700; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Schedule</button>
+<button type="button" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; font-family: Manrope, sans-serif; color: #525058; font-size: 11px; font-weight: 700; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>Issues</button>
+<button type="button" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; font-family: Manrope, sans-serif; color: #525058; font-size: 11px; font-weight: 700; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Me</button>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { onRoute: true };
+  }
+  renderVals() {
+    const on = this.state.onRoute;
+    const raw = [
+      { time: '9:00', service: 'Yard care', who: 'Scout · Nguyen household · 1 dog', img: '/_blob/1b2ceea35d3cbaff3d8c270463e2e4bc', alt: 'Scout, Australian shepherd', status: 'Completed', st: 'done', flags: ['Escape risk'] },
+      { time: '10:30', service: 'Yard care', who: 'Bella · Rivera household · 1 dog', img: '/_blob/3abfd2c4e35887ece51e2504be4a333c', alt: 'Bella, golden retriever puppy', status: 'Next · 8 min away', st: 'next', flags: ['Gate latch sticks'] },
+      { time: '11:45', service: 'Grooming', who: 'Rosie · Patel household · 1 dog', img: '/_blob/2a58ef20b320780d07b37f846f4da728', alt: 'Rosie, corgi', status: 'Upcoming', st: 'up', flags: ['Nervous with dryers'] },
+      { time: '1:30', service: 'Yard care', who: 'Okafor household · 3 dogs', img: null, count: '3 dogs', status: 'Upcoming', st: 'up', flags: [] },
+      { time: '3:00', service: 'Litter box care', who: 'Chen household · 2 cats', img: null, count: '2 cats', status: 'Upcoming', st: 'up', flags: ['Cats hide, do not chase'] }
+    ];
+    const stops = raw.map((s, i) => ({
+      ...s,
+      hasImg: !!s.img, noImg: !s.img, isNext: s.st === 'next',
+      wrap: 'animation: pkUp .5s ' + (0.1 + i * 0.08).toFixed(2) + 's both',
+      card: 'background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: 2px solid ' + (s.st === 'next' ? '#232326' : 'transparent') + '; opacity: ' + (s.st === 'done' ? 0.7 : 1),
+      statusChip: 'border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; background: ' + (s.st === 'done' ? '#EBF3EC' : s.st === 'next' ? '#FBE9EC' : '#F3EFE9') + '; color: ' + (s.st === 'done' ? '#3F5642' : s.st === 'next' ? '#A73048' : '#43434A')
+    }));
+    return {
+      stops, onRoute: on,
+      startLabel: on ? 'On route · customers notified' : 'Start route',
+      startStyle: 'height: 52px; border: none; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; transition: all .3s; background: ' + (on ? '#78927B' : '#C2415B') + '; color: #FFFFFF',
+      toggle: () => this.setState({ onRoute: !on })
+    };
+  }
+}
+</script>
+</body>
+</html>

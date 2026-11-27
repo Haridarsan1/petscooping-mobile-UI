@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep Pro · Visit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkUnlock{0%{opacity:0;filter:blur(8px);letter-spacing:.6em}100%{opacity:1;filter:none;letter-spacing:.3em}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes pkShutter{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F3EFE9; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+
+<sc-if value="{{ working }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0 0 104px 0; overflow-y: auto; padding: 52px 16px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="StaffToday.dc.html" aria-label="Back to route" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<span style="display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 800; color: #525058">10:30 · Stop 2 of 5</span><span style="font-family: Unbounded, sans-serif; font-size: 19px; font-weight: 600">Yard care · Rivera</span></span>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; gap: 12px; align-items: center">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="Bella" style="width: 64px; height: 64px; border-radius: 18px; object-fit: cover">
+<span style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 15px; font-weight: 800">Bella · golden retriever, 9 mo</span>
+<span style="display: flex; flex-wrap: wrap; gap: 6px"><span style="background: #FDF6E2; color: #7A5A0E; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 800">Jumps when excited</span><span style="background: #EBF3EC; color: #3F5642; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 800">Stays inside</span></span>
+</span>
+</div>
+
+<div style="{{ accessCard }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 13px; font-weight: 800">Home access</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: {{ lockColor }}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="{{ lockPath }}"></path></svg>{{ lockText }}</span>
+</div>
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; color: #525058">Gate code and notes appear when you check in at the address.</span>
+</sc-if>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; color: #525058">Side gate keypad</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: .3em; animation: pkUnlock .7s cubic-bezier(.16,1,.3,1) both">4719</span>
+<span style="font-size: 13px; line-height: 1.45; color: #43434A; animation: pkUp .5s .3s both">Latch sticks, push firmly. Hidden again at check-out. Views are logged.</span>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; animation: pkUp .5s both">
+<span style="font-size: 13px; font-weight: 800; padding: 4px 4px 0">Visit checklist · {{ doneCount }} of 4</span>
+<sc-for list="{{ tasks }}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{ t.toggle }}" aria-pressed="{{ t.on }}" style="{{ t.row }}">
+<span style="{{ t.box }}">
+<sc-if value="{{ t.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="animation: pkPop .35s both"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: left">
+<span style="font-size: 15px; font-weight: 800">{{ t.name }}</span>
+<span style="font-size: 12px; color: #525058">{{ t.hint }}</span>
+</span>
+<sc-if value="{{ t.thumb }}" hint-placeholder-val="{{ false }}"><span style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(160deg, #B9CDBB, #78927B); position: relative; overflow: hidden; animation: pkPop .4s both"><span style="position: absolute; inset: 0; background: #FFFFFF; animation: pkShutter .5s both"></span></span></sc-if>
+</button>
+</sc-for>
+<span style="font-size: 13px; font-weight: 800; padding: 8px 4px 0">Something wrong?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ issues }}" as="i" hint-placeholder-count="3">
+<button type="button" onClick="{{ i.pick }}" aria-pressed="{{ i.on }}" style="{{ i.style }}">{{ i.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ hasIssue }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; font-weight: 700; color: #A73048; animation: pkUp .4s both">Sent to the Care Coordinator. They’ll contact the owner.</span>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #ECE7E9; padding: 14px 16px 28px">
+<button type="button" onClick="{{ primary }}" disabled="{{ blocked }}" style="{{ primaryStyle }}">{{ primaryLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; padding: 120px 28px 40px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; background: #232326; color: #FFFFFF">
+<div style="width: 96px; height: 96px; border-radius: 50%; background: #78927B; display: flex; align-items: center; justify-content: center; animation: pkPop .6s both">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 24px; font-weight: 600; animation: pkUp .5s .2s both">Visit complete</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #D8D5DA; animation: pkUp .5s .3s both">Photos and notes sent to the Rivera household. Access notes are hidden again.</p>
+<div style="width: 100%; background: rgba(255,255,255,.08); border-radius: 18px; padding: 16px; display: flex; justify-content: space-between; align-items: center; text-align: left; animation: pkUp .5s .4s both">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700; color: #F4C7CF">Next · 11:45</span><span style="font-size: 16px; font-weight: 800">Grooming · Rosie</span></span>
+<span style="font-size: 13px; font-weight: 800">12 min drive</span>
+</div>
+<a href="StaffToday.dc.html" style="margin-top: auto; width: 100%; height: 56px; border-radius: 16px; background: #C2415B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Back to route</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 'arrive', done: {}, issue: null };
+  }
+  renderVals() {
+    const st = this.state;
+    const open = st.phase === 'onsite';
+    const defs = [
+      { id: 'walk', name: 'Walk the full yard', hint: 'Front, back and side yard', photo: false },
+      { id: 'bag', name: 'Collect and bag waste', hint: 'Take it off-site', photo: false },
+      { id: 'yard', name: 'Photo: yard after', hint: 'Required · tap to take', photo: true },
+      { id: 'gate', name: 'Photo: gate closed', hint: 'Required · tap to take', photo: true }
+    ];
+    const tasks = defs.map((d) => {
+      const on = !!st.done[d.id];
+      return {
+        ...d, on, thumb: d.photo && on,
+        toggle: () => this.setState({ done: { ...st.done, [d.id]: !on } }),
+        row: 'display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 18px; cursor: pointer; font-family: Manrope, sans-serif; color: #232326; transition: all .3s; border: 1.5px solid ' + (on ? '#78927B' : '#FFFFFF') + '; background: ' + (on ? '#EBF3EC' : '#FFFFFF'),
+        box: 'width: 28px; height: 28px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; transition: all .3s; background: ' + (on ? '#78927B' : '#FFFFFF') + '; border: 2px solid ' + (on ? '#78927B' : '#D5CFD2')
+      };
+    });
+    const doneCount = tasks.filter((t) => t.on).length;
+    const ready = doneCount === 4;
+    const issueLabels = ['Gate open on arrival', 'Pet seems unwell', 'Can’t get in'];
+    const blocked = open && !ready;
+    return {
+      working: st.phase !== 'finished', finished: st.phase === 'finished',
+      locked: !open, open,
+      lockText: open ? 'Unlocked' : 'Locked', lockColor: open ? '#3F5642' : '#525058',
+      lockPath: open ? 'M8 11V8a4 4 0 0 1 7.5-2' : 'M8 11V8a4 4 0 0 1 8 0v3',
+      accessCard: 'border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: all .4s; background: ' + (open ? '#FFFFFF' : '#ECE7E9') + '; border: 1.5px ' + (open ? 'solid #78927B' : 'dashed #D5CFD2'),
+      tasks, doneCount,
+      issues: issueLabels.map((l) => ({
+        label: l, on: st.issue === l,
+        pick: () => this.setState({ issue: st.issue === l ? null : l }),
+        style: 'height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (st.issue === l ? '#C2415B' : '#D5CFD2') + '; background: ' + (st.issue === l ? '#FBE9EC' : '#FFFFFF') + '; color: ' + (st.issue === l ? '#A73048' : '#43434A')
+      })),
+      hasIssue: !!st.issue,
+      blocked,
+      primaryLabel: !open ? 'Check in · I’m at the address' : ready ? 'Complete visit' : 'Finish the checklist to complete',
+      primaryStyle: 'width: 100%; height: 60px; border: none; border-radius: 18px; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 800; transition: all .3s; cursor: ' + (blocked ? 'not-allowed' : 'pointer') + '; background: ' + (blocked ? '#ECE7E9' : !open ? '#232326' : '#C2415B') + '; color: ' + (blocked ? '#525058' : '#FFFFFF'),
+      primary: () => { if (!open) this.setState({ phase: 'onsite' }); else if (ready) this.setState({ phase: 'finished' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

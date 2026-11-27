@@ -1,0 +1,135 @@
+import type {
+  AddressSuggestion,
+  ArrivalWindow,
+  Household,
+  PetProfile,
+  Story,
+  TodayCard,
+  UpcomingVisit,
+  VisitSlotDay,
+} from './types';
+
+export const DEMO_ADDRESSES: AddressSuggestion[] = [
+  { line1: '1408 Bluebonnet Ln', line2: 'Austin, TX 78704' },
+  { line1: '1410 Bluebonnet Ln', line2: 'Austin, TX 78704' },
+  { line1: '2201 S Lamar Blvd, Apt 5', line2: 'Austin, TX 78704' },
+  { line1: '512 W Mary St', line2: 'Austin, TX 78704' },
+];
+
+export const DEMO_SLOT_DAYS: VisitSlotDay[] = [
+  { id: 'd30', dow: 'Mon', num: 30, label: 'Mon, Nov 30' },
+  { id: 'd1', dow: 'Tue', num: 1, label: 'Tue, Dec 1' },
+  { id: 'd2', dow: 'Wed', num: 2, label: 'Wed, Dec 2' },
+  { id: 'd3', dow: 'Thu', num: 3, label: 'Thu, Dec 3' },
+  { id: 'd4', dow: 'Fri', num: 4, label: 'Fri, Dec 4' },
+  { id: 'd5', dow: 'Sat', num: 5, label: 'Sat, Dec 5' },
+];
+export const DEMO_WINDOWS: ArrivalWindow[] = [
+  { id: 'am', label: 'Morning', time: '8 – 12' },
+  { id: 'pm', label: 'Afternoon', time: '12 – 5' },
+];
+
+export const DEMO_UPCOMING: UpcomingVisit[] = [
+  { id: 'v1', title: 'Yard care · Bella', when: 'Mon, Nov 30 · morning', image: 'bella', day: 30, month: 11 },
+  { id: 'v2', title: 'Litter care · Milo', when: 'Thu, Dec 3 · 9–11 AM', image: 'milo', day: 3, month: 12 },
+  { id: 'v3', title: 'Grooming · Bella & Milo', when: 'Sat, Dec 5 · afternoon', image: 'bella', day: 5, month: 12 },
+  { id: 'v4', title: 'Yard care · Bella', when: 'Mon, Dec 7 · morning', image: 'bella', day: 7, month: 12 },
+  { id: 'v5', title: 'Training · Bella', when: 'Wed, Dec 16 · 5 PM', image: 'bella', day: 16, month: 12 },
+];
+
+type ProfileBase = Omit<PetProfile, 'pet'>;
+export const DEMO_PROFILES: Record<string, ProfileBase> = {
+  bella: {
+    subtitle: 'Golden retriever · 9 months · 48 lbs',
+    stageNote: 'Right now we focus on house training, first vaccines and settling in. Care adjusts automatically as Bella grows.',
+    timeline: [
+      { id: 'e1', tag: 'In progress', tone: 'coral', date: 'Today', title: 'Yard care visit', note: 'Your Care Pro is on the way. Live updates on Home.' },
+      { id: 'e2', tag: 'Milestone', tone: 'gold', date: 'Nov 25', title: 'Bella learned “Name response”', note: 'Lesson 2 of New puppy basics completed in 4 practice sessions.' },
+      { id: 'e3', tag: 'Grooming', tone: 'sage', date: 'Nov 20', title: 'Bath, brush-out and nail trim', note: 'Calm the whole session. Coat looking healthy.' },
+      { id: 'e4', tag: 'Training', tone: 'sage', date: 'Nov 14', title: 'Trainer session 2 of 2', note: 'Great focus around treats. Homework: practise “Sit” daily.' },
+      { id: 'e5', tag: 'Home vet', tone: 'sage', date: 'Nov 2', title: 'Wellness exam', note: 'Puppy vaccine series updated by an independent licensed veterinarian.' },
+      { id: 'e6', tag: 'Welcome', tone: 'neutral', date: 'Oct 18', title: 'Bella joined PawKeep', note: 'Starter plan and New puppy basics path set up.' },
+    ],
+    temperament: [
+      { label: 'Friendly with people', tone: 'sage' },
+      { label: 'Jumps when excited', tone: 'gold' },
+      { label: 'Food motivated', tone: 'sage' },
+    ],
+    careNotes: 'Side gate latch sticks, push firmly. Bella stays inside during yard visits.',
+    household: [
+      { name: 'Maya Rivera', role: 'Account owner' },
+      { name: 'Alex Rivera', role: 'Household member' },
+    ],
+  },
+  milo: {
+    subtitle: 'Tabby · Adult',
+    stageNote: 'Milo is in Adult mode: steady routines, litter care and gentle enrichment lessons.',
+    timeline: [
+      { id: 'm1', tag: 'Scheduled', tone: 'coral', date: 'Thu, Dec 3', title: 'Litter care visit', note: 'Weekly scoop, refill and box wash.' },
+      { id: 'm2', tag: 'Litter care', tone: 'sage', date: 'Nov 24', title: 'Fresh box, happy cat', note: 'Box washed and refilled. Milo supervised from the sofa.' },
+      { id: 'm3', tag: 'Welcome', tone: 'neutral', date: 'Oct 18', title: 'Milo joined PawKeep', note: 'Starter plan set up.' },
+    ],
+    temperament: [{ label: 'Calm', tone: 'sage' }],
+    careNotes: 'No notes yet. Add anything your Care Pro should know before a visit.',
+    household: [{ name: 'Maya Rivera', role: 'Account owner' }],
+  },
+};
+
+/** Demo household. Every value here is demonstration data. */
+export const DEMO_HOUSEHOLD: Household = {
+  owner: { id: 'own_001', firstName: 'Maya', lastName: 'Rivera', email: 'maya@example.com' },
+  pets: [
+    { id: 'bella', name: 'Bella', species: 'dog', stage: 'young', breed: 'Golden retriever', image: 'bella' },
+    { id: 'milo', name: 'Milo', species: 'cat', stage: 'adult', breed: 'Tabby', image: 'milo' },
+  ],
+};
+
+/** Demo coverage. Not real service areas. */
+export const DEMO_ZIPS: Record<string, string> = {
+  '78701': 'Austin, TX',
+  '78704': 'Austin, TX',
+  '80202': 'Denver, CO',
+  '98101': 'Seattle, WA',
+  '94103': 'San Francisco, CA',
+  '60601': 'Chicago, IL',
+  '30309': 'Atlanta, GA',
+  '75201': 'Dallas, TX',
+  '28202': 'Charlotte, NC',
+  '85004': 'Phoenix, AZ',
+};
+
+export const DEMO_RINGS: Record<string, { learn: number; care: number; play: number }> = {
+  bella: { learn: 0.6, care: 0.85, play: 0.4 },
+  milo: { learn: 0.3, care: 0.7, play: 0.25 },
+};
+
+export const DEMO_CARDS: Record<string, TodayCard[]> = {
+  bella: [
+    { id: 'b1', tag: 'Live now', meta: 'Yard care', title: 'Your Care Pro is 8 min away', body: 'Follow along on the map and get a photo report when it’s done.', cta: 'Track visit', href: '/visits/v_001', theme: 'dark' },
+    { id: 'b2', tag: 'Lesson · 3 min', meta: '3 of 8', title: 'Teach “Sit” today', body: 'Animated steps, a quick check, then practise together.', cta: 'Start lesson', href: '/care/lesson/sit', theme: 'sage' },
+    { id: 'b3', tag: 'Reminder', meta: 'Sun, Nov 29', title: 'Heartworm dose due', body: 'Log it when given and Bella’s Care ring fills.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'b4', tag: 'Did you know', meta: 'Puppy tip', title: 'Short sessions win', body: 'Two-minute training bursts keep puppies keen and learning faster.', cta: 'More tips', href: '/care/lesson/sit', theme: 'pink' },
+  ],
+  milo: [
+    { id: 'm1', tag: 'Scheduled', meta: 'Thu, Dec 3', title: 'Litter care visit', body: 'Weekly scoop, refill and box wash. We’ll text you when we’re on the way.', cta: 'View visit', href: '/visits/v_002', theme: 'dark' },
+    { id: 'm2', tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Reading tail signals', body: 'Swipe through real cat poses and learn what Milo is telling you.', cta: 'Start lesson', href: '/care/body-language', theme: 'sage' },
+    { id: 'm3', tag: 'Reminder', meta: 'Tue, Dec 1', title: 'Flea & tick treatment', body: 'Log it when given to keep Milo’s Care ring full.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+  ],
+};
+
+export const DEMO_STORIES: Story[] = [
+  { id: 's1', label: 'Tip of the week', image: 'rosie', who: 'PawKeep Care', when: 'This week', tag: 'Winter care tip', title: 'Wipe paws after walks', body: 'Salted winter sidewalks can irritate paws. A quick wipe at the door helps.', alt: 'Corgi puppy looking up', seen: false },
+  { id: 's2', label: 'Lesson win', image: 'bella', who: 'Bella', when: 'Nov 25', tag: 'Milestone', title: 'Bella learned her name', body: 'Name response mastered in 4 short sessions. Passport stamp earned.', alt: 'Bella the puppy', seen: false },
+  { id: 's3', label: 'Milo', image: 'milo', who: 'Milo', when: 'Nov 24', tag: 'Litter care', title: 'Fresh box, happy cat', body: 'Box washed and refilled. Milo supervised from the sofa.', alt: 'Milo the cat on a sofa', seen: true },
+];
+
+/** Mon..Sun; Friday is "today". Rest days count, so the rhythm never resets. */
+export const DEMO_WEEK = [
+  { day: 'M', done: true, today: false },
+  { day: 'T', done: true, today: false },
+  { day: 'W', done: false, today: false },
+  { day: 'T', done: true, today: false },
+  { day: 'F', done: true, today: true },
+  { day: 'S', done: false, today: false },
+  { day: 'S', done: false, today: false },
+];

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+.pk-col>*{flex-shrink:0}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkOut{0%{opacity:1;transform:none;max-height:120px}60%{opacity:0;transform:translateX(-110%);max-height:120px}100%{opacity:0;transform:translateX(-110%);max-height:0;margin-top:-10px}}
+@keyframes pkSheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div class="pk-col" style="position: absolute; inset: 0; overflow-y: auto; padding: 52px 20px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Home.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<h1 style="flex: 1; margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 8px">Updates<sc-if value="{{ hasUnread }}" hint-placeholder-val="{{ true }}"><span style="background: #C2415B; color: #FFFFFF; border-radius: 999px; padding: 2px 9px; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800">{{ unread }}</span></sc-if></h1>
+<button type="button" onClick="{{ openSettings }}" aria-label="Notification settings" style="width: 44px; height: 44px; border: none; border-radius: 50%; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+</button>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; gap: 6px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+</sc-for>
+</div>
+<button type="button" onClick="{{ markAll }}" style="height: 40px; padding: 0 4px; border: none; background: transparent; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #C2415B; cursor: pointer; white-space: nowrap">Mark read</button>
+</div>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #525058; padding-top: 4px">{{ g.label }}</span>
+<sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+<div style="{{ n.wrap }}">
+<a href="{{ n.href }}" onClick="{{ n.read }}" style="flex: 1; min-width: 0; display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: #232326">
+<span style="{{ n.icon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ n.iconAnim }}"><path d="{{ n.path }}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14.5px; font-weight: 800">{{ n.title }}</span><span style="font-size: 12px; color: #525058; white-space: nowrap">{{ n.time }}</span></span>
+<span style="font-size: 13px; line-height: 1.45; color: #43434A">{{ n.body }}</span>
+</span>
+</a>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="{{ n.dot }}"></span>
+<button type="button" onClick="{{ n.dismiss }}" aria-label="Dismiss" style="width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7B86" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+</div>
+</sc-for>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 0; text-align: center; animation: pkUp .4s both">
+<span style="width: 72px; height: 72px; border-radius: 50%; background: #EBF3EC; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3F5642" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="font-size: 16px; font-weight: 800">All clear</span>
+<span style="font-size: 13px; color: #525058">We’ll let you know when something needs you.</span>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ settings }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(35,35,38,.45); animation: pkFade .25s both">
+<button type="button" aria-label="Close" onClick="{{ closeSettings }}" style="position: absolute; inset: 0; border: none; background: transparent; cursor: pointer"></button>
+<div role="dialog" aria-label="Notification settings" style="position: absolute; left: 0; right: 0; bottom: 0; background: #F8F5F1; border-radius: 28px 28px 0 0; padding: 12px 20px 32px; display: flex; flex-direction: column; gap: 10px; animation: pkSheet .45s cubic-bezier(.16,1,.3,1) both">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 5px; background: #D5CFD2"></span>
+<h2 style="margin: 0 0 4px; font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 600">What should we tell you?</h2>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 4px 14px">
+<sc-for list="{{ prefs }}" as="p" hint-placeholder-count="6">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #ECE7E9">
+<span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 800">{{ p.label }}</span><span style="font-size: 12px; color: #525058">{{ p.note }}</span></span>
+<button type="button" role="switch" aria-checked="{{ p.on }}" aria-label="{{ p.label }}" onClick="{{ p.flip }}" style="{{ p.track }}"><span style="{{ p.knob }}"></span></button>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12px; line-height: 1.5; color: #525058">Text messages are sent only with your permission. Reply STOP to opt out at any time. Farewell households never receive promotions.</span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', read: {}, gone: {}, leaving: {}, settings: false, prefs: { visit: true, lesson: true, health: true, recap: true, quiet: true, sms: false, promo: false } };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const st = this.state;
+    const P = {
+      van: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',
+      book: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+      shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',
+      chat: 'M4 5h16v11H9l-5 4z',
+      star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+      cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM9 21l1-2M14 21l1-2'
+    };
+    const all = [
+      { id: 'n1', pet: 'bella', grp: 'Today', time: '10:22 AM', title: 'Your Care Pro is on the way', body: 'Yard care for Bella · about 8 minutes away.', path: P.van, bg: '#232326', fg: '#FFFFFF', href: 'VisitLive.dc.html', ring: true },
+      { id: 'n2', pet: 'bella', grp: 'Today', time: '9:43 AM', title: 'New message from your trainer', body: '“Great progress on Name response this week…”', path: P.chat, bg: '#FBE9EC', fg: '#A73048', href: 'Chat.dc.html' },
+      { id: 'n3', pet: 'bella', grp: 'Today', time: '8:00 AM', title: 'Today’s lesson is ready', body: 'Teach “Sit” · 3 minutes · Sit Star stamp up for grabs.', path: P.book, bg: '#EBF3EC', fg: '#3F5642', href: 'Lesson.dc.html' },
+      { id: 'n4', pet: 'milo', grp: 'Earlier', time: 'Yesterday', title: 'Flea & tick due Tuesday', body: 'Log it when given to keep Milo’s Care ring full.', path: P.shield, bg: '#FDF6E2', fg: '#7A5A0E', href: 'HealthWallet.dc.html' },
+      { id: 'n5', pet: 'bella', grp: 'Earlier', time: 'Wed', title: 'Bella’s November recap is ready', body: '9 visits, 41 practice minutes and 3 new stamps.', path: P.star, bg: '#FDF6E2', fg: '#7A5A0E', href: 'Passport.dc.html' },
+      { id: 'n6', pet: 'milo', grp: 'Earlier', time: 'Tue', title: 'Rain expected Thursday', body: 'Litter care is indoors, so Milo’s visit is unchanged.', path: P.cloud, bg: '#F3EFE9', fg: '#43434A', href: 'ManagePlan.dc.html' }
+    ];
+    const f = st.filter;
+    const visible = all.filter((n) => !st.gone[n.id] && (f === 'all' || (f === 'unread' ? !st.read[n.id] : n.pet === f)));
+    const unread = all.filter((n) => !st.gone[n.id] && !st.read[n.id]).length;
+    const mk = (n, i) => {
+      const isRead = !!st.read[n.id];
+      return { ...n,
+        read: () => this.setState({ read: { ...st.read, [n.id]: true } }),
+        dismiss: () => { this.setState({ leaving: { ...st.leaving, [n.id]: true } }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ gone: { ...this.state.gone, [n.id]: true } }), 420); },
+        wrap: 'display: flex; gap: 8px; align-items: flex-start; border-radius: 20px; padding: 14px 10px 14px 14px; overflow: hidden; transition: background .3s; background: ' + (isRead ? '#F3EFE9' : '#FFFFFF') + '; box-shadow: ' + (isRead ? 'none' : '0 2px 6px -1px rgba(35,35,38,.06)') + '; animation: ' + (st.leaving[n.id] ? 'pkOut .42s cubic-bezier(.5,0,.75,0) both' : 'pkUp .45s ' + (0.05 + i * 0.06).toFixed(2) + 's both'),
+        icon: 'width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: ' + n.bg + '; color: ' + n.fg,
+        iconAnim: n.ring && !isRead ? 'animation: pkRing 1.6s 1s ease-in-out infinite; transform-origin: center' : '',
+        dot: 'width: 10px; height: 10px; border-radius: 50%; transition: all .3s; background: #C2415B; transform: scale(' + (isRead ? 0 : 1) + ')' };
+    };
+    const groups = ['Today', 'Earlier'].map((g) => ({ label: g, items: visible.filter((n) => n.grp === g).map(mk) })).filter((g) => g.items.length);
+    const sw = (on) => ({ track: 'width: 52px; height: 32px; flex: none; border: none; border-radius: 999px; padding: 3px; cursor: pointer; display: flex; transition: background .3s; background: ' + (on ? '#78927B' : '#D5CFD2'), knob: 'width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,.15); transition: transform .3s cubic-bezier(.34,1.56,.64,1); transform: translateX(' + (on ? '20px' : '0') + ')' });
+    const pdefs = [['visit', 'Visit updates', 'On the way, arrived, report ready'], ['lesson', 'Lesson nudges', 'One gentle reminder a day, max'], ['health', 'Health reminders', 'Vaccines and medicines'], ['recap', 'Recaps and stamps', 'Monthly recap, new stamps'], ['quiet', 'Quiet hours', '10 PM – 7 AM, visit alerts only'], ['sms', 'Text messages', 'Visit updates by SMS'], ['promo', 'Offers and news', 'Off unless you turn it on']];
+    return {
+      unread, hasUnread: unread > 0,
+      filters: [['all', 'All'], ['unread', 'Unread'], ['bella', 'Bella'], ['milo', 'Milo']].map(([id, l]) => ({ label: l, on: f === id, pick: () => this.setState({ filter: id }),
+        style: 'height: 40px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (f === id ? '#232326' : '#ECE7E9') + '; background: ' + (f === id ? '#232326' : '#FFFFFF') + '; color: ' + (f === id ? '#FFFFFF' : '#43434A') })),
+      markAll: () => { const r = {}; all.forEach((n) => { r[n.id] = true; }); this.setState({ read: r }); },
+      groups, empty: groups.length === 0,
+      settings: st.settings,
+      openSettings: () => this.setState({ settings: true }),
+      closeSettings: () => this.setState({ settings: false }),
+      prefs: pdefs.map(([k, l, note]) => ({ label: l, note, on: st.prefs[k], flip: () => this.setState({ prefs: { ...st.prefs, [k]: !st.prefs[k] } }), ...sw(st.prefs[k]) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

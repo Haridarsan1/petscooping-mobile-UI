@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Checkout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+.pk-col>*{flex-shrink:0}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkStepIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes pkStepIn2{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes pkDrop{0%{transform:translateY(-40px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none}}
+@keyframes pkRipple{0%{transform:scale(.4);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+@keyframes pkSheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkSpin{to{transform:rotate(360deg)}}
+@keyframes pkSide{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes pkSand{0%{transform:rotate(0)}45%{transform:rotate(0)}55%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+
+<sc-if value="{{ inFlow }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 52px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="{{ back }}" aria-label="Back" style="width: 44px; height: 44px; flex: none; border-radius: 50%; border: none; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</button>
+<span style="flex: 1; font-family: Unbounded, sans-serif; font-size: 19px; font-weight: 600">Checkout</span>
+<span style="font-size: 13px; font-weight: 800; color: #525058">Step {{ stepNo }} of 4</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="4"><span style="{{ b.style }}"></span><span style="display: none">{{ b.label }}</span></sc-for>
+</div>
+</div>
+
+<div class="pk-col" style="position: absolute; left: 0; right: 0; top: 136px; bottom: 112px; overflow-y: auto; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<div style="{{ stepAnim }}">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Where do we visit?</h1>
+<label for="addr" style="font-size: 13px; font-weight: 800">Home address</label>
+<input id="addr" value="{{ addr }}" onChange="{{ setAddr }}" autocomplete="off" placeholder="Start typing your street" style="height: 54px; border-radius: 16px; border: 1.5px solid #D5CFD2; background: #FFFFFF; padding: 0 16px; font-family: Manrope, sans-serif; font-size: 16px; color: #232326">
+<sc-if value="{{ showSugg }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -4px rgba(35,35,38,.12); animation: pkUp .25s both">
+<sc-for list="{{ sugg }}" as="g" hint-placeholder-count="3">
+<button type="button" onClick="{{ g.pick }}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: none; border-bottom: 1px solid #ECE7E9; background: #FFFFFF; text-align: left; cursor: pointer; font-family: Manrope, sans-serif; color: #232326">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2415B" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+<span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 800">{{ g.line1 }}</span><span style="font-size: 12px; color: #525058">{{ g.line2 }}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; height: 150px; border-radius: 20px; background: #EEEAE3; overflow: hidden; animation: pkUp .4s both">
+<svg viewBox="0 0 350 150" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><g stroke="#FFFFFF" stroke-width="12" fill="none" stroke-linecap="round"><path d="M-10 50H360"></path><path d="M-10 112H360"></path><path d="M120 -10V160"></path><path d="M250 -10V160"></path></g><rect x="140" y="66" width="92" height="32" rx="8" fill="#D3E3D5"></rect></svg>
+<span style="position: absolute; left: 175px; top: 72px; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #C2415B; animation: pkRipple 1.6s .5s infinite"></span>
+<svg width="34" height="34" viewBox="0 0 24 24" fill="#C2415B" stroke="#FFFFFF" stroke-width="1.5" aria-hidden="true" style="position: absolute; left: 158px; top: 40px; animation: pkDrop .6s cubic-bezier(.16,1,.3,1) both"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z"></path><circle cx="12" cy="10" r="2.6" fill="#FFFFFF"></circle></svg>
+<span style="position: absolute; left: 12px; bottom: 10px; background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800; color: #3F5642">In PawKeep coverage · Austin, TX (demo)</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div style="{{ stepAnim }}">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">How do we get in?</h1>
+<label for="gate" style="font-size: 13px; font-weight: 800">Gate or lockbox code (optional)</label>
+<input id="gate" inputmode="numeric" maxlength="8" value="{{ gate }}" onChange="{{ setGate }}" style="height: 54px; border-radius: 16px; border: 1.5px solid #D5CFD2; background: #FFFFFF; padding: 0 16px; font-family: Unbounded, sans-serif; font-size: 20px; letter-spacing: .3em; color: #232326">
+<div style="display: flex; gap: 10px; align-items: center; background: #EBF3EC; border-radius: 14px; padding: 10px 12px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3F5642" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span style="font-size: 12.5px; line-height: 1.45; color: #3F5642">Encrypted. Your Care Pro sees it only during the visit, and every view is logged.</span>
+</div>
+<label for="note" style="font-size: 13px; font-weight: 800">Notes for your Care Pro</label>
+<input id="note" value="Side gate latch sticks, push firmly" readonly style="height: 52px; border-radius: 16px; border: 1.5px solid #D5CFD2; background: #FFFFFF; padding: 0 16px; font-family: Manrope, sans-serif; font-size: 15px; color: #232326">
+<sc-for list="{{ toggles }}" as="t" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 16px; padding: 12px 14px">
+<span style="font-size: 14px; font-weight: 700">{{ t.label }}</span>
+<button type="button" role="switch" aria-checked="{{ t.on }}" aria-label="{{ t.label }}" onClick="{{ t.flip }}" style="{{ t.track }}"><span style="{{ t.knob }}"></span></button>
+</div>
+</sc-for>
+<span style="font-size: 12px; color: #525058">Text updates need your OK; reply STOP any time.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div style="{{ stepAnim }}">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Pick a first visit</h1>
+<div style="display: flex; gap: 8px; overflow-x: auto; min-height: 84px; padding-bottom: 4px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="5">
+<button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="{{ d.style }}"><span style="font-size: 12px; font-weight: 700">{{ d.dow }}</span><span style="font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 600">{{ d.num }}</span></button>
+</sc-for>
+</div>
+<span style="font-size: 13px; font-weight: 800">Arrival window</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ windows }}" as="w" hint-placeholder-count="2">
+<button type="button" onClick="{{ w.pick }}" aria-pressed="{{ w.on }}" style="{{ w.style }}"><span style="font-size: 15px; font-weight: 800">{{ w.label }}</span><span style="font-size: 12px; opacity: .8">{{ w.time }}</span></button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="width: 46px; height: 46px; border-radius: 14px; object-fit: cover">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 800">First yard visit for Bella</span><span style="font-size: 13px; color: #525058">{{ visitSummary }}</span></span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div style="{{ stepAnim }}">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Review and pay</h1>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 6px 16px">
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #ECE7E9; font-size: 14px"><span>{{ l.name }}</span><span style="font-weight: 800">{{ l.amt }}</span></div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding: 14px 0 10px; font-size: 16px; font-weight: 800"><span>Monthly total</span><span>$454</span></div>
+</div>
+<span style="font-size: 12px; line-height: 1.5; color: #525058">Demonstration pricing. Billing terms, timing and cancellation policy come from PawKeep’s approved service agreement. You can cancel online at any time from Manage plan.</span>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45">
+<button type="button" role="checkbox" aria-checked="{{ agreed }}" onClick="{{ toggleAgree }}" style="{{ checkStyle }}"><sc-if value="{{ agreed }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button>
+<span>I agree to the service terms and privacy policy, and to automatic monthly renewal until I cancel.</span>
+</label>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #ECE7E9; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{ notPay }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ next }}" disabled="{{ blocked }}" style="{{ nextStyle }}">Continue</button>
+</sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ openWallet }}" disabled="{{ notAgreed }}" style="{{ payStyle }}">
+<svg width="16" height="18" viewBox="0 0 17 20" fill="#FFFFFF" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"></path></svg>Pay</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ wallet }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,.45); animation: pkFade .25s both; z-index: 5">
+<div role="dialog" aria-label="Confirm payment" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #FFFFFF; border-radius: 30px; padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 12px; animation: pkSheet .45s cubic-bezier(.16,1,.3,1) both">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 800">Wallet · demo</span><button type="button" onClick="{{ closeWallet }}" style="height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: #F3EFE9; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer">Cancel</button></div>
+<div style="display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #ECE7E9; padding-bottom: 12px"><span style="width: 48px; height: 32px; border-radius: 6px; background: #232326"></span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 800">Card ending 4242</span><span style="font-size: 12px; color: #525058">Test card for demo</span></span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #525058">Pay PawKeep</span><span style="font-weight: 800">$454 / month</span></div>
+<sc-if value="{{ wIdle }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ confirmPay }}" style="height: 56px; border: none; border-radius: 16px; background: #232326; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">Confirm with side button<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="animation: pkSide 1s infinite"><path d="M9 6l6 6-6 6"></path></svg></button>
+</sc-if>
+<sc-if value="{{ wBusy }}" hint-placeholder-val="{{ false }}">
+<div style="height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 800"><span style="width: 22px; height: 22px; border-radius: 50%; border: 3px solid #ECE7E9; border-top-color: #232326; animation: pkSpin .8s linear infinite"></span>Sending to PawKeep…</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; padding: 100px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; animation: pkFade .4s both">
+<span style="width: 96px; height: 96px; border-radius: 50%; background: #FDF6E2; display: flex; align-items: center; justify-content: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7A5A0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="animation: pkSand 2.4s ease-in-out infinite"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"></path></svg>
+</span>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 24px; font-weight: 600">Request received</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #43434A">We’ll text you once your payment is approved and Bella’s first visit is confirmed.</p>
+<div style="width: 100%; background: #FFFFFF; border-radius: 20px; padding: 6px 16px; text-align: left">
+<div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ECE7E9; font-size: 14px"><span>Payment</span><span style="font-weight: 800; color: #7A5A0E">Pending</span></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ECE7E9; font-size: 14px"><span>First visit</span><span style="font-weight: 800">{{ visitSummary }}</span></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; font-size: 14px"><span>Care Pro</span><span style="font-weight: 800; color: #525058">Assigned after confirmation</span></div>
+</div>
+<a href="Home.dc.html" style="margin-top: auto; width: 100%; height: 56px; border-radius: 999px; background: #C2415B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Go to Home</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, addr: '', picked: null, gate: '', inside: true, sms: true, day: 1, win: 'am', agreed: false, w: 0, anim: 0 };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const st = this.state;
+    const all = [['1408 Bluebonnet Ln', 'Austin, TX 78704'], ['1410 Bluebonnet Ln', 'Austin, TX 78704'], ['2201 S Lamar Blvd, Apt 5', 'Austin, TX 78704'], ['512 W Mary St', 'Austin, TX 78704']];
+    const q = st.addr.trim().toLowerCase();
+    const sugg = q.length >= 2 && !st.picked ? all.filter((a) => (a[0] + ' ' + a[1]).toLowerCase().includes(q) || q.split(' ').every((w) => a[0].toLowerCase().includes(w))).slice(0, 3) : [];
+    const dayDefs = [['Mon', 30, 'Mon, Nov 30'], ['Tue', 1, 'Tue, Dec 1'], ['Wed', 2, 'Wed, Dec 2'], ['Thu', 3, 'Thu, Dec 3'], ['Fri', 4, 'Fri, Dec 4'], ['Sat', 5, 'Sat, Dec 5']];
+    const winDefs = { am: ['Morning', '8 – 12'], pm: ['Afternoon', '12 – 5'] };
+    const sw = (on) => ({ track: 'width: 52px; height: 32px; flex: none; border: none; border-radius: 999px; padding: 3px; cursor: pointer; display: flex; transition: background .3s; background: ' + (on ? '#78927B' : '#D5CFD2'), knob: 'width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,.15); transition: transform .3s cubic-bezier(.34,1.56,.64,1); transform: translateX(' + (on ? '20px' : '0') + ')' });
+    const s = st.step;
+    const blocked = s === 0 && !st.picked;
+    const visitSummary = dayDefs[st.day][2] + ' · ' + winDefs[st.win][0].toLowerCase();
+    const go = (n) => this.setState({ step: n, anim: st.anim + 1 });
+    return {
+      inFlow: st.w < 3, pending: st.w === 3,
+      stepNo: s + 1,
+      bars: ['Address', 'Access', 'Visit', 'Pay'].map((l, i) => ({ label: l, style: 'height: 6px; border-radius: 6px; transition: background .4s; background: ' + (i <= s ? '#C2415B' : '#ECE7E9') })),
+      s0: s === 0, s1: s === 1, s2: s === 2, s3: s === 3, notPay: s < 3,
+      stepAnim: 'display: flex; flex-direction: column; gap: 12px; animation: ' + (st.anim % 2 ? 'pkStepIn' : 'pkStepIn2') + ' .45s cubic-bezier(.16,1,.3,1) both',
+      back: () => { if (s > 0) go(s - 1); },
+      next: () => { if (!blocked && s < 3) go(s + 1); },
+      blocked,
+      nextStyle: 'height: 56px; border: none; border-radius: 999px; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 800; transition: all .3s; cursor: ' + (blocked ? 'not-allowed' : 'pointer') + '; background: ' + (blocked ? '#ECE7E9' : '#C2415B') + '; color: ' + (blocked ? '#525058' : '#FFFFFF'),
+      addr: st.addr,
+      setAddr: (e) => this.setState({ addr: e.target.value, picked: null }),
+      showSugg: sugg.length > 0,
+      sugg: sugg.map((a) => ({ line1: a[0], line2: a[1], pick: () => this.setState({ addr: a[0] + ', ' + a[1], picked: a }) })),
+      picked: !!st.picked,
+      gate: st.gate, setGate: (e) => this.setState({ gate: e.target.value.replace(/\D/g, '').slice(0, 8) }),
+      toggles: [
+        { label: 'Pets stay inside during yard visits', on: st.inside, flip: () => this.setState({ inside: !st.inside }), ...sw(st.inside) },
+        { label: 'Text me when my Care Pro is on the way', on: st.sms, flip: () => this.setState({ sms: !st.sms }), ...sw(st.sms) }
+      ],
+      days: dayDefs.map((d, i) => ({ dow: d[0], num: d[1], on: i === st.day, pick: () => this.setState({ day: i }),
+        style: 'flex: none; width: 60px; height: 76px; border-radius: 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: Manrope, sans-serif; transition: all .3s cubic-bezier(.34,1.56,.64,1); border: 1.5px solid ' + (i === st.day ? '#232326' : '#ECE7E9') + '; background: ' + (i === st.day ? '#232326' : '#FFFFFF') + '; color: ' + (i === st.day ? '#FFFFFF' : '#232326') + '; transform: translateY(' + (i === st.day ? '-3px' : '0') + ')' })),
+      windows: Object.keys(winDefs).map((k) => ({ label: winDefs[k][0], time: winDefs[k][1], on: st.win === k, pick: () => this.setState({ win: k }),
+        style: 'height: 64px; border-radius: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: Manrope, sans-serif; transition: all .25s; border: 1.5px solid ' + (st.win === k ? '#232326' : '#ECE7E9') + '; background: ' + (st.win === k ? '#232326' : '#FFFFFF') + '; color: ' + (st.win === k ? '#FFFFFF' : '#232326') })),
+      visitSummary,
+      lines: [{ name: 'Yard waste removal · weekly', amt: '$79' }, { name: 'Litter box care · weekly', amt: '$69' }, { name: 'Grooming · 2 pets, monthly', amt: '$138' }, { name: 'Home vet care', amt: '$49' }, { name: 'Training · 2 sessions', amt: '$119' }],
+      agreed: st.agreed, notAgreed: !st.agreed,
+      toggleAgree: () => this.setState({ agreed: !st.agreed }),
+      checkStyle: 'width: 26px; height: 26px; flex: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: all .2s; border: 2px solid ' + (st.agreed ? '#78927B' : '#D5CFD2') + '; background: ' + (st.agreed ? '#78927B' : '#FFFFFF'),
+      payStyle: 'height: 56px; border: none; border-radius: 16px; font-family: Manrope, sans-serif; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .3s; cursor: ' + (st.agreed ? 'pointer' : 'not-allowed') + '; background: #000000; color: #FFFFFF; opacity: ' + (st.agreed ? 1 : 0.35),
+      openWallet: () => { if (st.agreed) this.setState({ w: 1 }); },
+      wallet: st.w === 1 || st.w === 2, wIdle: st.w === 1, wBusy: st.w === 2,
+      closeWallet: () => this.setState({ w: 0 }),
+      confirmPay: () => { this.setState({ w: 2 }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ w: 3 }), 1600); }
+    };
+  }
+}
+</script>
+</body>
+</html>

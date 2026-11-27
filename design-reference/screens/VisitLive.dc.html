@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Live visit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkMarch{to{stroke-dashoffset:-24}}
+@keyframes pkBeat{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.9);opacity:0}}
+@keyframes pkPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes pkCardUp{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pkRingFill{from{stroke-dashoffset:88}to{stroke-dashoffset:4}}
+@keyframes pkBadge{0%{opacity:0;transform:scale(1.8) rotate(-12deg)}60%{opacity:1;transform:scale(.92) rotate(2deg)}100%{transform:none}}
+@keyframes pkFloatUp{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-120px) scale(1.2) rotate(var(--r))}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div style="position: absolute; inset: 0; overflow-y: auto">
+
+<div style="position: relative; height: 300px; background: #EEEAE3; overflow: hidden">
+<svg viewBox="0 0 390 300" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Map showing your Care Pro's route to your home">
+<g stroke="#FFFFFF" stroke-width="14" fill="none" stroke-linecap="round"><path d="M-10 90H400"></path><path d="M-10 210H400"></path><path d="M90 -10V310"></path><path d="M250 -10V310"></path><path d="M330 -10V310"></path></g>
+<g fill="#E2DCD3"><rect x="108" y="108" width="124" height="84" rx="10"></rect><rect x="268" y="108" width="44" height="84" rx="10"></rect><rect x="108" y="228" width="124" height="70" rx="10"></rect><rect x="-10" y="108" width="82" height="84" rx="10"></rect></g>
+<rect x="268" y="228" width="44" height="60" rx="10" fill="#D3E3D5"></rect>
+<path d="M40 90H250V210H290" fill="none" stroke="#C2415B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14" style="animation: pkMarch .8s linear infinite"></path>
+<g transform="translate(290 218)"><circle r="22" fill="#C2415B" opacity=".18"></circle><circle r="12" fill="#C2415B"></circle><path d="M-5 -1L0 -6L5 -1V5H-5z" fill="#FFFFFF"></path></g>
+<sc-if value="{{ moving }}" hint-placeholder-val="{{ true }}">
+<g><circle r="16" fill="#232326" opacity=".2"><animateMotion dur="7s" repeatCount="indefinite" path="M40 90H250V210H290"></animateMotion></circle><circle r="10" fill="#232326" stroke="#FFFFFF" stroke-width="3"><animateMotion dur="7s" repeatCount="indefinite" path="M40 90H250V210H290"></animateMotion></circle></g>
+</sc-if>
+</svg>
+<a href="Home.dc.html" aria-label="Back to Home" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px -1px rgba(35,35,38,.1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+</div>
+
+<div style="position: relative; margin-top: -28px; background: #F8F5F1; border-radius: 28px 28px 0 0; padding: 22px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #C2415B">Yard care · Today</span>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 24px; font-weight: 600">{{ headline }}</h1>
+<span style="font-size: 14px; color: #525058">{{ subline }}</span>
+</div>
+<span style="position: relative; width: 14px; height: 14px; margin-top: 8px">
+<span style="position: absolute; inset: 0; border-radius: 50%; background: #C2415B; animation: pkBeat 1.5s infinite"></span>
+<span style="position: absolute; inset: 0; border-radius: 50%; background: #C2415B"></span>
+</span>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; box-shadow: 0 2px 6px -1px rgba(35,35,38,.06)">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+<div style="display: flex; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; width: 22px">
+<span style="{{ s.dot }}"></span>
+<span style="{{ s.line }}"></span>
+</div>
+<div style="flex: 1; display: flex; justify-content: space-between; padding-bottom: 14px">
+<span style="{{ s.label }}">{{ s.name }}</span>
+<span style="font-size: 13px; color: #525058">{{ s.time }}</span>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 18px; padding: 12px 14px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FBE9EC; color: #A73048; display: flex; align-items: center; justify-content: center; font-weight: 800">CP</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">Your Care Pro</span><span style="font-size: 13px; color: #525058">Has your gate note: push latch firmly</span></span>
+<button type="button" aria-label="Message your Care Pro" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #F3EFE9; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+</button>
+</div>
+
+<sc-if value="{{ complete }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border-radius: 26px; padding: 18px; animation: pkCardUp .7s cubic-bezier(.16,1,.3,1) both; box-shadow: 0 24px 48px -12px rgba(35,35,38,.18)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #C2415B">Report card</span><span style="font-family: Unbounded, sans-serif; font-size: 19px; font-weight: 600">Bella’s yard is fresh</span></span>
+<span style="font-size: 13px; font-weight: 800; color: #525058">21 min</span>
+</div>
+
+<div style="position: relative; height: 170px; border-radius: 20px; overflow: hidden">
+<sc-for list="{{ slides }}" as="p" hint-placeholder-count="2">
+<div style="{{ p.style }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true" style="position: absolute; top: 12px; right: 12px"><rect x="3" y="7" width="18" height="13" rx="3"></rect><circle cx="12" cy="13.5" r="3.5"></circle><path d="M9 7l1.5-3h3L15 7"></path></svg>
+<span style="font-size: 13px; font-weight: 800; color: #FFFFFF">{{ p.label }}</span>
+</div>
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px">
+<sc-for list="{{ slideDots }}" as="d" hint-placeholder-count="2">
+<button type="button" onClick="{{ d.pick }}" aria-label="{{ d.aria }}" style="{{ d.style }}"></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ badges }}" as="b" hint-placeholder-count="3">
+<div style="{{ b.style }}">
+<span style="{{ b.icon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.path }}"></path></svg></span>
+<span style="font-size: 12px; font-weight: 800; text-align: center; line-height: 1.25">{{ b.label }}</span>
+</div>
+</sc-for>
+</div>
+
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #43434A">Back lawn and side yard cleared. Side gate latched; pushed firmly as noted. Bella stayed inside and watched from the window.</p>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #EBF3EC; border-radius: 16px; padding: 12px 14px">
+<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" style="transform: rotate(-90deg); flex: none"><circle cx="18" cy="18" r="14" fill="none" stroke="#D3E3D5" stroke-width="5"></circle><circle cx="18" cy="18" r="14" fill="none" stroke="#78927B" stroke-width="5" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="4" style="animation: pkRingFill 1.2s .6s cubic-bezier(.16,1,.3,1) both"></circle></svg>
+<span style="font-size: 13px; font-weight: 700; color: #3F5642">Care ring nearly closed: <strong>95%</strong> for today</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #ECE7E9; padding-top: 14px">
+<span style="font-size: 14px; font-weight: 800">Send your Care Pro a thank-you</span>
+<div style="position: relative; display: flex; gap: 10px">
+<sc-for list="{{ reacts }}" as="r" hint-placeholder-count="3">
+<button type="button" onClick="{{ r.pick }}" aria-label="{{ r.aria }}" aria-pressed="{{ r.on }}" style="{{ r.style }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="{{ r.fill }}" stroke="{{ r.stroke }}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.path }}"></path></svg>
+<span style="font-size: 12px; font-weight: 800">{{ r.label }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ flyer }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none">
+<sc-for list="{{ floaters }}" as="f" hint-placeholder-count="6">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="{{ f.color }}" style="{{ f.style }}"><path d="{{ f.path }}"></path></svg>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{ thanked }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #3F5642; font-weight: 700; animation: pkUp .4s both">{{ thanksText }}</span>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ canAdvance }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ advance }}" style="height: 52px; border-radius: 999px; border: 1.5px dashed #D5CFD2; background: transparent; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; color: #43434A; cursor: pointer">Demo: simulate next update</button>
+</sc-if>
+<a href="LockScreen.dc.html" style="height: 48px; border-radius: 999px; background: #232326; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 800; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M10 18h4"></path></svg>See it on the lock screen</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { stage: 1, slide: 0, react: null, flyer: 0 };
+  }
+  renderVals() {
+    const st = this.state.stage;
+    const names = ['Scheduled', 'On the way', 'Arrived', 'Cleaning the yard', 'Completed'];
+    const times = ['Yesterday', '10:22 AM', '10:31 AM', '10:33 AM', '10:52 AM'];
+    const heads = [
+      ['Scheduled', 'Arriving around 10:30 AM'],
+      ['On the way', 'About 8 minutes away'],
+      ['Arrived', 'Checked in at your home'],
+      ['In progress', 'Cleaning the back lawn and side yard'],
+      ['All done', 'Gate closed and photo confirmed']
+    ];
+    const steps = names.map((n, i) => {
+      const doneStep = i < st, now = i === st, last = i === names.length - 1;
+      return {
+        name: n, time: i <= st ? times[i] : '',
+        dot: 'width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; flex: none; transition: all .4s cubic-bezier(.16,1,.3,1); ' + (doneStep ? 'background: #78927B; border: none' : now ? 'background: #FFFFFF; border: 5px solid #C2415B; transform: scale(1.15)' : 'background: #FFFFFF; border: 2px solid #D5CFD2'),
+        line: last ? 'display: none' : 'width: 2px; flex: 1; min-height: 14px; transition: background .4s; background: ' + (doneStep ? '#78927B' : '#ECE7E9'),
+        label: 'font-size: 15px; font-weight: ' + (now ? 800 : 600) + '; color: ' + (i <= st ? '#232326' : '#7E7B86')
+      };
+    });
+    const S = this.state;
+    const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z';
+    const paw = 'M6 7.5a2 2 0 1 1 0 .1zM10 4a2 2 0 1 1 0 .1zM14 4a2 2 0 1 1 0 .1zM18 7.5a2 2 0 1 1 0 .1zM12 10c-3 0-6 3.5-6 6.2 0 1.8 1.5 2.8 3 2.3 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2.3C18 13.5 15 10 12 10z';
+    const star = 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z';
+    const reactDefs = [
+      { id: 'heart', label: 'Love it', path: heart, color: '#C2415B', thanks: 'Hearts sent. Your Care Pro will see them on their next stop.' },
+      { id: 'paw', label: 'Bella says hi', path: paw, color: '#78927B', thanks: 'Paw-high-five sent from Bella.' },
+      { id: 'star', label: 'Top job', path: star, color: '#D4A338', thanks: 'Top job sent. Your Care Coordinator sees every thank-you.' }
+    ];
+    const cur = reactDefs.find((d) => d.id === S.react);
+    const slideDefs = [
+      { label: 'Photo · yard after', bg: 'linear-gradient(160deg, #B9CDBB, #78927B)' },
+      { label: 'Photo · gate closed', bg: 'linear-gradient(160deg, #D5CFD2, #7E7B86)' },
+      { label: 'Photo · Bella at the window', bg: 'linear-gradient(160deg, #F4C7CF, #C2415B)' }
+    ];
+    const badgeDefs = [
+      { label: 'Yard cleared', path: 'M5 12.5l4.5 4.5L19 7.5', color: '#78927B' },
+      { label: 'Gate checked', path: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5z', color: '#232326' },
+      { label: 'Bella calm', path: heart, color: '#C2415B' }
+    ];
+    return {
+      steps,
+      headline: heads[st][0], subline: heads[st][1],
+      moving: st === 1,
+      complete: st === 4,
+      canAdvance: st < 4,
+      advance: () => this.setState({ stage: Math.min(4, st + 1) }),
+      slides: slideDefs.map((d, i) => ({ label: d.label,
+        style: 'position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 12px 12px 30px; box-sizing: border-box; transition: transform .5s cubic-bezier(.16,1,.3,1); background: ' + d.bg + '; transform: translateX(' + ((i - S.slide) * 100) + '%)' })),
+      slideDots: slideDefs.map((d, i) => ({ aria: 'Show photo ' + (i + 1),
+        pick: () => this.setState({ slide: i }),
+        style: 'height: 8px; border: none; padding: 0; border-radius: 8px; cursor: pointer; transition: all .3s; background: #FFFFFF; opacity: ' + (i === S.slide ? 1 : 0.55) + '; width: ' + (i === S.slide ? '22px' : '8px') })),
+      badges: badgeDefs.map((b, i) => ({ ...b,
+        style: 'background: #F8F5F1; border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: pkBadge .55s ' + (0.4 + i * 0.18).toFixed(2) + 's cubic-bezier(.16,1,.3,1) both',
+        icon: 'width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ' + b.color })),
+      reacts: reactDefs.map((d) => {
+        const on = S.react === d.id;
+        return { label: d.label, path: d.path, on, aria: 'Send ' + d.label,
+          fill: on ? d.color : 'none', stroke: on ? d.color : '#43434A',
+          style: 'flex: 1; height: 64px; border-radius: 18px; cursor: pointer; font-family: Manrope, sans-serif; color: #232326; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: all .25s cubic-bezier(.16,1,.3,1); border: 1.5px solid ' + (on ? d.color : '#ECE7E9') + '; background: ' + (on ? '#FFFFFF' : '#F8F5F1') + '; transform: scale(' + (on ? 1.05 : 1) + ')',
+          pick: () => { this.setState({ react: d.id, flyer: S.flyer + 1 }); clearTimeout(this.tf); this.tf = setTimeout(() => this.setState({ flyer: 0 }), 1300); } };
+      }),
+      flyer: S.flyer > 0 && !!cur,
+      floaters: [0, 1, 2, 3, 4, 5].map((i) => ({ path: cur ? cur.path : heart, color: cur ? cur.color : '#C2415B',
+        style: 'position: absolute; left: ' + (14 + i * 14) + '%; top: 10px; --dx: ' + ((i % 2 ? 1 : -1) * (10 + i * 6)) + 'px; --r: ' + ((i % 2 ? 1 : -1) * 20) + 'deg; animation: pkFloatUp 1.2s ' + (i * 0.07).toFixed(2) + 's cubic-bezier(.16,1,.3,1) both' })),
+      thanked: !!cur, thanksText: cur ? cur.thanks : ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tf); }
+}
+</script>
+</body>
+</html>

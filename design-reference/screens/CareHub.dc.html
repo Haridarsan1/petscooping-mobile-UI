@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Care</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+.pk-col>*{flex-shrink:0}
+@keyframes pkUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pkPulse{0%{box-shadow:0 0 0 0 rgba(194,65,91,.5)}100%{box-shadow:0 0 0 16px rgba(194,65,91,0)}}
+@keyframes pkGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pkKen{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes pkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div class="pk-col" style="position: absolute; inset: 0 0 84px 0; overflow-y: auto; padding: 52px 0 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+<div style="padding: 0 20px; display: flex; justify-content: space-between; align-items: center; animation: pkUp .5s both">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 600; color: #525058">Learning with Bella</span>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 24px; font-weight: 600">Care</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 6px 12px 6px 6px; box-shadow: 0 2px 6px -1px rgba(35,35,38,.08)">
+<svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="18" cy="18" r="14" fill="none" stroke="#FBE9EC" stroke-width="5"></circle><circle cx="18" cy="18" r="14" fill="none" stroke="#C2415B" stroke-width="5" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="35"></circle></svg>
+<span style="font-size: 13px; font-weight: 800">Learn 60%</span>
+</div>
+</div>
+
+<a href="Lesson.dc.html" style="margin: 0 20px; position: relative; height: 210px; border-radius: 28px; overflow: hidden; text-decoration: none; color: #FFFFFF; animation: pkUp .5s .06s both; box-shadow: 0 24px 48px -12px rgba(35,35,38,.3)">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="Bella" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: pkKen 6s ease-out both">
+<span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(35,35,38,0) 30%, rgba(35,35,38,.82))"></span>
+<span style="position: absolute; left: 18px; top: 16px; background: rgba(255,255,255,.92); color: #232326; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800">Up next · 3 min</span>
+<span style="position: absolute; left: 18px; right: 90px; bottom: 18px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Teach “Sit”</span>
+<span style="font-size: 13px; color: #ECE7E9">Animated steps · quick check · practice</span>
+</span>
+<span style="position: absolute; right: 18px; bottom: 18px; width: 60px; height: 60px; border-radius: 50%; background: #C2415B; display: flex; align-items: center; justify-content: center; animation: pkPulse 1.8s infinite">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+</span>
+</a>
+
+<div style="display: flex; gap: 8px; overflow-x: auto; min-height: 48px; padding: 2px 20px; animation: pkUp .5s .12s both">
+<sc-for list="{{ pathChips }}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+
+<div style="margin: 0 20px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 800">{{ pathTitle }}</h2>
+<span style="font-size: 13px; font-weight: 700; color: #525058">{{ pathDone }}</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 10px">
+<span style="position: absolute; left: 23px; top: 24px; bottom: 24px; width: 3px; border-radius: 3px; background: #ECE7E9"></span>
+<span style="{{ spine }}"></span>
+<sc-for list="{{ lessons }}" as="l" hint-placeholder-count="6">
+<div style="{{ l.wrap }}">
+<span style="{{ l.node }}">
+<sc-if value="{{ l.isDone }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+<sc-if value="{{ l.isNow }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></sc-if>
+<sc-if value="{{ l.isLocked }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7B86" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>
+<sc-if value="{{ l.isGoal }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="#D4A338" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg></sc-if>
+</span>
+<a href="{{ l.href }}" style="{{ l.card }}">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; font-weight: 800">{{ l.title }}</span>
+<span style="font-size: 12px; opacity: .8">{{ l.meta }}</span>
+</span>
+<span style="{{ l.tag }}">{{ l.tagText }}</span>
+</a>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="margin: 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; animation: pkUp .5s .3s both">
+<a href="BodyLanguage.dc.html" style="position: relative; height: 170px; border-radius: 24px; overflow: hidden; text-decoration: none; color: #FFFFFF; background: #232326">
+<img src="/_blob/5be03c02f2fbab2c96647211ba28380f" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55">
+<span style="position: absolute; left: 50%; top: 34%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #F4C7CF; border: 3px solid #FFFFFF; animation: pkPulse 1.6s infinite"></span>
+<span style="position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">Read their body language</span><span style="font-size: 12px; color: #ECE7E9">Tap, swipe, learn</span></span>
+</a>
+<a href="Chat.dc.html" style="position: relative; height: 170px; border-radius: 24px; overflow: hidden; text-decoration: none; color: #232326; background: #EBF3EC; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 6px">
+<span style="align-self: flex-start; background: #FFFFFF; border-radius: 14px 14px 14px 4px; padding: 8px 10px; font-size: 12px; font-weight: 700; animation: pkFloat 3s ease-in-out infinite">She pulls on the leash…</span>
+<span style="align-self: flex-end; background: #78927B; color: #FFFFFF; border-radius: 14px 14px 4px 14px; padding: 8px 10px; font-size: 12px; font-weight: 700; animation: pkFloat 3s 1.5s ease-in-out infinite">Try this tonight</span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">Ask your care team</span><span style="font-size: 12px; color: #3F5642">Trainer replies in chat</span></span>
+</a>
+</div>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #FFFFFF; border-top: 1px solid #ECE7E9; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 8px 22px; box-sizing: border-box">
+<a href="Home.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z"></path></svg>Home</a>
+<a href="PetProfile.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="10" r="2"></circle><circle cx="10" cy="6" r="2"></circle><circle cx="14" cy="6" r="2"></circle><circle cx="17.5" cy="10" r="2"></circle><path d="M12 12.5c-2.8 0-5 3-5 5 0 1.6 1.4 2.3 2.8 1.9.8-.2 1.5-.6 2.2-.6s1.4.4 2.2.6c1.4.4 2.8-.3 2.8-1.9 0-2-2.2-5-5-5z"></path></svg>Pets</a>
+<a href="PlanBuilder.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>Services</a>
+<a href="CareHub.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #C2415B; font-size: 11px; font-weight: 800; position: relative"><span style="position: absolute; top: -8px; width: 28px; height: 3px; border-radius: 3px; background: #C2415B"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Care</a>
+<a href="Passport.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><circle cx="12" cy="11" r="3"></circle><path d="M9 17h6"></path></svg>Passport</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { path: 'puppy' };
+  }
+  renderVals() {
+    const paths = {
+      puppy: { label: 'New puppy basics', lessons: [
+        ['Name response', '4 min · stamp earned', 'done'], ['House training', '5 min · done Nov 22', 'done'], ['Teach “Sit”', '3 min · in progress', 'now'],
+        ['Crate comfort', '4 min', 'next'], ['First leash walks', '5 min', 'locked'], ['Leave it', '4 min', 'locked'], ['Gentle handling', '4 min', 'locked'], ['Puppy graduate', 'Path stamp + certificate', 'goal']] },
+      manners: { label: 'Everyday manners', lessons: [
+        ['Stay', '4 min', 'next'], ['Come when called', '5 min', 'locked'], ['Loose-leash walking', '6 min', 'locked'], ['Polite greetings', '4 min', 'locked'], ['Manners star', 'Path stamp', 'goal']] },
+      body: { label: 'Reading body language', lessons: [
+        ['Calm or stressed?', 'Interactive · 4 min', 'now'], ['Play styles', '3 min', 'next'], ['Signs to call the vet', '3 min · reviewed by a vet', 'locked'], ['Pet whisperer', 'Path stamp', 'goal']] },
+      home: { label: 'Home care how-tos', lessons: [
+        ['Brushing', '3 min', 'done'], ['Nail care without stress', '5 min', 'now'], ['Teeth cleaning', '4 min', 'next'], ['Bath time at home', '5 min', 'locked'], ['Home care pro', 'Path stamp', 'goal']] }
+    };
+    const cur = paths[this.state.path];
+    const n = cur.lessons.length;
+    const doneN = cur.lessons.filter((l) => l[2] === 'done').length;
+    const nowIdx = cur.lessons.findIndex((l) => l[2] === 'now');
+    const reach = nowIdx >= 0 ? nowIdx : doneN;
+    const lessons = cur.lessons.map(([title, meta, s], i) => {
+      const now = s === 'now';
+      const node = { done: 'background: #78927B', now: 'background: #C2415B; animation: pkPulse 1.6s infinite', next: 'background: #FFFFFF; border: 3px solid #D5CFD2', locked: 'background: #F3EFE9; border: 2px dashed #D5CFD2', goal: 'background: #FDF6E2; border: 3px solid #D4A338' }[s];
+      const href = this.state.path === 'body' && now ? 'BodyLanguage.dc.html' : now ? 'Lesson.dc.html' : 'CareHub.dc.html';
+      return {
+        title, meta, href,
+        isDone: s === 'done', isNow: now, isLocked: s === 'locked' || s === 'next', isGoal: s === 'goal',
+        wrap: 'position: relative; display: flex; align-items: center; gap: 14px; animation: pkUp .45s ' + (0.15 + i * 0.06).toFixed(2) + 's both',
+        node: 'position: relative; z-index: 1; width: 48px; height: 48px; flex: none; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; ' + node,
+        card: 'flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-decoration: none; border-radius: 18px; transition: all .3s; ' + (now ? 'padding: 18px 16px; background: #232326; color: #FFFFFF; box-shadow: 0 10px 25px -4px rgba(35,35,38,.25)' : s === 'goal' ? 'padding: 14px 16px; background: #FDF6E2; color: #232326' : 'padding: 12px 16px; background: #FFFFFF; color: #232326; opacity: ' + (s === 'locked' ? 0.6 : 1)),
+        tagText: { done: 'Done', now: 'Start', next: 'Next', locked: 'Locked', goal: 'Goal' }[s],
+        tag: 'flex: none; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800; ' + { done: 'background: #EBF3EC; color: #3F5642', now: 'background: #C2415B; color: #FFFFFF', next: 'background: #F3EFE9; color: #43434A', locked: 'background: #F3EFE9; color: #525058', goal: 'background: #FFFFFF; color: #7A5A0E' }[s]
+      };
+    });
+    const pct = n > 1 ? (reach / (n - 1)) : 0;
+    return {
+      pathChips: Object.keys(paths).map((id) => {
+        const on = id === this.state.path;
+        return { label: paths[id].label, on, pick: () => this.setState({ path: id }),
+          style: 'flex: none; height: 42px; padding: 0 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; transition: all .3s cubic-bezier(.16,1,.3,1); border: 1.5px solid ' + (on ? '#232326' : '#ECE7E9') + '; background: ' + (on ? '#232326' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#43434A') };
+      }),
+      pathTitle: cur.label,
+      pathDone: doneN + ' of ' + (n - 1) + ' lessons',
+      spine: 'position: absolute; left: 23px; top: 24px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #78927B, #C2415B); transform-origin: top; animation: pkGrow 1.2s .3s cubic-bezier(.16,1,.3,1) both; height: calc((100% - 48px) * ' + pct.toFixed(3) + ')',
+      lessons
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pkSpin{to{transform:rotate(360deg)}}
+@keyframes pkBurst{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
+@keyframes pkBump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes pkBump2{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes pkOutL{to{opacity:0;transform:translateX(-120%) rotate(-12deg)}}
+@keyframes pkCardIn{from{transform:translateY(14px) scale(.94);opacity:.6}to{transform:none;opacity:1}}
+@keyframes pkBar{from{width:0}to{width:100%}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkKen{from{transform:scale(1.15)}to{transform:scale(1)}}
+@keyframes pkToast{0%{opacity:0;transform:translate(-50%,-20px) scale(.9)}15%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}
+@keyframes pkDot{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pkWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.pk-col>*{flex-shrink:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div class="pk-col" style="position: absolute; inset: 0 0 84px 0; overflow-y: auto; padding: 52px 0 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+<div style="padding: 0 20px; display: flex; align-items: center; justify-content: space-between; animation: pkUp .5s both">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 600; color: #525058">Friday, Nov 27</span>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 21px">Hi Maya</h1>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<a href="Passport.dc.html" aria-label="Care rhythm: 4 of 5 days this week" style="height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; gap: 6px; text-decoration: none; color: #232326; box-shadow: 0 2px 6px -1px rgba(35,35,38,.08)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#D4A338" aria-hidden="true" style="animation: pkWiggle 2.4s 1s ease-in-out infinite"><circle cx="6" cy="9" r="2.2"></circle><circle cx="10" cy="5.5" r="2.2"></circle><circle cx="14" cy="5.5" r="2.2"></circle><circle cx="18" cy="9" r="2.2"></circle><path d="M12 11c-3 0-6 3.5-6 6.2 0 1.8 1.5 2.8 3 2.3 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2.3C18 14.5 15 11 12 11z"></path></svg>
+<span style="font-size: 14px; font-weight: 800">4/5</span>
+</a>
+<a href="Chat.dc.html" aria-label="Chat with your Care Coordinator" style="position: relative; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px -1px rgba(35,35,38,.08)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><span style="position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #78927B; border: 2px solid #FFFFFF"></span></a>
+<a href="Notifications.dc.html" aria-label="Notifications, new updates" style="position: relative; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px -1px rgba(35,35,38,.08)">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+<span style="position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #C2415B; border: 2px solid #FFFFFF"></span>
+</a>
+</div>
+</div>
+
+<div style="display: flex; gap: 14px; overflow-x: auto; min-height: 92px; padding: 4px 20px 2px; animation: pkUp .5s .06s both">
+<sc-for list="{{ storyChips }}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{ s.open }}" style="flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: transparent; cursor: pointer; font-family: Manrope, sans-serif; padding: 0">
+<span style="position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center">
+<span style="{{ s.ring }}"></span>
+<img src="{{ s.img }}" alt="" style="position: relative; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #F8F5F1; box-sizing: border-box">
+</span>
+<span style="font-size: 11.5px; font-weight: 700; color: #232326; white-space: nowrap">{{ s.label }}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="padding: 0 20px; display: flex; gap: 8px; animation: pkUp .5s .1s both">
+<sc-for list="{{ pets }}" as="p" hint-placeholder-count="2">
+<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.chip }}">
+<img src="{{ p.img }}" alt="" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover">{{ p.name }}</button>
+</sc-for>
+<a href="AddPet.dc.html" aria-label="Add a pet" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1.5px dashed #D5CFD2; display: flex; align-items: center; justify-content: center; color: #43434A; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a href="ManagePlan.dc.html" style="margin-left: auto; height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #232326; text-decoration: none">My plan</a>
+</div>
+
+<div style="margin: 0 20px; position: relative; background: #FFFFFF; border-radius: 28px; padding: 18px; display: flex; gap: 16px; align-items: center; box-shadow: 0 10px 25px -4px rgba(35,35,38,.08); animation: pkUp .5s .14s both">
+<div style="position: relative; width: 132px; height: 132px; flex: none">
+<svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="{{ ringsLabel }}" style="transform: rotate(-90deg)">
+<circle cx="66" cy="66" r="58" fill="none" stroke="#FBE9EC" stroke-width="12"></circle>
+<circle cx="66" cy="66" r="44" fill="none" stroke="#E4EEE5" stroke-width="12"></circle>
+<circle cx="66" cy="66" r="30" fill="none" stroke="#FDF0D2" stroke-width="12"></circle>
+<circle cx="66" cy="66" r="58" fill="none" stroke="#C2415B" stroke-width="12" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="{{ offLearn }}" style="transition: stroke-dashoffset 1.4s cubic-bezier(.16,1,.3,1)"></circle>
+<circle cx="66" cy="66" r="44" fill="none" stroke="#78927B" stroke-width="12" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="{{ offCare }}" style="transition: stroke-dashoffset 1.4s .15s cubic-bezier(.16,1,.3,1)"></circle>
+<circle cx="66" cy="66" r="30" fill="none" stroke="#D4A338" stroke-width="12" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="{{ offPlay }}" style="transition: stroke-dashoffset 1.4s .3s cubic-bezier(.16,1,.3,1)"></circle>
+</svg>
+<img src="{{ petImg }}" alt="" style="position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; object-fit: cover; {{ bumpStyle }}">
+<sc-if value="{{ burst }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 0; height: 0">
+<sc-for list="{{ particles }}" as="q" hint-placeholder-count="10">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="{{ q.color }}" style="{{ q.style }}"><circle cx="6" cy="9" r="2.4"></circle><circle cx="10" cy="5" r="2.4"></circle><circle cx="14" cy="5" r="2.4"></circle><circle cx="18" cy="9" r="2.4"></circle><path d="M12 11c-3 0-6 3.5-6 6.2 0 1.8 1.5 2.8 3 2.3 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2.3C18 14.5 15 11 12 11z"></path></svg>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #525058">{{ petName }}’s care rings</span>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #C2415B"></span><span style="flex: 1; font-weight: 700">Learn</span><span style="font-weight: 800">{{ learnTxt }}</span></div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #78927B"></span><span style="flex: 1; font-weight: 700">Care</span><span style="font-weight: 800">{{ careTxt }}</span></div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #D4A338"></span><span style="flex: 1; font-weight: 700">Play</span><span style="font-weight: 800">{{ playTxt }}</span></div>
+<button type="button" onClick="{{ logPlay }}" style="height: 40px; margin-top: 2px; border: none; border-radius: 999px; background: #FDF6E2; color: #7A5A0E; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer">+ Log 15 min play</button>
+</div>
+</div>
+
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Today for {{ petName }}</h2>
+<span style="font-size: 13px; font-weight: 700; color: #525058">{{ cardPos }}</span>
+</div>
+<div style="position: relative; height: 196px">
+<sc-if value="{{ hasBack2 }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 20px; right: 20px; top: 20px; height: 176px; border-radius: 26px; background: #ECE7E9"></div></sc-if>
+<sc-if value="{{ hasBack1 }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 10px; right: 10px; top: 10px; height: 176px; border-radius: 26px; background: #F3EFE9; border: 1px solid #ECE7E9"></div></sc-if>
+<sc-if value="{{ hasCard }}" hint-placeholder-val="{{ true }}">
+<div style="{{ cardStyle }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="{{ tagStyle }}">{{ card.tag }}</span>
+<span style="font-size: 12px; font-weight: 700; opacity: .75">{{ card.meta }}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Unbounded, sans-serif; font-size: 18px; font-weight: 600; line-height: 1.25">{{ card.title }}</span>
+<span style="font-size: 13px; line-height: 1.45; opacity: .85">{{ card.body }}</span>
+</div>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<a href="{{ card.href }}" style="{{ primaryBtn }}">{{ card.cta }}</a>
+<button type="button" onClick="{{ nextCard }}" aria-label="Next card" style="{{ skipBtn }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; border-radius: 26px; background: #EBF3EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; animation: pkCardIn .5s both">
+<span style="font-family: Unbounded, sans-serif; font-size: 18px; font-weight: 600; color: #3F5642">You’re all caught up</span>
+<span style="font-size: 13px; color: #3F5642">Enjoy the rest of your day with {{ petName }}.</span>
+<button type="button" onClick="{{ resetCards }}" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #78927B; background: transparent; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #3F5642; cursor: pointer">See cards again</button>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="margin: 0 20px; background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: pkUp .5s .26s both">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 15px; font-weight: 800">Care rhythm this week</span>
+<span style="font-size: 12px; font-weight: 700; color: #525058">Rest days count too</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span style="{{ d.dot }}">
+<sc-if value="{{ d.done }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</span>
+<span style="{{ d.lab }}">{{ d.day }}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 13px; line-height: 1.45; color: #43434A">One more care day and Bella earns her <strong>Steady Week</strong> passport stamp.</span>
+</div>
+
+<a href="Passport.dc.html" style="margin: 0 20px; display: flex; gap: 14px; align-items: center; background: #232326; color: #FFFFFF; border-radius: 22px; padding: 16px; text-decoration: none; animation: pkUp .5s .32s both">
+<span style="position: relative; width: 52px; height: 52px; flex: none">
+<span style="position: absolute; inset: 0; border-radius: 50%; border: 2px dashed #F4C7CF; animation: pkSpin 12s linear infinite"></span>
+<span style="position: absolute; inset: 7px; border-radius: 50%; background: #C2415B; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-size: 13px; font-weight: 600">NOV</span>
+</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">Bella’s November recap is ready</span><span style="font-size: 13px; color: #D8D5DA">3 new passport stamps · tap to watch</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 50%; top: 56px; background: #232326; color: #FFFFFF; border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 800; white-space: nowrap; animation: pkToast 2.2s both; box-shadow: 0 24px 48px -12px rgba(35,35,38,.4)">{{ toastText }}</div>
+</sc-if>
+
+<sc-if value="{{ storyOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Story" style="position: absolute; inset: 0; background: #000000; animation: pkFade .25s both; z-index: 5">
+<img src="{{ story.img }}" alt="{{ story.alt }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: pkKen 4.5s ease-out both">
+<div style="position: absolute; left: 12px; right: 12px; top: 50px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="3">
+<span style="height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden"><span style="{{ b.style }}" onAnimationEnd="{{ b.end }}"></span></span>
+</sc-for>
+</div>
+<div style="position: absolute; left: 16px; right: 16px; top: 66px; display: flex; justify-content: space-between; align-items: center">
+<span style="display: flex; align-items: center; gap: 8px; color: #FFFFFF"><span style="font-size: 14px; font-weight: 800">{{ story.who }}</span><span style="font-size: 12px; opacity: .8">{{ story.when }}</span></span>
+<button type="button" onClick="{{ closeStory }}" aria-label="Close story" style="width: 44px; height: 44px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<button type="button" onClick="{{ prevStory }}" aria-label="Previous" style="position: absolute; left: 0; top: 120px; bottom: 180px; width: 35%; border: none; background: transparent; cursor: pointer"></button>
+<button type="button" onClick="{{ nextStory }}" aria-label="Next" style="position: absolute; right: 0; top: 120px; bottom: 180px; width: 65%; border: none; background: transparent; cursor: pointer"></button>
+<div style="position: absolute; left: 16px; right: 16px; bottom: 36px; background: rgba(255,255,255,.95); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px; animation: pkUp .5s .2s both">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #C2415B">{{ story.tag }}</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 18px; font-weight: 600">{{ story.title }}</span>
+<span style="font-size: 13px; line-height: 1.45; color: #43434A">{{ story.body }}</span>
+</div>
+</div>
+</sc-if>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #FFFFFF; border-top: 1px solid #ECE7E9; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 8px 22px; box-sizing: border-box">
+<a href="Home.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #C2415B; font-size: 11px; font-weight: 800; position: relative"><span style="position: absolute; top: -8px; width: 28px; height: 3px; border-radius: 3px; background: #C2415B"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z"></path></svg>Home</a>
+<a href="PetProfile.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="10" r="2"></circle><circle cx="10" cy="6" r="2"></circle><circle cx="14" cy="6" r="2"></circle><circle cx="17.5" cy="10" r="2"></circle><path d="M12 12.5c-2.8 0-5 3-5 5 0 1.6 1.4 2.3 2.8 1.9.8-.2 1.5-.6 2.2-.6s1.4.4 2.2.6c1.4.4 2.8-.3 2.8-1.9 0-2-2.2-5-5-5z"></path></svg>Pets</a>
+<a href="PlanBuilder.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>Services</a>
+<a href="CareHub.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Care</a>
+<a href="Passport.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #525058; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><circle cx="12" cy="11" r="3"></circle><path d="M9 17h6"></path></svg>Passport</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pet: 'bella', ready: false, card: 0, leaving: false, play: { bella: 0.4, milo: 0.25 }, burst: false, bump: 0, toast: null, story: -1 };
+  }
+  componentDidMount() { this.t0 = setTimeout(() => this.setState({ ready: true }), 120); }
+  componentWillUnmount() { clearTimeout(this.t0); clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); }
+  renderVals() {
+    const st = this.state;
+    const B = '/_blob/3abfd2c4e35887ece51e2504be4a333c', M = '/_blob/5be03c02f2fbab2c96647211ba28380f', R = '/_blob/2a58ef20b320780d07b37f846f4da728';
+    const data = {
+      bella: {
+        name: 'Bella', img: B, learn: 0.6, care: 0.85,
+        cards: [
+          { tag: 'Live now', meta: 'Yard care', title: 'Your Care Pro is 8 min away', body: 'Follow along on the map and get a photo report when it’s done.', cta: 'Track visit', href: 'VisitLive.dc.html', theme: 'dark' },
+          { tag: 'Lesson · 3 min', meta: '3 of 8', title: 'Teach “Sit” today', body: 'Animated steps, a quick check, then practise together.', cta: 'Start lesson', href: 'Lesson.dc.html', theme: 'sage' },
+          { tag: 'Reminder', meta: 'Sun, Nov 29', title: 'Heartworm dose due', body: 'Log it when given and Bella’s Care ring fills.', cta: 'Open wallet', href: 'HealthWallet.dc.html', theme: 'gold' },
+          { tag: 'Did you know', meta: 'Puppy tip', title: 'Short sessions win', body: 'Two-minute training bursts keep puppies keen and learning faster.', cta: 'More tips', href: 'Lesson.dc.html', theme: 'pink' }
+        ]
+      },
+      milo: {
+        name: 'Milo', img: M, learn: 0.3, care: 0.7,
+        cards: [
+          { tag: 'Scheduled', meta: 'Thu, Dec 3', title: 'Litter care visit', body: 'Weekly scoop, refill and box wash. We’ll text you when we’re on the way.', cta: 'View visit', href: 'VisitLive.dc.html', theme: 'dark' },
+          { tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Reading tail signals', body: 'Swipe through real cat poses and learn what Milo is telling you.', cta: 'Start lesson', href: 'Lesson.dc.html', theme: 'sage' },
+          { tag: 'Reminder', meta: 'Tue, Dec 1', title: 'Flea & tick treatment', body: 'Log it when given to keep Milo’s Care ring full.', cta: 'Open wallet', href: 'HealthWallet.dc.html', theme: 'gold' }
+        ]
+      }
+    };
+    const cur = data[st.pet];
+    const play = st.play[st.pet];
+    const r = st.ready;
+    const off = (c, v) => (c * (1 - (r ? v : 0))).toFixed(1);
+    const themes = {
+      dark: ['#232326', '#FFFFFF', 'rgba(255,255,255,.12)', '#F4C7CF', '#C2415B', '#FFFFFF'],
+      sage: ['#EBF3EC', '#232326', '#FFFFFF', '#3F5642', '#232326', '#FFFFFF'],
+      gold: ['#FDF6E2', '#232326', '#FFFFFF', '#7A5A0E', '#232326', '#FFFFFF'],
+      pink: ['#FBE9EC', '#232326', '#FFFFFF', '#A73048', '#C2415B', '#FFFFFF']
+    };
+    const idx = st.card;
+    const card = cur.cards[idx] || cur.cards[0];
+    const th = themes[card.theme];
+    const left = cur.cards.length - idx;
+    const pets = ['bella', 'milo'].map((id) => {
+      const on = id === st.pet;
+      return { name: data[id].name, img: data[id].img, on,
+        pick: () => this.setState({ pet: id, card: 0, leaving: false }),
+        chip: 'height: 40px; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 8px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; transition: all .3s cubic-bezier(.16,1,.3,1); border: 1.5px solid ' + (on ? '#232326' : '#ECE7E9') + '; background: ' + (on ? '#232326' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#232326') };
+    });
+    const stories = [
+      { label: 'Tip of the week', img: R, who: 'PawKeep Care', when: 'This week', tag: 'Winter care tip', title: 'Wipe paws after walks', body: 'Salted winter sidewalks can irritate paws. A quick wipe at the door helps.', alt: 'Corgi puppy looking up', seen: false },
+      { label: 'Lesson win', img: B, who: 'Bella', when: 'Nov 25', tag: 'Milestone', title: 'Bella learned her name', body: 'Name response mastered in 4 short sessions. Passport stamp earned.', alt: 'Bella the puppy', seen: false },
+      { label: 'Milo', img: M, who: 'Milo', when: 'Nov 24', tag: 'Litter care', title: 'Fresh box, happy cat', body: 'Box washed and refilled. Milo supervised from the sofa.', alt: 'Milo the cat on a sofa', seen: true }
+    ];
+    const storyChips = stories.map((s, i) => ({ ...s,
+      open: () => this.setState({ story: i }),
+      ring: 'position: absolute; inset: 0; border-radius: 50%; background: ' + (s.seen ? '#D5CFD2' : 'conic-gradient(#C2415B, #D4A338, #78927B, #C2415B)') + '; animation: ' + (s.seen ? 'none' : 'pkSpin 6s linear infinite') }));
+    const si = st.story;
+    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const doneDays = [true, true, false, true, true, false, false];
+    const parts = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const d = 62 + (i % 3) * 14;
+      parts.push({ color: ['#C2415B', '#D4A338', '#78927B'][i % 3],
+        style: 'position: absolute; left: -7px; top: -7px; --dx: ' + Math.round(Math.cos(a) * d) + 'px; --dy: ' + Math.round(Math.sin(a) * d) + 'px; --r: ' + (i * 37) + 'deg; animation: pkBurst .9s ' + (i % 4) * 0.03 + 's cubic-bezier(.16,1,.3,1) both' });
+    }
+    return {
+      storyChips, pets,
+      petName: cur.name, petImg: cur.img,
+      offLearn: off(364.4, cur.learn), offCare: off(276.5, cur.care), offPlay: off(188.5, play),
+      learnTxt: Math.round(cur.learn * 100) + '%', careTxt: Math.round(cur.care * 100) + '%', playTxt: Math.round(play * 60) + ' / 60 min',
+      ringsLabel: 'Care rings: learn ' + Math.round(cur.learn * 100) + ' percent, care ' + Math.round(cur.care * 100) + ' percent, play ' + Math.round(play * 60) + ' of 60 minutes',
+      bumpStyle: 'animation: ' + (st.bump % 2 ? 'pkBump' : 'pkBump2') + ' .5s both',
+      burst: st.burst, particles: parts,
+      logPlay: () => {
+        const v = Math.min(1, play + 0.25);
+        const full = v >= 1 && play < 1;
+        this.setState({ play: { ...st.play, [st.pet]: v }, burst: true, bump: st.bump + 1, toast: full ? 'Play ring closed! Stamp earned' : '+15 min play logged' });
+        clearTimeout(this.t1); clearTimeout(this.t2);
+        this.t1 = setTimeout(() => this.setState({ burst: false }), 950);
+        this.t2 = setTimeout(() => this.setState({ toast: null }), 2300);
+      },
+      toast: !!st.toast, toastText: st.toast || '',
+      hasCard: idx < cur.cards.length, allDone: idx >= cur.cards.length,
+      hasBack1: left > 1, hasBack2: left > 2,
+      card,
+      cardPos: idx < cur.cards.length ? (idx + 1) + ' of ' + cur.cards.length : 'Done',
+      cardStyle: 'position: absolute; inset: 0 0 10px 0; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; box-shadow: 0 24px 48px -12px rgba(35,35,38,.25); background: ' + th[0] + '; color: ' + th[1] + '; animation: ' + (st.leaving ? 'pkOutL .32s cubic-bezier(.5,0,.75,0) both' : 'pkCardIn .45s cubic-bezier(.16,1,.3,1) both'),
+      tagStyle: 'border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; background: ' + th[2] + '; color: ' + th[3],
+      primaryBtn: 'flex: 1; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; text-decoration: none; background: ' + th[4] + '; color: ' + th[5],
+      skipBtn: 'width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: .8',
+      nextCard: () => {
+        if (st.leaving) return;
+        this.setState({ leaving: true });
+        clearTimeout(this.t3);
+        this.t3 = setTimeout(() => this.setState({ leaving: false, card: st.card + 1 }), 320);
+      },
+      resetCards: () => this.setState({ card: 0 }),
+      week: days.map((d, i) => ({ day: d, done: doneDays[i],
+        dot: 'width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; ' + (doneDays[i] ? 'background: #78927B; animation: pkDot .4s ' + (0.3 + i * 0.07).toFixed(2) + 's cubic-bezier(.34,1.56,.64,1) both' : i === 4 ? 'border: 2px dashed #78927B' : 'background: #F3EFE9'),
+        lab: 'font-size: 11.5px; font-weight: 800; color: ' + (i === 4 ? '#232326' : '#525058') })),
+      storyOpen: si >= 0,
+      story: si >= 0 ? stories[si] : stories[0],
+      bars: stories.map((s, i) => ({
+        style: 'display: block; height: 3px; background: #FFFFFF; ' + (i < si ? 'width: 100%' : i === si ? 'width: 0; animation: pkBar 4.5s linear forwards' : 'width: 0'),
+        end: () => { if (i === si) this.setState({ story: si + 1 < stories.length ? si + 1 : -1 }); }
+      })),
+      nextStory: () => this.setState({ story: si + 1 < stories.length ? si + 1 : -1 }),
+      prevStory: () => this.setState({ story: Math.max(0, si - 1) }),
+      closeStory: () => this.setState({ story: -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

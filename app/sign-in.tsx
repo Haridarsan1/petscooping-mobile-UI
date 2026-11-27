@@ -1,0 +1,228 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeInDown,
+  ZoomIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
+import { BottomSheet } from '../src/components/BottomSheet';
+import { Button } from '../src/components/Button';
+import { AppleIcon, CheckIcon, FaceIdIcon, GoogleIcon } from '../src/components/Icons';
+import { petImages } from '../src/data/images';
+import { replace, useTopPad } from '../src/nav';
+import { colors, fonts, type } from '../src/theme';
+import { useReduceMotion } from '../src/theme/useReduceMotion';
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function strengthLevel(pw: string) {
+  const len = pw.length;
+  return len === 0 ? 0 : len < 8 ? 1 : /\d/.test(pw) && /[A-Za-z]/.test(pw) ? 3 : 2;
+}
+
+export default function SignIn() {
+  const top = useTopPad();
+  const reduce = useReduceMotion();
+  const [mode, setMode] = useState<'create' | 'signin'>('create');
+  const [email, setEmail] = useState('maya@example.com');
+  const [pw, setPw] = useState('');
+  const [show, setShow] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [bad, setBad] = useState(false);
+  const [face, setFace] = useState<0 | 1 | 2>(0);
+  const [reset, setReset] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const okEmail = EMAIL_RE.test(email);
+  const lvl = strengthLevel(pw);
+
+  // floating hero photo
+  const float = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    float.value = withRepeat(withTiming(-8, { duration: 2000, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [reduce, float]);
+  const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: float.value }, { rotate: '-4deg' }] }));
+
+  // shake on invalid email
+  const shake = useSharedValue(0);
+  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+
+  // strength bar
+  const barW = useSharedValue(0);
+  useEffect(() => {
+    barW.value = reduce ? lvl * 33.4 : withTiming(lvl * 33.4, { duration: 400 });
+  }, [lvl, reduce, barW]);
+  const barStyle = useAnimatedStyle(() => ({ width: `${barW.value}%` }));
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const startFaceId = () => {
+    setFace(1);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      setFace(2);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }, reduce ? 600 : 1500);
+  };
+
+  const submit = () => {
+    if (!okEmail || pw.length < 8) {
+      setBad(!okEmail);
+      setTried(true);
+      if (!okEmail) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+        if (!reduce) shake.value = withSequence(withTiming(-8, { duration: 100 }), withTiming(7, { duration: 100 }), withTiming(-4, { duration: 100 }), withTiming(0, { duration: 100 }));
+      }
+      return;
+    }
+    startFaceId();
+  };
+
+  const barColor = ['#ECE7E9', colors.coral, colors.gold, colors.sage][lvl];
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: top + 12, paddingHorizontal: 24, paddingBottom: 32, gap: 14 }}>
+        <View style={styles.heroBox}>
+          <Animated.View style={[floatStyle, styles.heroShadow]}>
+            <Image source={petImages.bella} style={styles.hero} accessibilityLabel="" />
+          </Animated.View>
+          <Animated.View entering={ZoomIn.duration(500).delay(400)} style={styles.savedBadge}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>Bella’s plan is saved</Text>
+          </Animated.View>
+        </View>
+        <Animated.Text entering={FadeInDown.duration(500)} accessibilityRole="header" style={[type.h1, { fontSize: 24, textAlign: 'center', lineHeight: 29 }]}>
+          {mode === 'create' ? 'Create your PawKeep account' : 'Welcome back'}
+        </Animated.Text>
+        <Text style={styles.sub}>One account for your whole household.</Text>
+
+        <Button label="Continue with Apple" variant="black" height={54} fontSize={16} radius={16} left={<AppleIcon size={20} />} onPress={startFaceId} />
+        <Button label="Continue with Google" variant="light" height={54} fontSize={16} radius={16} left={<GoogleIcon />} onPress={startFaceId} />
+
+        <View style={styles.or}>
+          <View style={styles.line} />
+          <Text style={styles.orTxt}>or with email</Text>
+          <View style={styles.line} />
+        </View>
+
+        <Animated.View style={[{ gap: 6 }, shakeStyle]}>
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            accessibilityLabel="Email"
+            value={email}
+            onChangeText={(t) => { setEmail(t); setBad(false); }}
+            placeholder="you@example.com"
+            placeholderTextColor="#8A858C"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            style={[styles.input, { borderColor: bad ? colors.coral : colors.borderStrong }]}
+          />
+          {bad ? <Text style={styles.err} accessibilityLiveRegion="polite">Please enter a valid email address.</Text> : null}
+          <Text style={[styles.label, { marginTop: 4 }]}>Password</Text>
+          <View>
+            <TextInput
+              accessibilityLabel="Password"
+              value={pw}
+              onChangeText={setPw}
+              secureTextEntry={!show}
+              placeholder="At least 8 characters"
+              placeholderTextColor="#8A858C"
+              autoCapitalize="none"
+              style={[styles.input, { paddingRight: 64, borderColor: colors.borderStrong }]}
+            />
+            <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} style={styles.showBtn}>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text2 }}>{show ? 'Hide' : 'Show'}</Text>
+            </Pressable>
+          </View>
+          <View style={styles.meter} accessibilityLabel={`Password strength ${['empty', 'weak', 'fair', 'strong'][lvl]}`}>
+            <Animated.View style={[{ height: 6, borderRadius: 6, backgroundColor: barColor }, barStyle]} />
+          </View>
+          {tried && pw.length < 8 ? <Text style={styles.err} accessibilityLiveRegion="polite">Use at least 8 characters.</Text> : null}
+        </Animated.View>
+
+        <Button label={mode === 'create' ? 'Create account' : 'Sign in'} height={54} onPress={submit} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Pressable accessibilityRole="button" onPress={() => setMode(mode === 'create' ? 'signin' : 'create')} style={styles.textBtn}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>{mode === 'create' ? 'I have an account' : 'Create an account'}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setReset(true)} style={styles.textBtn}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 }}>Forgot password?</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+
+      {face > 0 ? (
+        <Animated.View entering={FadeIn.duration(250)} style={styles.faceScrim} accessibilityViewIsModal>
+          <Animated.View entering={ZoomIn.duration(400)} style={styles.faceCard}>
+            {face === 1 ? <ScanFace reduce={reduce} /> : (
+              <Animated.View entering={ZoomIn.duration(450)} style={{ alignItems: 'center', gap: 12 }}>
+                <View style={styles.verified}><CheckIcon size={38} color="#fff" /></View>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Welcome, Maya</Text>
+                <Button label="Open PawKeep" variant="dark" height={44} fontSize={13} onPress={() => replace('/')} />
+              </Animated.View>
+            )}
+          </Animated.View>
+        </Animated.View>
+      ) : null}
+
+      <BottomSheet visible={reset} onClose={() => setReset(false)} title="Reset your password">
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>
+          We’ll email a secure reset link to {okEmail ? email : 'your email'}. It works for 30 minutes.
+        </Text>
+        <Button label="Send reset link" variant="dark" height={52} fontSize={15} onPress={() => setReset(false)} />
+      </BottomSheet>
+    </KeyboardAvoidingView>
+  );
+}
+
+function ScanFace({ reduce }: { reduce: boolean }) {
+  const y = useSharedValue(-34);
+  useEffect(() => {
+    if (reduce) return;
+    y.value = withRepeat(withTiming(34, { duration: 1000, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [reduce, y]);
+  const line = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return (
+    <View style={{ alignItems: 'center', gap: 12 }} accessibilityLabel="Face ID, scanning" accessibilityLiveRegion="polite">
+      <View style={{ width: 76, height: 76, overflow: 'hidden' }}>
+        <FaceIdIcon />
+        {!reduce ? <Animated.View style={[{ position: 'absolute', left: 8, right: 8, top: 38, height: 3, borderRadius: 3, backgroundColor: colors.coral }, line]} /> : null}
+      </View>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Face ID</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.cream },
+  heroBox: { height: 150, alignItems: 'center', justifyContent: 'center' },
+  heroShadow: Platform.select({ web: { boxShadow: '0 24px 48px -12px rgba(35,35,38,.3)' } as object, default: { elevation: 8 } }) as object,
+  hero: { width: 118, height: 118, borderRadius: 34 },
+  savedBadge: { position: 'absolute', top: 10, left: '50%', marginLeft: 40, backgroundColor: colors.coral, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  sub: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text3, textAlign: 'center' },
+  or: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  line: { flex: 1, height: 1, backgroundColor: colors.border },
+  orTxt: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
+  input: { height: 52, borderRadius: 14, borderWidth: 1.5, backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
+  err: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.coralPressed },
+  showBtn: { position: 'absolute', right: 4, top: 4, height: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center' },
+  meter: { height: 6, borderRadius: 6, backgroundColor: colors.border, overflow: 'hidden' },
+  textBtn: { minHeight: 44, justifyContent: 'center' },
+  faceScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(35,35,38,.55)', alignItems: 'center', justifyContent: 'center', zIndex: 20 },
+  faceCard: { width: 190, height: 190, borderRadius: 40, backgroundColor: 'rgba(248,245,241,.97)', alignItems: 'center', justifyContent: 'center' },
+  verified: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
+});

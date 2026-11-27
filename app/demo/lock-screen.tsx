@@ -1,0 +1,127 @@
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PawIcon } from '../../src/components/Icons';
+import { LOCK_STAGES } from '../../src/data/appContent';
+import { petImages } from '../../src/data/images';
+import { go, replace } from '../../src/nav';
+import { colors, fonts } from '../../src/theme';
+import { useLoop } from '../../src/theme/useLoop';
+import { useReduceMotion } from '../../src/theme/useReduceMotion';
+
+/**
+ * Lock-screen demo of the live visit. On a real device this becomes a Live Activity (iOS) / ongoing
+ * notification (Android); here it only shows the intended design.
+ */
+export default function LockScreen() {
+  const reduce = useReduceMotion();
+  const [s, setS] = useState(0);
+  const c = LOCK_STAGES[s];
+  const [trackW, setTrackW] = useState(0);
+
+  const pos = useSharedValue(c.pos);
+  const islandW = useSharedValue(190);
+  useEffect(() => {
+    const t = (v: number, d: number) => (reduce ? v : withTiming(v, { duration: d, easing: Easing.out(Easing.exp) }));
+    pos.value = t(c.pos, 1000);
+    islandW.value = t(s === 3 ? 140 : 190, 500);
+  }, [s, c.pos, reduce, pos, islandW]);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${pos.value}%` }));
+  const vanStyle = useAnimatedStyle(() => ({ left: (pos.value / 100) * trackW - 30, opacity: s >= 2 ? 0 : 1 }));
+  const islandStyle = useAnimatedStyle(() => ({ width: islandW.value }));
+  const bob = useLoop(600, 0);
+  const bobStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -2 * Math.sin(bob.value * Math.PI) }] }));
+  const zoom = useSharedValue(reduce ? 1 : 1.08);
+  useEffect(() => {
+    zoom.value = reduce ? 1 : withTiming(1, { duration: 8000, easing: Easing.out(Easing.quad) });
+  }, [reduce, zoom]);
+  const zoomStyle = useAnimatedStyle(() => ({ transform: [{ scale: zoom.value }] }));
+
+  return (
+    <View style={styles.root}>
+      <Animated.View style={[StyleSheet.absoluteFill, zoomStyle]}>
+        <Image source={petImages.bella} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
+      </Animated.View>
+      <LinearGradient colors={['rgba(0,0,0,.35)', 'rgba(0,0,0,.05)', 'rgba(0,0,0,.45)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
+
+      <Animated.View style={[styles.island, islandStyle]} accessibilityLabel={`Dynamic island: ${c.island}`}>
+        <View style={styles.islandPaw}><PawIcon size={12} color="#fff" /></View>
+        <Text key={c.island} style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>{c.island}</Text>
+      </Animated.View>
+
+      <View style={styles.clockWrap}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: '#fff' }}>Friday, November 27</Text>
+        <Text accessibilityLabel={`Time ${c.clock}`} style={{ fontFamily: fonts.heading, fontSize: 84, lineHeight: 90, color: '#fff' }}>{c.clock}</Text>
+      </View>
+
+      {s === 3 ? (
+        <Animated.View entering={FadeInDown.duration(500)} style={styles.bannerWrap}>
+          <Pressable accessibilityRole="link" accessibilityLabel="PawKeep: Bella’s report card is ready. 3 photos, gate checked. Tap to view." onPress={() => go('/visits/v_001')} style={styles.banner}>
+            <View style={styles.bannerIcon}><PawIcon size={20} color="#fff" /></View>
+            <View style={{ flex: 1, gap: 1 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>PawKeep</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>now</Text>
+              </View>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.charcoal }}>Bella’s report card is ready</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>3 photos · gate checked · tap to view</Text>
+            </View>
+          </Pressable>
+        </Animated.View>
+      ) : null}
+
+      <Animated.View entering={FadeInDown.duration(600).delay(200)} style={styles.activity}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={styles.actIcon}><PawIcon size={18} color="#fff" /></View>
+            <View>
+              <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{c.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.textOnDark2 }}>Yard care for Bella</Text>
+            </View>
+          </View>
+          <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.pink }}>{c.eta}</Text>
+        </View>
+        <View style={{ height: 30 }} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}>
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 13, height: 4, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.2)' }} />
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 13, height: 4, borderRadius: 4, backgroundColor: colors.pink }, fillStyle]} />
+          <Animated.View style={[{ position: 'absolute', top: 0 }, vanStyle]}>
+            <Animated.View style={reduce ? undefined : bobStyle}>
+              <Svg width={30} height={30} viewBox="0 0 30 30">
+                <Circle cx={15} cy={15} r={14} fill="#fff" />
+                <Path d="M8 11h9v7H8zM17 13h3l2 2.5V18h-5" fill="none" stroke="#232326" strokeWidth={1.8} strokeLinejoin="round" />
+                <Circle cx={11} cy={19.5} r={1.6} fill="#232326" />
+                <Circle cx={19} cy={19.5} r={1.6} fill="#232326" />
+              </Svg>
+            </Animated.View>
+          </Animated.View>
+          <View style={{ position: 'absolute', right: -2, top: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: s >= 2 ? colors.sage : colors.coral, borderWidth: 3, borderColor: '#fff' }} />
+        </View>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{c.sub}</Text>
+      </Animated.View>
+
+      <Pressable accessibilityRole="button" onPress={() => setS(s < 3 ? s + 1 : 0)} style={styles.advance}>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{s < 3 ? 'Demo: next update' : 'Replay'}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="link" onPress={() => replace('/')} style={styles.open}>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.pink }}>Open PawKeep</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.charcoal },
+  island: { position: 'absolute', alignSelf: 'center', top: 12, height: 36, borderRadius: 999, backgroundColor: '#000', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 7, paddingRight: 10, overflow: 'hidden' },
+  islandPaw: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  clockWrap: { position: 'absolute', left: 0, right: 0, top: 96, alignItems: 'center', gap: 2 },
+  bannerWrap: { position: 'absolute', left: 12, right: 12, top: 290 },
+  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: 'rgba(248,245,241,.94)', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 14, minHeight: 44 },
+  bannerIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  activity: { position: 'absolute', left: 12, right: 12, bottom: 130, backgroundColor: 'rgba(35,35,38,.78)', borderRadius: 26, padding: 16, gap: 14 },
+  actIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  advance: { position: 'absolute', alignSelf: 'center', bottom: 56, minHeight: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,.6)', backgroundColor: 'rgba(0,0,0,.25)', justifyContent: 'center' },
+  open: { position: 'absolute', alignSelf: 'center', bottom: 6, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+});

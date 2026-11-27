@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Care team chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+.pk-col>*{flex-shrink:0}
+@keyframes pkMsgL{from{opacity:0;transform:translate(-12px,10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pkMsgR{from{opacity:0;transform:translate(12px,10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pkDots{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+@keyframes pkUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pkOnline{0%,100%{box-shadow:0 0 0 0 rgba(120,146,123,.6)}50%{box-shadow:0 0 0 5px rgba(120,146,123,0)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326; display: flex; flex-direction: column">
+
+<div style="flex: none; background: #FFFFFF; border-bottom: 1px solid #ECE7E9; padding: 52px 16px 12px; display: flex; align-items: center; gap: 12px">
+<a href="Home.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #F3EFE9; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<div style="display: flex">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #EBF3EC; color: #3F5642; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">CC</span>
+<span style="width: 36px; height: 36px; margin-left: -10px; border-radius: 50%; background: #FBE9EC; color: #A73048; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">TR</span>
+<span style="width: 36px; height: 36px; margin-left: -10px; border-radius: 50%; background: #FDF6E2; color: #7A5A0E; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">VT</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 16px; font-weight: 800">Your care team</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #3F5642"><span style="width: 8px; height: 8px; border-radius: 50%; background: #78927B; animation: pkOnline 2s infinite"></span>Coordinator online · replies in minutes</span>
+</div>
+</div>
+
+<div ref="{{ listRef }}" class="pk-col" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth">
+<span style="align-self: center; font-size: 12px; font-weight: 800; color: #525058; background: #ECE7E9; border-radius: 999px; padding: 4px 10px">Today</span>
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+<div style="{{ m.row }}">
+<sc-if value="{{ m.theirs }}" hint-placeholder-val="{{ true }}"><span style="{{ m.avatar }}">{{ m.initials }}</span></sc-if>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 76%">
+<sc-if value="{{ m.theirs }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11.5px; font-weight: 800; color: #525058; padding-left: 4px">{{ m.role }}</span></sc-if>
+<div style="{{ m.bubble }}">{{ m.text }}</div>
+<sc-if value="{{ m.hasLesson }}" hint-placeholder-val="{{ false }}">
+<a href="Lesson.dc.html" style="display: flex; gap: 10px; align-items: center; background: #FFFFFF; border: 1.5px solid #ECE7E9; border-radius: 18px; padding: 8px; text-decoration: none; color: #232326; animation: pkUp .4s .2s both">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="width: 52px; height: 52px; border-radius: 12px; object-fit: cover">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 800">Loose-leash walking</span><span style="font-size: 12px; color: #525058">Lesson · 6 min · assigned by trainer</span></span>
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #C2415B; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+</a>
+</sc-if>
+<sc-if value="{{ m.hasSlots }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px; animation: pkUp .4s .2s both">
+<sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" style="{{ s.style }}">{{ s.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ m.hasUpload }}" hint-placeholder-val="{{ false }}">
+<button type="button" style="align-self: flex-start; height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px dashed #D4A338; background: #FFFFFF; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #7A5A0E; cursor: pointer; display: flex; align-items: center; gap: 8px; animation: pkUp .4s .2s both">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"></rect><circle cx="12" cy="13.5" r="3.5"></circle><path d="M9 7l1.5-3h3L15 7"></path></svg>Add a photo for the vet</button>
+</sc-if>
+<span style="{{ m.timeStyle }}">{{ m.time }}</span>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; align-items: flex-end; animation: pkMsgL .3s both">
+<span style="{{ typingAvatar }}">{{ typingInitials }}</span>
+<div style="background: #FFFFFF; border-radius: 18px 18px 18px 6px; padding: 14px 16px; display: flex; gap: 5px" aria-label="Typing">
+<span style="width: 7px; height: 7px; border-radius: 50%; background: #7E7B86; animation: pkDots 1s infinite"></span>
+<span style="width: 7px; height: 7px; border-radius: 50%; background: #7E7B86; animation: pkDots 1s .15s infinite"></span>
+<span style="width: 7px; height: 7px; border-radius: 50%; background: #7E7B86; animation: pkDots 1s .3s infinite"></span>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="flex: none; background: #FFFFFF; border-top: 1px solid #ECE7E9; padding: 10px 12px 28px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; overflow-x: auto; min-height: 40px">
+<sc-for list="{{ quick }}" as="q" hint-placeholder-count="3">
+<button type="button" onClick="{{ q.send }}" disabled="{{ busy }}" style="{{ q.style }}">{{ q.label }}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message</label>
+<input id="msg" value="{{ draft }}" onChange="{{ setDraft }}" placeholder="Message your care team" style="flex: 1; min-width: 0; height: 48px; border-radius: 999px; border: 1.5px solid #ECE7E9; background: #F8F5F1; padding: 0 18px; font-family: Manrope, sans-serif; font-size: 15px; color: #232326">
+<button type="button" onClick="{{ sendDraft }}" aria-label="Send message" style="{{ sendStyle }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      msgs: [
+        { from: 'cc', text: 'Morning Maya! Bella’s yard visit is on its way. Anything I can help with today?', time: '9:41 AM' },
+        { from: 'trainer', text: 'Great progress on “Name response” this week. “Sit” is next; short sessions are perfect for her age.', time: '9:43 AM' }
+      ],
+      typing: null, draft: '', used: {}, slot: null
+    };
+    this.listRef = (el) => { this.el = el; };
+  }
+  componentDidUpdate() { if (this.el) this.el.scrollTop = this.el.scrollHeight; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  reply(userText, who, replyMsg, key) {
+    if (this.state.typing) return;
+    const now = '10:0' + (this.state.msgs.length % 9) + ' AM';
+    this.setState({ msgs: this.state.msgs.concat([{ from: 'me', text: userText, time: now }]), typing: who, draft: '', used: key ? { ...this.state.used, [key]: true } : this.state.used });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ typing: null, msgs: this.state.msgs.concat([{ ...replyMsg, from: who, time: now }]) }), 1500);
+  }
+  renderVals() {
+    const st = this.state;
+    const roles = { cc: ['CC', 'Care Coordinator', '#EBF3EC', '#3F5642'], trainer: ['TR', 'Trainer', '#FBE9EC', '#A73048'], vet: ['VT', 'Partner veterinary team', '#FDF6E2', '#7A5A0E'] };
+    const av = (who) => 'width: 32px; height: 32px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: ' + roles[who][2] + '; color: ' + roles[who][3];
+    const msgs = st.msgs.map((m) => {
+      const mine = m.from === 'me';
+      return {
+        ...m, theirs: !mine,
+        initials: mine ? '' : roles[m.from][0], role: mine ? '' : roles[m.from][1],
+        avatar: mine ? '' : av(m.from),
+        hasLesson: m.kind === 'lesson', hasSlots: m.kind === 'slots', hasUpload: m.kind === 'upload',
+        row: 'display: flex; gap: 8px; align-items: flex-end; justify-content: ' + (mine ? 'flex-end' : 'flex-start') + '; animation: ' + (mine ? 'pkMsgR' : 'pkMsgL') + ' .35s cubic-bezier(.16,1,.3,1) both',
+        bubble: 'padding: 11px 14px; font-size: 15px; line-height: 1.45; border-radius: ' + (mine ? '18px 18px 6px 18px; background: #232326; color: #FFFFFF' : '18px 18px 18px 6px; background: #FFFFFF; color: #232326; box-shadow: 0 2px 6px -1px rgba(35,35,38,.06)'),
+        timeStyle: 'font-size: 11px; color: #525058; padding: 0 4px; text-align: ' + (mine ? 'right' : 'left')
+      };
+    });
+    const slotLabels = ['Fri, Dec 4 · 9–11 AM', 'Fri, Dec 4 · 2–4 PM', 'Sat, Dec 5 · 10–12'];
+    const qDefs = [
+      { key: 'leash', label: 'Bella pulls on the leash', who: 'trainer', msg: { text: 'Very common at her age! Stop walking the moment the leash goes tight, and move again when it’s loose. I’ve added a lesson for you.', kind: 'lesson' } },
+      { key: 'resched', label: 'Move Thursday’s visit', who: 'cc', msg: { text: 'Of course. Here are the next open times for Milo’s litter care. Pick one and I’ll confirm it.', kind: 'slots' } },
+      { key: 'skin', label: 'Red spot on Bella’s belly', who: 'vet', msg: { text: 'Thanks for flagging. A partner vet will review a photo. If it’s spreading fast, bleeding, or she seems unwell, please call an emergency vet now.', kind: 'upload' } }
+    ];
+    const busy = !!st.typing;
+    return {
+      listRef: this.listRef,
+      msgs,
+      typing: busy, typingInitials: busy ? roles[st.typing][0] : '', typingAvatar: busy ? av(st.typing) : '',
+      busy,
+      quick: qDefs.filter((q) => !st.used[q.key]).map((q) => ({ label: q.label,
+        send: () => this.reply(q.label, q.who, q.msg, q.key),
+        style: 'flex: none; height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #ECE7E9; background: #F8F5F1; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; color: #232326; white-space: nowrap; cursor: pointer; opacity: ' + (busy ? 0.5 : 1) })),
+      slots: slotLabels.map((l) => {
+        const on = st.slot === l;
+        return { label: l, on,
+          pick: () => { if (st.slot) return; this.setState({ slot: l }); this.reply(l, 'cc', { text: 'Requested ' + l + '. I’ll confirm once your Care Pro’s route is set; you’ll get a notification.' }); },
+          style: 'height: 40px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-family: Manrope, sans-serif; font-size: 12.5px; font-weight: 800; transition: all .25s; border: 1.5px solid ' + (on ? '#232326' : '#D5CFD2') + '; background: ' + (on ? '#232326' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#232326') };
+      }),
+      draft: st.draft,
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      sendDraft: () => { const t = st.draft.trim(); if (t) this.reply(t, 'cc', { text: 'Thanks Maya, got it. I’ll look into this and get back to you shortly.' }); },
+      sendStyle: 'width: 48px; height: 48px; flex: none; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .25s; background: ' + (st.draft.trim() ? '#C2415B' : '#D5CFD2') + '; transform: scale(' + (st.draft.trim() ? 1 : 0.92) + ')'
+    };
+  }
+}
+</script>
+</body>
+</html>

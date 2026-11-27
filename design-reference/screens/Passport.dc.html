@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PawKeep · Bella's passport</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2415B}a:hover{color:#A73048}
+@keyframes pkUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pkStamp{0%{opacity:0;transform:scale(2.4) rotate(-25deg)}55%{opacity:1;transform:scale(.88) rotate(var(--rot))}75%{transform:scale(1.06) rotate(var(--rot))}100%{opacity:1;transform:scale(1) rotate(var(--rot))}}
+@keyframes pkStamp2{0%{opacity:0;transform:scale(2.4) rotate(-25deg)}55%{opacity:1;transform:scale(.88) rotate(var(--rot))}75%{transform:scale(1.06) rotate(var(--rot))}100%{opacity:1;transform:scale(1) rotate(var(--rot))}}
+@keyframes pkInk{0%{opacity:.5;transform:scale(.6)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes pkBar{from{width:0}to{width:100%}}
+@keyframes pkBig{0%{opacity:0;transform:scale(.4) translateY(30px)}60%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}
+@keyframes pkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pkShine{0%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(320%) skewX(-20deg)}}
+.pk-col>*{flex-shrink:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8F5F1; font-family: Manrope, -apple-system, sans-serif; color: #232326">
+<div class="pk-col" style="position: absolute; inset: 0; overflow-y: auto; padding: 52px 20px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Home.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#232326" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Bella’s passport</h1>
+</div>
+
+<button type="button" onClick="{{ openRecap }}" style="position: relative; height: 172px; border: none; border-radius: 26px; overflow: hidden; cursor: pointer; padding: 0; text-align: left; font-family: Manrope, sans-serif; animation: pkUp .5s both">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; inset: 0; background: rgba(35,35,38,.45)"></span>
+<span style="position: absolute; top: 0; bottom: 0; width: 30%; background: rgba(255,255,255,.18); animation: pkShine 3.2s 1s ease-in-out infinite"></span>
+<span style="position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; color: #FFFFFF">
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #F4C7CF">Your monthly recap</span><span style="font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600">Bella’s November</span></span>
+<span style="width: 52px; height: 52px; border-radius: 50%; background: #C2415B; display: flex; align-items: center; justify-content: center; animation: pkFloat 2.4s ease-in-out infinite"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+</span>
+</button>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Stamps · {{ earnedCount }} of 8</h2>
+<span style="font-size: 12px; font-weight: 700; color: #525058">Tap a stamp</span>
+</div>
+<div style="position: relative; background: #FFFFFF; border-radius: 26px; padding: 18px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; box-shadow: 0 10px 25px -4px rgba(35,35,38,.06); background-image: repeating-linear-gradient(0deg, transparent 0 27px, #F3EFE9 27px 28px)">
+<sc-for list="{{ stamps }}" as="s" hint-placeholder-count="8">
+<button type="button" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="border: none; background: transparent; cursor: pointer; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: Manrope, sans-serif">
+<span style="position: relative; width: 82px; height: 82px; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ s.ink }}" hint-placeholder-val="{{ false }}"><span style="{{ s.inkStyle }}"></span></sc-if>
+<span style="{{ s.face }}">
+<span style="{{ s.inner }}">
+<span style="font-family: Unbounded, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; line-height: 1.15; text-align: center">{{ s.title }}</span>
+<span style="font-size: 9.5px; font-weight: 800; opacity: .85">{{ s.date }}</span>
+</span>
+</span>
+</span>
+<span style="font-size: 11.5px; font-weight: 700; color: #525058; text-align: center; line-height: 1.3">{{ s.hint }}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}">
+<div style="background: #232326; color: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px; animation: pkUp .4s both">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #F4C7CF">{{ pickedState }}</span>
+<span style="font-size: 16px; font-weight: 800">{{ pickedTitle }}</span>
+<span style="font-size: 13px; line-height: 1.5; color: #D8D5DA">{{ pickedHow }}</span>
+</div>
+</sc-if>
+
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #525058">Stamps celebrate care milestones. They never expire and nothing is lost if you miss a day.</p>
+</div>
+
+<sc-if value="{{ recap }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Bella's November recap" style="{{ slideBg }}">
+<div style="position: absolute; left: 12px; right: 12px; top: 50px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="5">
+<span style="height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden"><span style="{{ b.style }}" onAnimationEnd="{{ b.end }}"></span></span>
+</sc-for>
+</div>
+<button type="button" onClick="{{ closeRecap }}" aria-label="Close recap" style="position: absolute; right: 12px; top: 62px; width: 44px; height: 44px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+<button type="button" onClick="{{ next }}" aria-label="Next" style="position: absolute; inset: 110px 0 0 0; border: none; background: transparent; cursor: pointer"></button>
+
+<sc-if value="{{ r0 }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 28px; right: 28px; top: 150px; display: flex; flex-direction: column; gap: 18px; color: #FFFFFF; pointer-events: none">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 6px solid rgba(255,255,255,.25); animation: pkBig .8s both">
+<span style="font-family: Unbounded, sans-serif; font-size: 34px; font-weight: 600; line-height: 1.1; animation: pkUp .6s .4s both">Bella’s November</span>
+<span style="font-size: 17px; line-height: 1.5; opacity: .9; animation: pkUp .6s .7s both">What a month for a 9-month-old. Let’s look back.</span>
+</div>
+</sc-if>
+<sc-if value="{{ r1 }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 28px; right: 28px; top: 190px; display: flex; flex-direction: column; gap: 10px; color: #232326; pointer-events: none">
+<span style="font-size: 18px; font-weight: 800; animation: pkUp .5s both">Your care team visited</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 120px; font-weight: 700; line-height: 1; animation: pkBig .8s .2s both">9</span>
+<span style="font-size: 18px; font-weight: 800; animation: pkUp .5s .5s both">times</span>
+<span style="font-size: 15px; line-height: 1.5; animation: pkUp .5s .8s both">4 yard visits, 2 grooms, 2 training sessions and 1 home vet check. Every one with a photo report.</span>
+</div>
+</sc-if>
+<sc-if value="{{ r2 }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 28px; right: 28px; top: 190px; display: flex; flex-direction: column; gap: 10px; color: #FFFFFF; pointer-events: none">
+<span style="font-size: 18px; font-weight: 800; animation: pkUp .5s both">You practised together for</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 110px; font-weight: 700; line-height: 1; animation: pkBig .8s .2s both">41</span>
+<span style="font-size: 18px; font-weight: 800; animation: pkUp .5s .5s both">minutes</span>
+<span style="font-size: 15px; line-height: 1.5; opacity: .9; animation: pkUp .5s .8s both">Across 6 lessons. Top skill: answering to her name.</span>
+</div>
+</sc-if>
+<sc-if value="{{ r3 }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 28px; right: 28px; top: 180px; display: flex; flex-direction: column; gap: 18px; color: #232326; pointer-events: none">
+<span style="font-size: 18px; font-weight: 800; animation: pkUp .5s both">3 new passport stamps</span>
+<div style="display: flex; gap: 10px">
+<span style="--rot: -8deg; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #C2415B; color: #C2415B; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Unbounded, sans-serif; font-size: 11px; font-weight: 600; animation: pkStamp .6s .3s both">FIRST<br>GROOM</span>
+<span style="--rot: 6deg; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #3F5642; color: #3F5642; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Unbounded, sans-serif; font-size: 11px; font-weight: 600; animation: pkStamp .6s .8s both">NAME<br>PRO</span>
+<span style="--rot: -4deg; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #7A5A0E; color: #7A5A0E; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Unbounded, sans-serif; font-size: 11px; font-weight: 600; animation: pkStamp .6s 1.3s both">VET<br>CHECK</span>
+</div>
+<span style="font-size: 15px; line-height: 1.5; animation: pkUp .5s 1.8s both">Next up: “Sit Star” and her Steady Week stamp.</span>
+</div>
+</sc-if>
+<sc-if value="{{ r4 }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 24px; right: 24px; top: 150px; display: flex; flex-direction: column; align-items: center; gap: 18px; color: #FFFFFF">
+<div style="width: 250px; background: #F8F5F1; color: #232326; border-radius: 26px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-3deg); animation: pkBig .8s both; box-shadow: 0 30px 60px -15px rgba(0,0,0,.5)">
+<img src="/_blob/3abfd2c4e35887ece51e2504be4a333c" alt="" style="width: 100%; height: 150px; border-radius: 18px; object-fit: cover">
+<span style="font-family: Unbounded, sans-serif; font-size: 16px; font-weight: 600">Bella · November</span>
+<span style="font-size: 13px; color: #43434A">9 visits · 41 min practice · 3 stamps</span>
+<span style="font-size: 11px; font-weight: 800; color: #C2415B">PawKeep</span>
+</div>
+<button type="button" style="position: relative; z-index: 2; height: 54px; padding: 0 28px; border: none; border-radius: 999px; background: #FFFFFF; color: #232326; font-family: Manrope, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; animation: pkUp .5s .6s both">Share Bella’s card</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pick: null, ink: null, slide: -1, replay: 0 };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const st = this.state;
+    const defs = [
+      { id: 'hello', title: 'Hello Bella', date: 'Oct 18', hint: 'Joined', earned: true, color: '#232326', rot: -6, how: 'Earned when Bella joined PawKeep.' },
+      { id: 'groom', title: 'First groom', date: 'Nov 20', hint: 'Groom day', earned: true, color: '#C2415B', rot: 5, how: 'Earned after Bella’s first at-home grooming visit.' },
+      { id: 'name', title: 'Name pro', date: 'Nov 25', hint: 'Lesson', earned: true, color: '#3F5642', rot: -3, how: 'Earned by finishing the Name response lesson.' },
+      { id: 'vet', title: 'Vet check', date: 'Nov 2', hint: 'Wellness', earned: true, color: '#7A5A0E', rot: 7, how: 'Earned after the home wellness exam with your partner vet.' },
+      { id: 'week', title: 'Steady week', date: '4 of 5', hint: '1 more care day', earned: false, how: 'Care for Bella on 5 days in one week. Any lesson, logged play or visit counts.' },
+      { id: 'sit', title: 'Sit star', date: 'Lesson 3', hint: 'Today’s lesson', earned: false, how: 'Finish the Teach “Sit” lesson and one practice session.' },
+      { id: 'rings', title: 'Ring closer', date: '0 of 3', hint: 'Close all rings', earned: false, how: 'Close Learn, Care and Play rings on the same day.' },
+      { id: 'bday', title: 'Birthday', date: 'Feb 2027', hint: 'Bella turns 1', earned: false, how: 'A special stamp and card on Bella’s first birthday.' }
+    ];
+    const stamps = defs.map((d, i) => {
+      const inked = st.ink === d.id;
+      const pressed = inked ? st.replay : 0;
+      const face = d.earned
+        ? 'position: relative; --rot: ' + d.rot + 'deg; width: 78px; height: 78px; border-radius: 50%; border: 3px solid ' + d.color + '; color: ' + d.color + '; display: flex; align-items: center; justify-content: center; background: #FFFFFF; transform: rotate(' + d.rot + 'deg); animation: ' + (pressed % 2 ? 'pkStamp' : 'pkStamp2') + ' .6s ' + (inked ? 0 : 0.15 + i * 0.12).toFixed(2) + 's cubic-bezier(.16,1,.3,1) both'
+        : 'position: relative; width: 78px; height: 78px; border-radius: 50%; border: 2px dashed #D5CFD2; color: #7E7B86; display: flex; align-items: center; justify-content: center; background: #F8F5F1';
+      return {
+        ...d,
+        aria: d.title + (d.earned ? ', earned ' + d.date : ', not earned yet'),
+        ink: inked && d.earned,
+        inkStyle: 'position: absolute; inset: 0; border-radius: 50%; background: ' + (d.color || '#D5CFD2') + '; animation: pkInk .6s both',
+        face,
+        inner: 'width: 62px; height: 62px; border-radius: 50%; border: 1.5px ' + (d.earned ? 'solid' : 'dashed') + ' currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; opacity: ' + (d.earned ? 1 : 0.8),
+        pick: () => this.setState({ pick: d.id, ink: d.id, replay: st.replay + 1 })
+      };
+    });
+    const p = defs.find((d) => d.id === st.pick);
+    const s = st.slide;
+    const bgs = ['#232326', '#F4C7CF', '#C2415B', '#EBF3EC', '#232326'];
+    const N = 5;
+    return {
+      stamps,
+      earnedCount: defs.filter((d) => d.earned).length,
+      picked: !!p, pickedTitle: p ? p.title : '', pickedHow: p ? p.how : '', pickedState: p ? (p.earned ? 'Earned ' + p.date : 'How to earn it') : '',
+      recap: s >= 0,
+      r0: s === 0, r1: s === 1, r2: s === 2, r3: s === 3, r4: s === 4,
+      slideBg: 'position: absolute; inset: 0; z-index: 5; transition: background .5s; animation: pkFade .3s both; background: ' + (bgs[s] || '#232326'),
+      bars: [0, 1, 2, 3, 4].map((i) => ({
+        style: 'display: block; height: 3px; background: ' + (s === 1 || s === 3 ? '#232326' : '#FFFFFF') + '; ' + (i < s ? 'width: 100%' : i === s ? 'width: 0; animation: pkBar ' + (i === 4 ? 6 : 4) + 's linear forwards' : 'width: 0'),
+        end: () => { if (i === s && s < N - 1) this.setState({ slide: s + 1 }); }
+      })),
+      openRecap: () => this.setState({ slide: 0 }),
+      closeRecap: () => this.setState({ slide: -1 }),
+      next: () => this.setState({ slide: s + 1 < N ? s + 1 : -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>
