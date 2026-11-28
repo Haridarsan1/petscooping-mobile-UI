@@ -105,7 +105,7 @@ export default function ManagePlan() {
             </View>
           </View>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{services} · demo pricing</Text>
-          <Pressable accessibilityRole="link" onPress={() => go('/plan')} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+          <Pressable accessibilityRole="link" onPress={() => go('/services')} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>Change services</Text>
           </Pressable>
         </Animated.View>

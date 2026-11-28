@@ -23,6 +23,13 @@ export type PlanInput = {
   groom: number;
   vet: boolean | number;
   train: boolean | number;
+  /**
+   * Optional per-service pet assignment (how many of the household's eligible pets use the service).
+   * Omitted means all of them. Same rates as always: extra dogs/cats and per-pet grooming.
+   */
+  yardDogs?: number;
+  litterCats?: number;
+  groomPets?: number;
 };
 
 export type PlanLine = { key: string; name: string; detail: string; amount: number };
@@ -41,7 +48,8 @@ export function quotePlan(input: PlanInput): PlanQuote {
   const lines: PlanLine[] = [];
   let serviceCount = 0;
 
-  const yard = dogs > 0 ? clamp(input.yard, 0, 3) : 0;
+  const yardDogs = input.yardDogs === undefined ? dogs : clamp(input.yardDogs, 0, dogs);
+  const yard = yardDogs > 0 ? clamp(input.yard, 0, 3) : 0;
   if (yard > 0) {
     serviceCount++;
     lines.push({
@@ -50,17 +58,18 @@ export function quotePlan(input: PlanInput): PlanQuote {
       detail: ['', '1 a week', '2 a week', '3 a week'][yard],
       amount: YARD_PRICES[yard],
     });
-    if (dogs > 1) {
+    if (yardDogs > 1) {
       lines.push({
         key: 'extraDogs',
         name: 'Additional dogs',
-        detail: `${dogs - 1} × $${EXTRA_DOG}`,
-        amount: (dogs - 1) * EXTRA_DOG,
+        detail: `${yardDogs - 1} × $${EXTRA_DOG}`,
+        amount: (yardDogs - 1) * EXTRA_DOG,
       });
     }
   }
 
-  const litter = cats > 0 ? clamp(input.litter, 0, 3) : 0;
+  const litterCats = input.litterCats === undefined ? cats : clamp(input.litterCats, 0, cats);
+  const litter = litterCats > 0 ? clamp(input.litter, 0, 3) : 0;
   if (litter > 0) {
     serviceCount++;
     lines.push({
@@ -69,24 +78,25 @@ export function quotePlan(input: PlanInput): PlanQuote {
       detail: ['', 'Every 2 weeks', '1 a week', '2 a week'][litter],
       amount: LITTER_PRICES[litter],
     });
-    if (cats > 1) {
+    if (litterCats > 1) {
       lines.push({
         key: 'extraCats',
         name: 'Additional cats / boxes',
-        detail: `${cats - 1} × $${EXTRA_CAT}`,
-        amount: (cats - 1) * EXTRA_CAT,
+        detail: `${litterCats - 1} × $${EXTRA_CAT}`,
+        amount: (litterCats - 1) * EXTRA_CAT,
       });
     }
   }
 
-  const groom = pets > 0 ? clamp(input.groom, 0, 2) : 0;
+  const groomPets = input.groomPets === undefined ? pets : clamp(input.groomPets, 0, pets);
+  const groom = groomPets > 0 ? clamp(input.groom, 0, 2) : 0;
   if (groom > 0) {
     serviceCount++;
     lines.push({
       key: 'groom',
       name: 'Grooming at home',
-      detail: `${pets} ${pets === 1 ? 'pet' : 'pets'} × ${groom} ${groom === 1 ? 'session' : 'sessions'} × $${GROOM_PER_SESSION}`,
-      amount: pets * groom * GROOM_PER_SESSION,
+      detail: `${groomPets} ${groomPets === 1 ? 'pet' : 'pets'} × ${groom} ${groom === 1 ? 'session' : 'sessions'} × $${GROOM_PER_SESSION}`,
+      amount: groomPets * groom * GROOM_PER_SESSION,
     });
   }
 

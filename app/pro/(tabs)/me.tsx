@@ -33,6 +33,7 @@ export default function ProMe() {
           )}
         </View>
         <Button label="Back to PawKeep" variant="outline" radius={16} height={52} fontSize={15} onPress={() => replace('/')} />
+        <Button label="Sign out" variant="dark" radius={16} height={52} fontSize={15} onPress={() => replace('/sign-in?mode=signin')} />
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo account. Staff sign-in arrives with the live app.</Text>
       </ScrollView>
     </View>

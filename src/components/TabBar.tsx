@@ -31,7 +31,7 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
       </Svg>
     ),
   },
-  plan: {
+  services: {
     label: 'Services',
     Icon: ({ color, active }) => (
       <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)}>

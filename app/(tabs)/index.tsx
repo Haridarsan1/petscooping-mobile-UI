@@ -14,6 +14,8 @@ import Animated, {
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { BellIcon, ChatIcon, ChevronRight, PawIcon, PlusIcon } from '../../src/components/Icons';
+import { BottomSheet } from '../../src/components/BottomSheet';
+import { Button } from '../../src/components/Button';
 import { CareRings } from '../../src/components/CareRings';
 import { Chip } from '../../src/components/Chip';
 import { StoryViewer } from '../../src/components/StoryViewer';
@@ -24,7 +26,7 @@ import { farewellStore, notifStore } from '../../src/data/appState';
 import { petImages } from '../../src/data/images';
 import { CardTheme, HomeFeed, Household, PLAY_GOAL_MINUTES, Story } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
-import { go, useTopPad } from '../../src/nav';
+import { go, replace, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, shadows, type } from '../../src/theme';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
@@ -55,6 +57,7 @@ export default function Home() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardRef = useRef<SwipeCardHandle>(null);
+  const [account, setAccount] = useState(false);
   const { read: notifRead, gone: notifGone } = notifStore.use();
   const { pets: farewellPets } = farewellStore.use();
   const quiet = !!farewellPets[petId]; // farewell mode: no celebrations, promotions or reminders
@@ -108,10 +111,18 @@ export default function Home() {
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <Animated.View entering={FadeInDown.duration(500)} style={styles.header}>
-          <View style={{ gap: 2 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Account menu for ${household.owner.firstName}. Sign out is here.`}
+            onPress={() => setAccount(true)}
+            style={{ gap: 2, minHeight: 44, justifyContent: 'center' }}
+          >
             <Text style={styles.date}>{feed.dateLabel}</Text>
-            <Text accessibilityRole="header" style={[type.h1, { fontSize: 21 }]}>Hi {household.owner.firstName}</Text>
-          </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text accessibilityRole="header" style={[type.h1, { fontSize: 21 }]}>Hi {household.owner.firstName}</Text>
+              <View style={{ transform: [{ rotate: '90deg' }] }}><ChevronRight size={16} color={colors.text3} strokeWidth={2.4} /></View>
+            </View>
+          </Pressable>
           <View style={styles.headerBtns}>
             <Pressable
               accessibilityRole="link"
@@ -274,6 +285,15 @@ export default function Home() {
         </Animated.View>
       ) : null}
 
+      <BottomSheet visible={account} onClose={() => setAccount(false)} title="Account">
+        <View style={{ gap: 2 }}>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{household.owner.firstName} {household.owner.lastName}</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{household.owner.email}</Text>
+        </View>
+        <Button label="Sign out" variant="dark" height={52} fontSize={15} onPress={() => { setAccount(false); replace('/sign-in?mode=signin'); }} />
+        <Button label="Close" variant="ghost" height={44} fontSize={14} onPress={() => setAccount(false)} />
+      </BottomSheet>
+
       {storyIdx >= 0 ? (
         <StoryViewer
           stories={stories}
@@ -382,7 +402,7 @@ const styles = StyleSheet.create({
   storyRow: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 2, minHeight: 92 },
   storyChip: { width: 68, alignItems: 'center', gap: 6 },
   storyImg: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: colors.cream },
-  petRow: { paddingHorizontal: 20, flexDirection: 'row', gap: 8, alignItems: 'center' },
+  petRow: { paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   chipImg: { width: 28, height: 28, borderRadius: 14 },
   addPet: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   planBtn: { marginLeft: 'auto', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#fff', justifyContent: 'center' },

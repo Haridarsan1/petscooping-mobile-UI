@@ -79,7 +79,7 @@ export const DEMO_PROFILES: Record<string, ProfileBase> = {
 export const DEMO_HOUSEHOLD: Household = {
   owner: { id: 'own_001', firstName: 'Maya', lastName: 'Rivera', email: 'maya@example.com' },
   pets: [
-    { id: 'bella', name: 'Bella', species: 'dog', stage: 'young', breed: 'Golden retriever', image: 'bella' },
+    { id: 'bella', name: 'Bella', species: 'dog', stage: 'young', breed: 'Golden retriever', image: 'bella', ageLabel: '9 months' },
     { id: 'milo', name: 'Milo', species: 'cat', stage: 'adult', breed: 'Tabby', image: 'milo' },
   ],
 };

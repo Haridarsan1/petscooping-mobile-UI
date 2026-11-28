@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PLAN, PlanInput } from '../pricing';
+import { createStore } from './createStore';
 
 /**
  * In-memory plan selection shared by Plan builder, Checkout and Manage plan so every screen
@@ -26,3 +27,9 @@ export function usePlan(): [PlanInput, (patch: Partial<PlanInput>) => void] {
   const p = useSyncExternalStore(planStore.subscribe, planStore.get, planStore.get);
   return [p, planStore.set];
 }
+
+/**
+ * Which household pets are left OUT of a service (by pet id). Default is none, so new pets are included.
+ * The plan itself only stores counts (see yardDogs / litterCats / groomPets on PlanInput).
+ */
+export const assignStore = createStore<{ excluded: Record<string, string[]> }>({ excluded: {} });

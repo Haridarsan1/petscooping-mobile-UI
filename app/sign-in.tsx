@@ -11,6 +11,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { BottomSheet } from '../src/components/BottomSheet';
@@ -31,7 +32,8 @@ function strengthLevel(pw: string) {
 export default function SignIn() {
   const top = useTopPad();
   const reduce = useReduceMotion();
-  const [mode, setMode] = useState<'create' | 'signin'>('create');
+  const { mode: modeParam } = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<'create' | 'signin'>(modeParam === 'signin' ? 'signin' : 'create');
   const [email, setEmail] = useState('maya@example.com');
   const [pw, setPw] = useState('');
   const [show, setShow] = useState(false);

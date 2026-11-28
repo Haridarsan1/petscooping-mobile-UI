@@ -177,6 +177,12 @@ export const api = {
     return wait({ stamps: PASSPORT_STAMPS, recap: RECAP });
   },
 
+  /** Property-manager inquiry. The only promise is that the team follows up; no prices or terms are given. */
+  async submitPropertyInquiry(input: { property: string; units: string; zip: string; contact: string }): Promise<{ status: 'received' }> {
+    void input;
+    return wait({ status: 'received' });
+  },
+
   async getUpcomingVisits(): Promise<UpcomingVisit[]> {
     return wait(DEMO_UPCOMING);
   },
