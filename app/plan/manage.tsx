@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeInDown, FadeInUp, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
@@ -136,10 +138,10 @@ export default function ManagePlan() {
           const held = inPause(v) || inVac(v) || cancelled;
           const off = skip || held;
           return (
-            <Animated.View key={v.id} entering={FadeInDown.duration(450).delay(120 + i * 60)} style={[styles.visit, { backgroundColor: off ? colors.surface : '#fff' }]}>
+            <Animated.View key={v.id} entering={FadeInDown.duration(450).delay(120 + i * 60)} style={[styles.visit, { backgroundColor: off ? colors.surface : colors.card }]}>
               <Image source={petImages[v.image]} style={{ width: 44, height: 44, borderRadius: 14 }} accessibilityLabel="" />
               <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, textDecorationLine: off ? 'line-through' : 'none', color: off ? '#7E7B86' : colors.charcoal }}>{v.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, textDecorationLine: off ? 'line-through' : 'none', color: off ? colors.text3 : colors.charcoal }}>{v.title}</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>{v.when}</Text>
               </View>
               {held ? (
@@ -149,7 +151,7 @@ export default function ManagePlan() {
                   accessibilityRole="button"
                   accessibilityLabel={`${skip ? 'Undo skip' : 'Skip'}: ${v.title}, ${v.when}`}
                   onPress={() => setSkipped({ ...skipped, [v.id]: !skip })}
-                  style={[styles.skipBtn, { borderColor: skip ? colors.charcoal : colors.borderStrong, backgroundColor: skip ? colors.charcoal : '#fff' }]}
+                  style={[styles.skipBtn, { borderColor: skip ? colors.charcoal : colors.borderStrong, backgroundColor: skip ? colors.inverse : colors.card }]}
                 >
                   <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: skip ? '#fff' : colors.charcoal }}>{skip ? 'Undo' : 'Skip'}</Text>
                 </Pressable>
@@ -270,7 +272,7 @@ function PauseBar({ weeks, reduce }: { weeks: number; reduce: boolean }) {
   const bar = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return (
     <View style={{ gap: 6 }}>
-      <View style={{ height: 34, borderRadius: 10, backgroundColor: '#fff', overflow: 'hidden' }} accessibilityLabel={`Paused for ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`}>
+      <View style={{ height: 34, borderRadius: 10, backgroundColor: colors.card, overflow: 'hidden' }} accessibilityLabel={`Paused for ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 10, backgroundColor: '#E6C473' }, bar]} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -284,9 +286,9 @@ function PauseBar({ weeks, reduce }: { weeks: number; reduce: boolean }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  banner: { backgroundColor: colors.charcoal, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  bannerBtn: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: '#fff', justifyContent: 'center' },
-  summary: { backgroundColor: '#fff', borderRadius: 24, padding: 18, gap: 10 },
+  banner: { backgroundColor: colors.inverse, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  bannerBtn: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.card, justifyContent: 'center' },
+  summary: { backgroundColor: colors.card, borderRadius: 24, padding: 18, gap: 10 },
   tile: { flex: 1, height: 96, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 8 },
   visit: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
   skipBtn: { minHeight: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

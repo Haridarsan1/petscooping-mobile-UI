@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './ScaledText';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { colors, fonts } from '../theme';
 
@@ -50,7 +51,7 @@ export function MonthDots({ year = 2026, month = 12, marks, today, animateKey }:
             <View key={i} style={styles.cell}>
               {d ? (
                 <>
-                  <View style={[styles.num, d === today ? { backgroundColor: colors.charcoal } : null]}>
+                  <View style={[styles.num, d === today ? { backgroundColor: colors.inverse } : null]}>
                     <Text style={{ fontFamily: m.length ? fonts.bodyXBold : fonts.bodyMedium, fontSize: 13, color: d === today ? '#fff' : m.length ? colors.charcoal : colors.text3 }}>{d}</Text>
                   </View>
                   <View style={styles.dots}>
@@ -69,7 +70,7 @@ export function MonthDots({ year = 2026, month = 12, marks, today, animateKey }:
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#fff', borderRadius: 22, padding: 14, gap: 8 },
+  wrap: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8 },
   title: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.text3, paddingBottom: 4 },

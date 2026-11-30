@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { Text } from '../src/components/ScaledText';
 import Animated, { FadeInDown, FadeInLeft, FadeInRight, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { BackButton } from '../src/components/BackButton';
 import { PlayIcon } from '../src/components/Icons';
-import { CHAT_QUICK, CHAT_ROLES, CHAT_SLOTS, ChatMsg, ChatRole } from '../src/data/appContent';
-import { api } from '../src/data/api';
+import { CHAT_QUICK, CHAT_QUICK_LEE, CHAT_ROLES, CHAT_SLOTS, ChatMsg, ChatRole } from '../src/data/appContent';
+import { appendReply, markChatRead, sendFromCustomer, useChat } from '../src/data/chatStore';
+import { useAccount, useHouseholdId } from '../src/data/session';
 import { petImages } from '../src/data/images';
 import { useApi } from '../src/data/useApi';
 import { go, useTopPad } from '../src/nav';
@@ -16,14 +19,22 @@ import { useReduceMotion } from '../src/theme/useReduceMotion';
 
 export default function Chat() {
   const top = useTopPad();
-  const seed = useApi(() => api.getChatThread(), []);
-  if (!seed) return <View style={styles.root} accessibilityLabel="Loading" />;
-  return <Thread seed={seed} top={top} />;
+  return <Thread top={top} />;
 }
 
-function Thread({ seed, top }: { seed: ChatMsg[]; top: number }) {
+function Thread({ top }: { top: number }) {
   const reduce = useReduceMotion();
-  const [msgs, setMsgs] = useState<ChatMsg[]>(seed);
+  const hh = useHouseholdId();
+  const me = useAccount();
+  const first = me?.firstName ?? 'there';
+  const { threads } = useChat();
+  const msgs: ChatMsg[] = threads[hh];
+  const quick = hh === 'lee' ? CHAT_QUICK_LEE : CHAT_QUICK;
+  const lessonCard = hh === 'lee'
+    ? { slug: 'gentle-play', title: 'Gentle play for older legs', min: 4, image: 'pepper' as const }
+    : { slug: 'loose-leash', title: 'Loose-leash walking', min: 6, image: 'bella' as const };
+  // Opening the chat clears the unread badge, and so does a message that arrives while it is open.
+  useEffect(() => { markChatRead(hh); }, [hh, msgs.length]);
   const [typing, setTyping] = useState<ChatRole | null>(null);
   const [draft, setDraft] = useState('');
   const [used, setUsed] = useState<Record<string, boolean>>({});
@@ -31,26 +42,25 @@ function Thread({ seed, top }: { seed: ChatMsg[]; top: number }) {
   const [uploadNote, setUploadNote] = useState(false);
   const list = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const nextId = useRef(seed.length + 1);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const busy = !!typing;
 
   const reply = (userText: string, who: ChatRole, replyMsg: { text: string; kind?: ChatMsg['kind'] }, key?: string) => {
     if (busy) return;
     const now = `10:0${msgs.length % 9} AM`;
-    setMsgs((m) => [...m, { id: nextId.current++, from: 'me', text: userText, time: now }]);
+    sendFromCustomer(hh, userText, now);
     setTyping(who);
     setDraft('');
     if (key) setUsed((u) => ({ ...u, [key]: true }));
     timer.current = setTimeout(() => {
       setTyping(null);
-      setMsgs((m) => [...m, { id: nextId.current++, from: who, time: now, ...replyMsg }]);
+      appendReply(hh, { from: who, time: now, ...replyMsg });
     }, 1500);
   };
 
   const send = () => {
     const t = draft.trim();
-    if (t) reply(t, 'cc', { text: 'Thanks Maya, got it. I’ll look into this and get back to you shortly.' });
+    if (t) reply(t, 'cc', { text: `Thanks ${first}, got it. I’ll look into this and get back to you shortly.` });
   };
 
   const canSend = draft.trim().length > 0;
@@ -94,17 +104,17 @@ function Thread({ seed, top }: { seed: ChatMsg[]; top: number }) {
             >
               {role ? <View style={[styles.av, { backgroundColor: role.bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: role.fg }}>{role.initials}</Text></View> : null}
               <View style={{ gap: 4, maxWidth: '76%' }}>
-                {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3, paddingLeft: 4 }}>{role.label}</Text> : null}
+                {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3, paddingLeft: 4 }}>{m.by ?? role.label}</Text> : null}
                 <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
                   <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: mine ? '#fff' : colors.charcoal }}>{m.text}</Text>
                 </View>
                 {m.kind === 'lesson' ? (
                   <Animated.View entering={reduce ? undefined : FadeInDown.duration(400).delay(200)}>
-                    <Pressable accessibilityRole="link" accessibilityLabel="Loose-leash walking. Lesson, 6 minutes, assigned by trainer." onPress={() => go('/care/lesson/loose-leash')} style={styles.lesson}>
-                      <Image source={petImages.bella} style={{ width: 52, height: 52, borderRadius: 12 }} accessibilityLabel="" />
+                    <Pressable accessibilityRole="link" accessibilityLabel={`${lessonCard.title}. Lesson, ${lessonCard.min} minutes, assigned by trainer.`} onPress={() => go(`/care/lesson/${lessonCard.slug}`)} style={styles.lesson}>
+                      <Image source={petImages[lessonCard.image]} style={{ width: 52, height: 52, borderRadius: 12 }} accessibilityLabel="" />
                       <View style={{ flex: 1, gap: 1 }}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Loose-leash walking</Text>
-                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Lesson · 6 min · assigned by trainer</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{lessonCard.title}</Text>
+                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Lesson · {lessonCard.min} min · assigned by trainer</Text>
                       </View>
                       <View style={styles.play}><PlayIcon size={14} /></View>
                     </Pressable>
@@ -124,7 +134,7 @@ function Thread({ seed, top }: { seed: ChatMsg[]; top: number }) {
                             setSlot(l);
                             reply(l, 'cc', { text: `Requested ${l}. I’ll confirm once your Care Pro’s route is set; you’ll get a notification.` });
                           }}
-                          style={[styles.slot, { borderColor: on ? colors.charcoal : colors.borderStrong, backgroundColor: on ? colors.charcoal : '#fff' }]}
+                          style={[styles.slot, { borderColor: on ? colors.charcoal : colors.borderStrong, backgroundColor: on ? colors.inverse : colors.card }]}
                         >
                           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12.5, color: on ? '#fff' : colors.charcoal }}>{l}</Text>
                         </Pressable>
@@ -162,7 +172,7 @@ function Thread({ seed, top }: { seed: ChatMsg[]; top: number }) {
 
       <View style={styles.composer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ minHeight: 44 }}>
-          {CHAT_QUICK.filter((q) => !used[q.key]).map((q) => (
+          {quick.filter((q) => !used[q.key]).map((q) => (
             <Pressable key={q.key} accessibilityRole="button" disabled={busy} onPress={() => reply(q.label, q.who, { text: q.text, kind: q.kind }, q.key)} style={[styles.quick, { opacity: busy ? 0.5 : 1 }]}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{q.label}</Text>
             </Pressable>
@@ -179,7 +189,7 @@ function Thread({ seed, top }: { seed: ChatMsg[]; top: number }) {
             returnKeyType="send"
             style={styles.input}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel="Send message" disabled={!canSend || busy} onPress={send} style={[styles.send, { backgroundColor: canSend ? colors.coral : colors.borderStrong, transform: [{ scale: canSend ? 1 : 0.92 }] }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Send message" disabled={!canSend || busy} onPress={send} style={[styles.send, { backgroundColor: canSend ? colors.coralFill : colors.borderStrong, transform: [{ scale: canSend ? 1 : 0.92 }] }]}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 12h14M13 6l6 6-6 6" /></Svg>
           </Pressable>
         </View>
@@ -206,23 +216,23 @@ function TypingDot({ i, reduce }: { i: number; reduce: boolean }) {
     const up = t < 0.3 ? Math.sin((t / 0.3) * Math.PI) : 0;
     return { opacity: 0.5 + 0.5 * up, transform: [{ translateY: -5 * up }] };
   });
-  return <Animated.View style={[{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#7E7B86' }, reduce ? { opacity: 0.8 } : s]} />;
+  return <Animated.View style={[{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.text3 }, reduce ? { opacity: 0.8 } : s]} />;
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  header: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  header: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   headAv: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   today: { alignSelf: 'center', backgroundColor: colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   av: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bubble: { paddingVertical: 11, paddingHorizontal: 14 },
-  mine: { backgroundColor: colors.charcoal, borderRadius: 18, borderBottomRightRadius: 6 },
-  theirs: { backgroundColor: '#fff', borderRadius: 18, borderBottomLeftRadius: 6 },
-  lesson: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.border, borderRadius: 18, padding: 8 },
-  play: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  mine: { backgroundColor: colors.inverse, borderRadius: 18, borderBottomRightRadius: 6 },
+  theirs: { backgroundColor: colors.card, borderRadius: 18, borderBottomLeftRadius: 6 },
+  lesson: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, borderRadius: 18, padding: 8 },
+  play: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   slot: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, justifyContent: 'center' },
-  upload: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.gold, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  composer: { backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, paddingHorizontal: 12, paddingBottom: 28, gap: 10 },
+  upload: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.gold, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  composer: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, paddingHorizontal: 12, paddingBottom: 28, gap: 10 },
   quick: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, justifyContent: 'center' },
   input: { flex: 1, minWidth: 0, height: 48, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, paddingHorizontal: 18, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.charcoal },
   send: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },

@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeInDown, useAnimatedStyle } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { AdminShell } from '../../src/components/AdminShell';
 import { DispatchKind } from '../../src/data/adminContent';
 import { api } from '../../src/data/api';
+import { momentsStore, setStorm } from '../../src/data/moments';
+import { useCan } from '../../src/data/session';
+import { go } from '../../src/nav';
 import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
 import { colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
-const CHIP: Record<DispatchKind, [string, string]> = { issue: [colors.pinkTint, colors.coralPressed], done: [colors.sageLight, colors.sageDark], live: [colors.charcoal, '#fff'], sched: [colors.surface, colors.text2] };
+const CHIP: Record<DispatchKind, [string, string]> = { issue: [colors.pinkTint, colors.coralPressed], done: [colors.sageLight, colors.sageDark], live: [colors.inverse, '#fff'], sched: [colors.surface, colors.text2] };
 type Filter = 'all' | 'live' | 'issues';
 
 export default function AdminDashboard() {
@@ -19,7 +24,8 @@ export default function AdminDashboard() {
   const { width } = useWindowDimensions();
   const data = useApi(() => api.getAdminDashboard(), []);
   const [filter, setFilter] = useState<Filter>('all');
-  const [storm, setStorm] = useState(false);
+  const { storm } = momentsStore.use();
+  const canStorm = useCan('storm.toggle');
   const stack = width < 1200;
 
   return (
@@ -31,8 +37,8 @@ export default function AdminDashboard() {
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <View style={styles.demo}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>Demo data</Text></View>
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: storm }} onPress={() => setStorm(!storm)} style={styles.stormBtn}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{storm ? 'Turn off storm mode' : 'Weather reschedule'}</Text>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: storm, disabled: !canStorm }} disabled={!canStorm} onPress={() => setStorm(!storm)} style={[styles.stormBtn, !canStorm ? { opacity: 0.5 } : null]}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{!canStorm ? 'Storm mode: admin only' : storm ? 'Turn off storm mode' : 'Weather reschedule'}</Text>
           </Pressable>
         </View>
       </View>
@@ -42,10 +48,10 @@ export default function AdminDashboard() {
           <View style={{ flex: 1, minWidth: 240, gap: 2 }}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>Storm mode on for Austin south</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>
-              Afternoon yard visits move to the next free slot. Owners get one message with the new time. Farewell households are excluded.
+              The next yard visit for each household moves to the next free slot. Owners get one message with the new time. Farewell households are excluded.
             </Text>
           </View>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>Preview messages</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>Messages sent · see each customer’s Updates</Text>
         </Animated.View>
       ) : null}
 
@@ -67,7 +73,7 @@ export default function AdminDashboard() {
                 <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.charcoal }}>Dispatch board</Text>
                 <View accessibilityRole="tablist" style={styles.tabs}>
                   {([['all', 'All'], ['live', 'Live'], ['issues', 'Issues']] as [Filter, string][]).map(([id, l]) => (
-                    <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: filter === id }} onPress={() => setFilter(id)} style={[styles.tab, filter === id ? { backgroundColor: '#fff' } : null]}>
+                    <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: filter === id }} onPress={() => setFilter(id)} style={[styles.tab, filter === id ? { backgroundColor: colors.card } : null]}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: filter === id ? colors.charcoal : colors.text3 }}>{l}</Text>
                     </Pressable>
                   ))}
@@ -83,7 +89,7 @@ export default function AdminDashboard() {
                   {data.dispatch
                     .filter((r) => filter === 'all' || (filter === 'live' && r.kind === 'live') || (filter === 'issues' && r.kind === 'issue'))
                     .map((r) => (
-                      <View key={r.time + r.household} style={[styles.tr, { borderTopWidth: 1, borderTopColor: colors.border, minHeight: 48 }]}>
+                      <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={`${r.time} ${r.household}, ${r.service}, ${r.pro}, ${r.status}. Open customer.`} onPress={() => go(`/admin/customers/${r.householdKey}`)} style={[styles.tr, { borderTopWidth: 1, borderTopColor: colors.border, minHeight: 48 }]}>
                         <Text style={[styles.td, COLS[0], { fontFamily: fonts.bodyXBold }]}>{r.time}</Text>
                         <Text style={[styles.td, COLS[1]]}>{r.household}</Text>
                         <Text style={[styles.td, COLS[2]]}>{r.service}</Text>
@@ -94,7 +100,7 @@ export default function AdminDashboard() {
                             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: CHIP[r.kind][1] }}>{r.status}</Text>
                           </View>
                         </View>
-                      </View>
+                      </Pressable>
                     ))}
                 </View>
               </ScrollView>
@@ -112,8 +118,8 @@ export default function AdminDashboard() {
                 ))}
               </View>
               <View style={[styles.panel, { backgroundColor: colors.sageLight, padding: 18, gap: 10 }]}>
-                <Text accessibilityRole="header" style={[styles.h2, { color: colors.sageDark }]}>Farewell cases · priority</Text>
-                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, padding: 12 }}>
+                <Pressable accessibilityRole="link" accessibilityLabel="Farewell cases, priority. Open the case checklist." onPress={() => go('/admin/farewell')}><Text accessibilityRole="header" style={[styles.h2, { color: colors.sageDark }]}>Farewell cases · priority</Text></Pressable>
+                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.card, borderRadius: 14, padding: 12 }}>
                   <Image source={petImages.pepper} style={[{ width: 48, height: 48, borderRadius: 14, opacity: 0.8 }]} accessibilityLabel="" />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Pepper · Lee household</Text>
@@ -145,8 +151,8 @@ function LiveDot({ reduce }: { reduce: boolean }) {
   const s = useAnimatedStyle(() => ({ opacity: 0.7 * (1 - p.value), transform: [{ scale: 1 + p.value }] }));
   return (
     <View style={{ width: 7, height: 7 }}>
-      {reduce ? null : <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 4, backgroundColor: colors.coral }, s]} />}
-      <View style={[StyleSheet.absoluteFill, { borderRadius: 4, backgroundColor: colors.coral }]} />
+      {reduce ? null : <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 4, backgroundColor: colors.coralFill }, s]} />}
+      <View style={[StyleSheet.absoluteFill, { borderRadius: 4, backgroundColor: colors.coralFill }]} />
     </View>
   );
 }
@@ -156,9 +162,9 @@ const COLS = [{ width: 70 }, { flex: 1.3 }, { flex: 1.2 }, { flex: 1.2 }, { flex
 const styles = StyleSheet.create({
   demo: { backgroundColor: colors.goldTint, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   stormBtn: { minHeight: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: colors.charcoal, justifyContent: 'center' },
-  storm: { backgroundColor: colors.charcoal, borderRadius: radius.lg, paddingVertical: 16, paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  kpi: { flexGrow: 1, flexBasis: 190, backgroundColor: '#fff', borderRadius: 20, padding: 18, gap: 4 },
-  panel: { backgroundColor: '#fff', borderRadius: radius.xl },
+  storm: { backgroundColor: colors.inverse, borderRadius: radius.lg, paddingVertical: 16, paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  kpi: { flexGrow: 1, flexBasis: 190, backgroundColor: colors.card, borderRadius: 20, padding: 18, gap: 4 },
+  panel: { backgroundColor: colors.card, borderRadius: radius.xl },
   tabs: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, padding: 4, gap: 4 },
   tab: { minHeight: 44, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center' },
   tr: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 8 },

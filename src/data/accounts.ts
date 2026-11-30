@@ -1,0 +1,115 @@
+import type { Pet } from './types';
+import { colors } from '../theme';
+
+/**
+ * Demo accounts. Everything here is local demo data: no real people, passwords, keys or network calls.
+ * Staff appear as roles or IDs only (never invented names).
+ */
+export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin';
+export type AppKind = 'customer' | 'pro' | 'admin';
+export type HouseholdId = 'rivera' | 'lee';
+export type AccountId = 'maya' | 'alex' | 'ruth' | 'pro-a07' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin';
+
+export type Permission =
+  // customers
+  | 'plan.view' | 'plan.edit' | 'visits.view' | 'lessons.view' | 'chat.use' | 'health.view'
+  | 'payment.manage' | 'pets.add' | 'pets.remove' | 'members.invite' | 'account.delete' | 'farewell.manage'
+  // Care Pro
+  | 'route.view' | 'visit.complete'
+  // trainer
+  | 'training.view' | 'training.notes' | 'homework.assign'
+  // independent licensed vet
+  | 'vet.view' | 'vet.notes' | 'vaccine.add'
+  // PawKeep team
+  | 'admin.access' | 'dispatch.view' | 'inbox.view' | 'chat.reply' | 'issues.manage' | 'farewell.cases'
+  | 'storm.toggle' | 'pricing.edit' | 'areas.edit' | 'lessons.edit'
+  | 'customers.view' | 'customers.message' | 'customers.note' | 'customers.reschedule' | 'schedule.view' | 'schedule.reassign' | 'staff.view' | 'staff.invite' | 'reports.view'
+  // customer extras
+  | 'visits.manage' | 'visits.rate' | 'wellness.checkin';
+
+export type Avatar =
+  | { kind: 'pet'; image: Pet['image'] }
+  | { kind: 'initials'; text: string; bg: string; fg: string };
+
+export type AccountGroup = 'Customers' | 'Care team' | 'PawKeep team';
+
+export type Account = {
+  id: AccountId;
+  role: Role;
+  app: AppKind;
+  group: AccountGroup;
+  /** display name for customers, role or ID for staff */
+  name: string;
+  firstName: string;
+  /** short role label for badges */
+  roleLabel: string;
+  /** one line on what this role sees */
+  blurb: string;
+  email?: string;
+  avatar: Avatar;
+  householdId?: HouseholdId;
+  /** where this role lands after signing in */
+  home: string;
+  permissions: Permission[];
+};
+
+const CUSTOMER_VIEW: Permission[] = ['plan.view', 'visits.view', 'lessons.view', 'chat.use', 'health.view', 'visits.rate', 'wellness.checkin'];
+const CUSTOMER_OWNER: Permission[] = [
+  ...CUSTOMER_VIEW, 'visits.manage', 'visits.rate', 'wellness.checkin', 'plan.edit', 'payment.manage', 'pets.add', 'pets.remove', 'members.invite', 'account.delete', 'farewell.manage',
+];
+
+export const ACCOUNTS: Account[] = [
+  {
+    id: 'maya', role: 'owner', app: 'customer', group: 'Customers', name: 'Maya Rivera', firstName: 'Maya', roleLabel: 'Owner',
+    blurb: 'Rivera household: Bella the puppy and Milo the cat. Full control of plan, payment and pets.',
+    email: 'maya@example.com', avatar: { kind: 'pet', image: 'bella' }, householdId: 'rivera', home: '/', permissions: CUSTOMER_OWNER,
+  },
+  {
+    id: 'alex', role: 'member', app: 'customer', group: 'Customers', name: 'Alex Rivera', firstName: 'Alex', roleLabel: 'Household member',
+    blurb: 'Same Rivera household. Can view the plan, visits, lessons and chat, but not change plan, payment or pets.',
+    email: 'alex@example.com', avatar: { kind: 'initials', text: 'AR', bg: colors.sageLight, fg: colors.sageDark }, householdId: 'rivera', home: '/', permissions: CUSTOMER_VIEW,
+  },
+  {
+    id: 'ruth', role: 'owner', app: 'customer', group: 'Customers', name: 'Ruth Lee', firstName: 'Ruth', roleLabel: 'Owner',
+    blurb: 'Lee household: Pepper, a senior beagle. Senior comfort lessons, wellness check-ins and the farewell scenario.',
+    email: 'ruth@example.com', avatar: { kind: 'pet', image: 'pepper' }, householdId: 'lee', home: '/', permissions: CUSTOMER_OWNER,
+  },
+  {
+    id: 'pro-a07', role: 'pro', app: 'pro', group: 'Care team', name: 'Pro A-07', firstName: 'Pro A-07', roleLabel: 'Care Pro',
+    blurb: 'Today’s route: check in, unlock gate notes, photo checklist and complete visits.',
+    avatar: { kind: 'initials', text: 'A7', bg: colors.pinkTint, fg: colors.coralPressed }, home: '/pro', permissions: ['route.view', 'visit.complete'],
+  },
+  {
+    id: 'trainer-t01', role: 'trainer', app: 'pro', group: 'Care team', name: 'Trainer T-01', firstName: 'Trainer T-01', roleLabel: 'Trainer',
+    blurb: 'Today’s training sessions: add notes and assign a homework lesson to the owner.',
+    avatar: { kind: 'initials', text: 'T1', bg: colors.goldTint, fg: colors.goldDark }, home: '/pro', permissions: ['training.view', 'training.notes', 'homework.assign'],
+  },
+  {
+    id: 'vet-v03', role: 'vet', app: 'pro', group: 'Care team', name: 'Independent vet V-03', firstName: 'Vet V-03', roleLabel: 'Independent licensed vet',
+    blurb: 'Home vet visits: add visit notes and vaccine records. Independent licensed veterinarians provide the clinical care.',
+    avatar: { kind: 'initials', text: 'V3', bg: colors.sageLight, fg: colors.sageDark }, home: '/pro', permissions: ['vet.view', 'vet.notes', 'vaccine.add'],
+  },
+  {
+    id: 'coordinator', role: 'coordinator', app: 'admin', group: 'PawKeep team', name: 'Care Coordinator', firstName: 'Care Coordinator', roleLabel: 'Coordinator',
+    blurb: 'Inbox of household chats, issues and farewell cases. Pricing and service areas are locked.',
+    avatar: { kind: 'initials', text: 'CC', bg: colors.sageLight, fg: colors.sageDark }, home: '/admin/inbox',
+    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'staff.view', 'reports.view'],
+  },
+  {
+    id: 'admin', role: 'admin', app: 'admin', group: 'PawKeep team', name: 'Operations admin', firstName: 'Operations admin', roleLabel: 'Admin',
+    blurb: 'Full operations panel: dispatch, storm mode, pricing, service areas, lesson studio and the inbox.',
+    avatar: { kind: 'initials', text: 'OP', bg: colors.pink, fg: colors.coralPressed }, home: '/admin',
+    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view'],
+  },
+];
+
+export const ACCOUNT_GROUPS: AccountGroup[] = ['Customers', 'Care team', 'PawKeep team'];
+export const accountById = (id: string | null | undefined): Account | null => ACCOUNTS.find((a) => a.id === id) ?? null;
+
+/** Pets by household, so staff and admin screens can show pet and household names. */
+export const HOUSEHOLD_LABEL: Record<HouseholdId, string> = { rivera: 'Rivera household', lee: 'Lee household' };
+export const HOUSEHOLD_PETS: Record<HouseholdId, string[]> = { rivera: ['bella', 'milo'], lee: ['pepper'] };
+
+/** First name of each household's account owner, for "Ask Maya, the account owner". */
+export const HOUSEHOLD_OWNER: Record<HouseholdId, string> = { rivera: 'Maya', lee: 'Ruth' };
+export const askOwner = (h: HouseholdId) => `Ask ${HOUSEHOLD_OWNER[h]}, the account owner`;

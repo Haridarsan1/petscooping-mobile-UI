@@ -1,8 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import * as Haptics from 'expo-haptics';
+import { useAccount } from '../data/session';
 import { colors, fonts } from '../theme';
 
 const ICONS: Record<string, { label: string; draw: (c: string, a: boolean) => React.ReactElement }> = {
@@ -45,11 +48,14 @@ const ICONS: Record<string, { label: string; draw: (c: string, a: boolean) => Re
 };
 
 export function ProTabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const role = useAccount()?.role;
   return (
     <View style={styles.bar} accessibilityRole="tablist">
       {state.routes.map((route, i) => {
         const def = ICONS[route.name];
         if (!def) return null;
+        // Schedule and Issues are Care Pro tools; trainers and vets have just Today and Me.
+        if ((route.name === 'schedule' || route.name === 'issues') && role !== 'pro') return null;
         const focused = state.index === i;
         const color = focused ? colors.coral : colors.text3;
         return (
@@ -74,6 +80,6 @@ export function ProTabBar({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { height: 84, flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 22 },
+  bar: { height: 84, flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 22 },
   item: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
 });

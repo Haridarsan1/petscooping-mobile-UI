@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, {
   FadeInDown,
   SlideInRight,
@@ -314,16 +316,16 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   topBar: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 2 },
   progress: { flex: 1, height: 8, borderRadius: 8, backgroundColor: colors.border, overflow: 'hidden' },
-  progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.coral },
+  progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.coralFill },
   photoBox: { alignSelf: 'center', width: 170, height: 170, marginVertical: 6 },
-  noPhoto: { width: 170, height: 170, borderRadius: 85, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  noPhoto: { width: 170, height: 170, borderRadius: 85, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 6 },
   roll: { flex: 1, height: 100, padding: 3, borderRadius: 15, borderWidth: 3 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
-  input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
-  dateRow: { flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: '#fff' },
+  input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
+  dateRow: { flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card },
   stepper: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   stageNote: { backgroundColor: colors.sageLight, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, marginTop: 4 },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
-  passport: { width: 300, backgroundColor: colors.charcoal, borderRadius: 26, padding: 18, gap: 14, minHeight: 190 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  passport: { width: 300, backgroundColor: colors.inverse, borderRadius: 26, padding: 18, gap: 14, minHeight: 190 },
   stamp: { position: 'absolute', right: 14, bottom: 12, width: 64, height: 64, borderRadius: 32, borderWidth: 2.5, borderColor: colors.pink, alignItems: 'center', justifyContent: 'center' },
 });

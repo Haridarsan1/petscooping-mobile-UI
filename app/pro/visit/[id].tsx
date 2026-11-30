@@ -1,16 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../../src/components/motion/AnimatedPressable';
+import { Text } from '../../../src/components/ScaledText';
+import Animated, { FadeIn, FadeInDown, FadeInRight, ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
+import { HoldToConfirm } from '../../../src/components/motion/HoldToConfirm';
 import { BackButton } from '../../../src/components/BackButton';
 import { Button } from '../../../src/components/Button';
 import { CheckIcon } from '../../../src/components/Icons';
 import { api } from '../../../src/data/api';
 import { ISSUE_OPTIONS } from '../../../src/data/proContent';
+import { DirectionsButton } from '../../../src/components/pro/DayParts';
+import { QUICK_MESSAGES, completeVisit, sendQuick } from '../../../src/data/proOps';
+import { getAccount } from '../../../src/data/session';
+import { getVisit, setStatus } from '../../../src/data/schedule';
+import { proRoute } from '../../../src/data/routes';
 import { findStop, nextStopAfter, proStore } from '../../../src/data/proStore';
 import { petImages } from '../../../src/data/images';
 import { go, replace, useTopPad } from '../../../src/nav';
@@ -28,6 +36,7 @@ export default function StaffVisit() {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [issue, setIssue] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [sentMsg, setSentMsg] = useState<string | null>(null);
   const [following, setFollowing] = useState<ReturnType<typeof nextStopAfter>>(undefined);
 
   if (!stop) {
@@ -43,12 +52,16 @@ export default function StaffVisit() {
   const doneCount = stop.tasks.filter((t) => done[t.id]).length;
   const ready = doneCount === stop.tasks.length && stop.tasks.length > 0;
   const blocked = open && !ready;
-  const stopNo = Number(stop.id.slice(1));
+  const me = getAccount();
+  const proId = me?.app === 'pro' ? me.id : (getVisit(stop.id)?.proId ?? 'pro-a07');
+  const route = proRoute(me?.app === 'pro' ? me.id : (getVisit(stop.id)?.proId ?? 'pro-a07'));
+  const stopNo = Math.max(1, route.findIndex((r) => r.id === stop.id) + 1);
 
   const checkIn = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     // Viewing the access code is logged, as the screen promises.
     proStore.set((s) => ({ accessLog: [...s.accessLog, { stopId: stop.id, label: stop.accessLabel }] }));
+    setStatus(stop.id, 'arrived');
     setPhase('onsite');
   };
 
@@ -56,8 +69,9 @@ export default function StaffVisit() {
     if (submitting) return;
     setSubmitting(true);
     await api.completeVisit(stop.id);
-    proStore.set((s) => ({ completed: { ...s.completed, [stop.id]: true } }));
-    setFollowing(nextStopAfter(stop.id));
+    // Online this is a cross-role moment (the household sees it completed); offline it waits in the queue.
+    completeVisit(stop.id);
+    setFollowing(nextStopAfter(stop.id, route));
     setPhase('finished');
     setSubmitting(false);
   };
@@ -106,9 +120,30 @@ export default function StaffVisit() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton label="Back to route" fallback="/pro" onPress={() => go('/pro')} />
           <View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{stop.time} · Stop {stopNo} of 5</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{stop.time} · Stop {stopNo} of {route.length}</Text>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 19, color: colors.charcoal }}>{stop.service} · {stop.household}</Text>
           </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <DirectionsButton household={stop.household} />
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Opens a maps app with the demo address</Text>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Quick message to the household</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {QUICK_MESSAGES.map((m) => (
+              <Pressable key={m.key} accessibilityRole="button" accessibilityLabel={`Send: ${m.label}`} onPress={() => { const r = sendQuick(proId, stop.id, m.key); setSentMsg(r === 'queued' ? `Queued: “${m.label}”. It sends when you’re back online.` : `Sent: “${m.label}”`); }} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, justifyContent: 'center' }}>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{m.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {sentMsg ? (
+            <Animated.View key={sentMsg} entering={reduce ? FadeIn.duration(120) : FadeInRight.springify().damping(14)} style={{ alignSelf: 'flex-end', maxWidth: '88%', backgroundColor: colors.sageLight, borderRadius: 18, borderBottomRightRadius: 6, paddingHorizontal: 14, paddingVertical: 10 }}>
+              <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sageDark }}>{sentMsg}</Text>
+            </Animated.View>
+          ) : null}
         </View>
 
         <View style={styles.petCard}>
@@ -131,7 +166,7 @@ export default function StaffVisit() {
           </View>
         </View>
 
-        <View style={[styles.access, open ? { backgroundColor: '#fff', borderColor: colors.sage, borderStyle: 'solid' } : { backgroundColor: colors.border, borderColor: colors.borderStrong, borderStyle: 'dashed' }]}>
+        <View style={[styles.access, open ? { backgroundColor: colors.card, borderColor: colors.sage, borderStyle: 'solid' } : { backgroundColor: colors.border, borderColor: colors.borderStrong, borderStyle: 'dashed' }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Home access</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={open ? 'Unlocked' : 'Locked'}>
@@ -165,10 +200,10 @@ export default function StaffVisit() {
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={`${t.name}. ${t.hint}`}
                   onPress={() => { Haptics.selectionAsync().catch(() => {}); setDone({ ...done, [t.id]: !on }); }}
-                  style={[styles.task, { borderColor: on ? colors.sage : '#fff', backgroundColor: on ? colors.sageLight : '#fff' }]}
+                  style={[styles.task, { borderColor: on ? colors.sage : '#fff', backgroundColor: on ? colors.sageLight : colors.card }]}
                 >
-                  <View style={[styles.box, { backgroundColor: on ? colors.sage : '#fff', borderColor: on ? colors.sage : colors.borderStrong }]}>
-                    {on ? <Animated.View entering={reduce ? undefined : ZoomIn.duration(350)}><CheckIcon size={16} color="#fff" /></Animated.View> : null}
+                  <View style={[styles.box, { backgroundColor: on ? colors.sage : colors.card, borderColor: on ? colors.sage : colors.borderStrong }]}>
+                    {on ? <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(9).stiffness(220)}><CheckIcon size={16} color="#fff" /></Animated.View> : null}
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{t.name}</Text>
@@ -188,7 +223,7 @@ export default function StaffVisit() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
                     onPress={() => pickIssue(l)}
-                    style={[styles.issue, { borderColor: on ? colors.coral : colors.borderStrong, backgroundColor: on ? colors.pinkTint : '#fff' }]}
+                    style={[styles.issue, { borderColor: on ? colors.coral : colors.borderStrong, backgroundColor: on ? colors.pinkTint : colors.card }]}
                   >
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.coralPressed : colors.text2 }}>{l}</Text>
                   </Pressable>
@@ -205,17 +240,21 @@ export default function StaffVisit() {
       </ScrollView>
 
       <View style={styles.footer}>
+        {!open ? (
+          <HoldToConfirm label="Hold to check in · I’m at the address" holdLabel="Keep holding…" onConfirm={checkIn} />
+        ) : (
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: blocked }}
           disabled={blocked || submitting}
           onPress={() => (!open ? checkIn() : ready ? complete() : undefined)}
-          style={[styles.primary, { backgroundColor: blocked ? colors.border : !open ? colors.charcoal : colors.coral }]}
+          style={[styles.primary, { backgroundColor: blocked ? colors.border : !open ? colors.inverse : colors.coralFill }]}
         >
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: blocked ? colors.text3 : '#fff' }}>
             {!open ? 'Check in · I’m at the address' : ready ? (submitting ? 'Sending…' : 'Complete visit') : 'Finish the checklist to complete'}
           </Text>
         </Pressable>
+        )}
       </View>
     </View>
   );
@@ -242,22 +281,22 @@ function PhotoThumb({ reduce }: { reduce: boolean }) {
   const f = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <Animated.View entering={reduce ? undefined : ZoomIn.duration(400)} style={{ width: 44, height: 44, borderRadius: 12, overflow: 'hidden' }} accessibilityLabel="Photo taken (demo placeholder)">
-      <LinearGradient colors={['#B9CDBB', '#78927B']} style={StyleSheet.absoluteFill} />
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff' }, f]} />
+      <LinearGradient colors={['#B9CDBB', colors.sage]} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card }, f]} />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
-  petCard: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  petCard: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' },
   access: { borderRadius: radius.xl, padding: 16, gap: 10, borderWidth: 1.5 },
   task: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.lg, borderWidth: 1.5 },
   box: { width: 28, height: 28, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   issue: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, justifyContent: 'center' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 28 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 28 },
   primary: { height: 60, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  finished: { backgroundColor: colors.charcoal, paddingHorizontal: 28, paddingBottom: 40, alignItems: 'center', gap: 16 },
+  finished: { backgroundColor: colors.inverse, paddingHorizontal: 28, paddingBottom: 40, alignItems: 'center', gap: 16 },
   bigCheck: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   nextBox: { width: '100%', backgroundColor: 'rgba(255,255,255,.08)', borderRadius: radius.lg, padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

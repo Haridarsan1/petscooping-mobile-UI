@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { Text } from '../src/components/ScaledText';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { BackButton } from '../src/components/BackButton';
@@ -9,6 +12,7 @@ import { Switch } from '../src/components/Switch';
 import { api } from '../src/data/api';
 import { petImages } from '../src/data/images';
 import { useApi } from '../src/data/useApi';
+import { openEmergency } from '../src/data/ui';
 import { go, useTopPad } from '../src/nav';
 import { colors, fonts, radius, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
@@ -34,19 +38,22 @@ export default function HealthWallet() {
   const [on, setOn] = useState<Record<string, boolean>>({ heart: true, flea: true });
   const [share, setShare] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  if (!data) return <View style={styles.root} accessibilityLabel="Loading" />;
+  if (!data) return <ScreenSkeleton variant="detail" />;
 
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 16 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton label="Back to Home" fallback="/" />
-          <Text accessibilityRole="header" style={type.h1}>Health wallet</Text>
+          <Text accessibilityRole="header" style={[type.h1, { flex: 1 }]}>Health wallet</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Emergency help" onPress={openEmergency} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.pinkTint, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coralPressed }}>Emergency</Text>
+          </Pressable>
         </View>
 
         <Animated.View entering={reduce ? undefined : FadeInDown.duration(700)} style={styles.card}>
           <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-            <Image source={petImages.bella} style={{ width: 56, height: 56, borderRadius: 18 }} accessibilityLabel={data.petName} />
+            <Image source={petImages[data.petImage]} style={{ width: 56, height: 56, borderRadius: 18 }} accessibilityLabel={data.petName} />
             <View style={{ gap: 2 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: '#fff' }}>{data.petName}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{data.subtitle}</Text>
@@ -88,7 +95,7 @@ export default function HealthWallet() {
         ))}
 
         <Text style={styles.h2}>Records</Text>
-        <View style={{ backgroundColor: '#fff', borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 4 }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 4 }}>
           {data.records.map((r, i) => (
             <View key={r.title} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, gap: 8 }, i === 0 ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null]}>
               <View style={{ flex: 1, gap: 2 }}>
@@ -112,7 +119,7 @@ export default function HealthWallet() {
       <BottomSheet visible={share} onClose={() => setShare(false)} title="Bella’s vaccine proof">
         <View style={{ alignItems: 'center', gap: 14 }}>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3, textAlign: 'center' }}>For daycare, boarding or a groomer. The link works for 7 days.</Text>
-          <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 16 }} accessible accessibilityRole="image" accessibilityLabel="Demo share code, not scannable">
+          <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 16 }} accessible accessibilityRole="image" accessibilityLabel="Demo share code, not scannable">
             {Array.from({ length: N }, (_, r) => (
               <View key={r} style={{ flexDirection: 'row' }}>
                 {Array.from({ length: N }, (_, c) => (
@@ -135,9 +142,9 @@ export default function HealthWallet() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  card: { backgroundColor: colors.charcoal, borderRadius: 26, padding: 20, gap: 16 },
+  card: { backgroundColor: colors.inverse, borderRadius: 26, padding: 20, gap: 16 },
   stat: { flex: 1, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 14, padding: 10, gap: 2 },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal, marginTop: 6 },
-  row: { backgroundColor: '#fff', borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  row: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   upload: { minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
 });

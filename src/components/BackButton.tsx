@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import { colors } from '../theme';
+import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
 import { ChevronLeft, CloseIcon } from './Icons';
 import { back } from '../nav';
 
@@ -28,6 +30,6 @@ export function BackButton({ label, onPress, fallback = '/', variant = 'back', t
 }
 
 const styles = StyleSheet.create({
-  btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  translucent: { backgroundColor: 'rgba(255,255,255,.92)' },
+  btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  translucent: { backgroundColor: colors.overlay },
 });

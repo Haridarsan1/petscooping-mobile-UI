@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { Text } from '../src/components/ScaledText';
 import Animated, {
   Easing,
   FadeInDown,
@@ -18,6 +20,7 @@ import { StampBadge } from '../src/components/StampBadge';
 import { api } from '../src/data/api';
 import { petImages } from '../src/data/images';
 import { CoverageResult, LifeStage, Species, StarterPlanItem } from '../src/data/types';
+import { startTour } from '../src/data/demoActions';
 import { go, useTopPad } from '../src/nav';
 import { colors, fonts, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
@@ -92,7 +95,7 @@ function PulsePlay() {
   const ring = useAnimatedStyle(() => ({ opacity: 0.45 * (1 - p.value), transform: [{ scale: 1 + 0.7 * p.value }] }));
   return (
     <View style={styles.playBox}>
-      <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 12, backgroundColor: colors.coral }, ring]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 12, backgroundColor: colors.coralFill }, ring]} />
       <PlayIcon size={18} />
     </View>
   );
@@ -215,7 +218,7 @@ export default function Welcome() {
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={k === 'dog' ? 'Dog' : 'Cat'}
                   onPress={() => pickKind(k)}
-                  style={[styles.species, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? '#fff' : colors.surface, transform: [{ scale: on ? 1.03 : 0.97 }] }]}
+                  style={[styles.species, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.card : colors.surface, transform: [{ scale: on ? 1.03 : 0.97 }] }]}
                 >
                   <Image source={petImages[k === 'dog' ? 'bella' : 'milo']} style={[styles.speciesImg, on ? null : { opacity: 0.45 }]} accessibilityLabel="" />
                   <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{k === 'dog' ? 'Dog' : 'Cat'}</Text>
@@ -279,13 +282,14 @@ export default function Welcome() {
         <View style={styles.storyNav}>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }} accessibilityLabel={`Slide ${step + 1} of 3`}>
             {[0, 1, 2].map((i) => (
-              <View key={i} style={{ height: 8, borderRadius: 8, width: i === step ? 28 : 8, backgroundColor: i === step ? colors.coral : colors.borderStrong }} />
+              <View key={i} style={{ height: 8, borderRadius: 8, width: i === step ? 28 : 8, backgroundColor: i === step ? colors.coralFill : colors.borderStrong }} />
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <Button label="Skip" variant="ghost" fontSize={15} onPress={() => setStep(3)} />
             <Button label={step === 2 ? 'Get started' : 'Next'} flex onPress={() => setStep(step + 1)} />
           </View>
+          <Button label="Take the tour" variant="outline" height={48} fontSize={14} onPress={startTour} />
         </View>
       )}
     </KeyboardAvoidingView>
@@ -296,35 +300,35 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   fill: { flex: 1 },
   hero: { height: 470, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden' },
-  logo: { position: 'absolute', left: 20, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,.92)', borderRadius: 999, paddingVertical: 8, paddingLeft: 10, paddingRight: 14 },
+  logo: { position: 'absolute', left: 20, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.overlay, borderRadius: 999, paddingVertical: 8, paddingLeft: 10, paddingRight: 14 },
   copy: { paddingHorizontal: 28, paddingTop: 28, gap: 12 },
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.coral },
   h1: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 33, color: colors.charcoal },
   p: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text3 },
-  timeline: { position: 'absolute', left: 20, right: 20, bottom: 20, backgroundColor: 'rgba(255,255,255,.94)', borderRadius: 20, padding: 16 },
+  timeline: { position: 'absolute', left: 20, right: 20, bottom: 20, backgroundColor: colors.overlay, borderRadius: 20, padding: 16 },
   track: { height: 4, backgroundColor: colors.border, borderRadius: 4, marginHorizontal: 8, marginTop: 6, marginBottom: 14 },
-  trackFill: { height: 4, backgroundColor: colors.coral, borderRadius: 4 },
+  trackFill: { height: 4, backgroundColor: colors.coralFill, borderRadius: 4 },
   stageLbl: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 12, color: colors.charcoal },
-  lessonChip: { position: 'absolute', left: 20, bottom: 20, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,.95)', borderRadius: 18, paddingVertical: 12, paddingLeft: 12, paddingRight: 16 },
-  playBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  lessonChip: { position: 'absolute', left: 20, bottom: 20, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.overlay, borderRadius: 18, paddingVertical: 12, paddingLeft: 12, paddingRight: 16 },
+  playBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   storyNav: { position: 'absolute', left: 28, right: 28, bottom: 24, gap: 12 },
   pinBox: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
   hint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 },
-  zip: { flex: 1, minWidth: 0, height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: '#fff', paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 1.4, color: colors.charcoal },
+  zip: { flex: 1, minWidth: 0, height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 1.4, color: colors.charcoal },
   okCard: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.sageLight, borderRadius: 18, padding: 16 },
   okDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
-  noCard: { gap: 14, backgroundColor: '#fff', borderRadius: 18, padding: 18 },
+  noCard: { gap: 14, backgroundColor: colors.card, borderRadius: 18, padding: 18 },
   progress: { height: 8, borderRadius: 8, backgroundColor: colors.border, overflow: 'hidden' },
-  progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.coral },
+  progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.coralFill },
   species: { flex: 1, height: 150, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },
   speciesImg: { width: 84, height: 84, borderRadius: 42 },
-  nameInput: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: '#fff', paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
-  preview: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.charcoal, borderRadius: 22, padding: 14 },
+  nameInput: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
+  preview: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inverse, borderRadius: 22, padding: 14 },
   passportTag: { position: 'absolute', right: 14, top: 14, fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.pink },
   avatarBox: { alignSelf: 'center', width: 120, height: 120, marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 60, borderWidth: 3, borderStyle: 'dashed', borderColor: colors.pink },
   avatar: { width: 100, height: 100, borderRadius: 50 },
-  planItem: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
+  planItem: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
   planCheck: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },
   stampCard: { backgroundColor: colors.goldTint, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', gap: 10, alignItems: 'center' },
 });

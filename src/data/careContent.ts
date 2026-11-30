@@ -1,4 +1,5 @@
 import type { Pet } from './types';
+import { colors } from '../theme';
 
 /** Demonstration learning content. Medical guidance is reviewed by independent licensed veterinarians before launch. */
 
@@ -57,6 +58,23 @@ export const CARE_PATHS: CarePath[] = [
   },
 ];
 
+/** Senior comfort path for Ruth Lee's household (Pepper, senior beagle). */
+export const SENIOR_PATHS: CarePath[] = [
+  {
+    id: 'senior',
+    label: 'Senior comfort',
+    lessons: [
+      L('Comfortable resting spots', '4 min · done Nov 24', 'done', 'resting-spots'),
+      L('Gentle play for older legs', '4 min · in progress', 'now', 'gentle-play'),
+      L('Easy warm-up stretches', '4 min', 'next', 'warm-ups'),
+      L('Gentle handling and grooming', '5 min', 'locked', 'gentle-handling'),
+      L('Comfort pro', 'Path stamp', 'goal', 'comfort-pro'),
+    ],
+  },
+  CARE_PATHS[2],
+  CARE_PATHS[3],
+];
+
 export type LessonStep = { title: string; body: string; comfort: string; caption: string };
 export type QuizQuestion = { text: string; options: [string, string]; right: 0 | 1; why: string };
 export type LessonContent = {
@@ -70,6 +88,14 @@ export type LessonContent = {
   tips: { q: string; a: string }[];
   stampName: string;
   goalReps: number;
+  /** pet photo for the lesson; defaults to Bella */
+  petImage?: Pet['image'];
+  /** what one rep is called, e.g. "good sit" */
+  repNoun?: string;
+  /** when to hold the button, e.g. "when she sits" */
+  holdCue?: string;
+  /** owner shown on the finish screen */
+  ownerName?: string;
 };
 
 export const LESSONS: Record<string, LessonContent> = {
@@ -99,6 +125,35 @@ export const LESSONS: Record<string, LessonContent> = {
   },
 };
 
+LESSONS['gentle-play'] = {
+  slug: 'gentle-play',
+  petName: 'Pepper',
+  petImage: 'pepper',
+  pathLabel: 'Senior comfort',
+  lessonNo: 2,
+  lessonTotal: 5,
+  goalReps: 3,
+  stampName: 'GENTLE PLAY',
+  repNoun: 'gentle play moment',
+  holdCue: 'after each gentle play moment',
+  ownerName: 'Ruth',
+  steps: [
+    { title: 'Pick a soft, flat spot', body: 'Choose a rug or carpet away from stairs, so Pepper’s paws have good grip.', comfort: 'A non-slip mat makes older joints feel safer.', caption: 'Soft, flat and non-slip' },
+    { title: 'Offer a slow, low toy', body: 'Hold a soft toy low and move it slowly side to side. Let Pepper choose whether to follow.', comfort: 'No jumping and no chasing: older legs prefer slow and steady.', caption: 'Low and slow, her pace' },
+    { title: 'Reward calm interest', body: 'The moment Pepper shows interest, say “Yes!” and give a small treat. Keep it quiet and kind.', comfort: 'Not interested today? That’s fine. Sitting together counts too.', caption: '' },
+    { title: 'Keep it short and gentle', body: 'Play for a few minutes, then rest. Stop while Pepper is still comfortable.', comfort: 'Little and often is better than long sessions.', caption: '' },
+  ],
+  quiz: [
+    { text: 'Pepper seems stiff after a short play. What helps?', options: ['Play longer to loosen her up', 'Stop, let her rest and try a shorter session later'], right: 1, why: 'Rest and shorter sessions keep older joints comfortable.' },
+    { text: 'Which toy movement suits an older dog?', options: ['Fast throws and jumps', 'Slow, low movements at her pace'], right: 1, why: 'Slow, low play protects joints and keeps it enjoyable.' },
+  ],
+  tips: [
+    { q: 'She isn’t interested', a: 'Try a softer toy or a favourite treat, or simply sit together and try again later.' },
+    { q: 'She seems stiff afterwards', a: 'End play sooner next time. If stiffness continues, mention it at her wellness check-in.' },
+    { q: 'She slips on the floor', a: 'Play on a rug or non-slip mat instead of a smooth floor.' },
+  ],
+};
+
 export type BodyPartKey = 'ears' | 'eyes' | 'whiskers' | 'paws' | 'tail';
 export type BodyPart = { key: BodyPartKey; name: string; x: number; y: number; calm: [string, string]; stress: [string, string] };
 /** x/y are positions in a 390×300 photo frame (converted to percentages when drawn). */
@@ -120,10 +175,10 @@ export const BODY_QUIZ: SwipeQuizCard[] = [
 
 export type StampDef = { id: string; title: string; date: string; hint: string; earned: boolean; color?: string; rot?: number; how: string };
 export const PASSPORT_STAMPS: StampDef[] = [
-  { id: 'hello', title: 'Hello Bella', date: 'Oct 18', hint: 'Joined', earned: true, color: '#232326', rot: -6, how: 'Earned when Bella joined PawKeep.' },
-  { id: 'groom', title: 'First groom', date: 'Nov 20', hint: 'Groom day', earned: true, color: '#C2415B', rot: 5, how: 'Earned after Bella’s first at-home grooming visit.' },
-  { id: 'name', title: 'Name pro', date: 'Nov 25', hint: 'Lesson', earned: true, color: '#3F5642', rot: -3, how: 'Earned by finishing the Name response lesson.' },
-  { id: 'vet', title: 'Vet check', date: 'Nov 2', hint: 'Wellness', earned: true, color: '#7A5A0E', rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
+  { id: 'hello', title: 'Hello Bella', date: 'Oct 18', hint: 'Joined', earned: true, color: colors.charcoal, rot: -6, how: 'Earned when Bella joined PawKeep.' },
+  { id: 'groom', title: 'First groom', date: 'Nov 20', hint: 'Groom day', earned: true, color: colors.coral, rot: 5, how: 'Earned after Bella’s first at-home grooming visit.' },
+  { id: 'name', title: 'Name pro', date: 'Nov 25', hint: 'Lesson', earned: true, color: colors.sageDark, rot: -3, how: 'Earned by finishing the Name response lesson.' },
+  { id: 'vet', title: 'Vet check', date: 'Nov 2', hint: 'Wellness', earned: true, color: colors.goldDark, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
   { id: 'week', title: 'Steady week', date: '4 of 5', hint: '1 more care day', earned: false, how: 'Care for Bella on 5 days in one week. Any lesson, logged play or visit counts.' },
   { id: 'sit', title: 'Sit star', date: 'Lesson 3', hint: 'Today’s lesson', earned: false, how: 'Finish the Teach “Sit” lesson and one practice session.' },
   { id: 'rings', title: 'Ring closer', date: '0 of 3', hint: 'Close all rings', earned: false, how: 'Close Learn, Care and Play rings on the same day.' },
@@ -139,11 +194,35 @@ export const RECAP = {
   lessons: 6,
   topSkill: 'answering to her name',
   newStamps: [
-    { label: ['FIRST', 'GROOM'], color: '#C2415B', rot: -8 },
-    { label: ['NAME', 'PRO'], color: '#3F5642', rot: 6 },
-    { label: ['VET', 'CHECK'], color: '#7A5A0E', rot: -4 },
+    { label: ['FIRST', 'GROOM'], color: colors.coral, rot: -8 },
+    { label: ['NAME', 'PRO'], color: colors.sageDark, rot: 6 },
+    { label: ['VET', 'CHECK'], color: colors.goldDark, rot: -4 },
   ],
   next: 'Next up: “Sit Star” and her Steady Week stamp.',
 };
 
 export type RecapType = typeof RECAP;
+
+export const PASSPORT_STAMPS_LEE: StampDef[] = [
+  { id: 'hello', title: 'Hello Pepper', date: 'Mar 2', hint: 'Joined', earned: true, color: colors.charcoal, rot: -6, how: 'Earned when Pepper joined PawKeep.' },
+  { id: 'groom', title: 'Gentle groom', date: 'Nov 18', hint: 'Groom day', earned: true, color: colors.coral, rot: 5, how: 'Earned after Pepper’s first gentler grooming visit.' },
+  { id: 'rest', title: 'Cosy spot', date: 'Nov 24', hint: 'Lesson', earned: true, color: colors.sageDark, rot: -3, how: 'Earned by finishing the Comfortable resting spots lesson.' },
+  { id: 'vet', title: 'Vet check', date: 'Jun 9', hint: 'Wellness', earned: true, color: colors.goldDark, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
+  { id: 'play', title: 'Gentle play', date: 'Lesson 2', hint: 'Today’s lesson', earned: false, how: 'Finish the Gentle play for older legs lesson and one practice session.' },
+  { id: 'week', title: 'Steady week', date: '3 of 5', hint: '2 more care days', earned: false, how: 'Care for Pepper on 5 days in one week. Rest days count too.' },
+];
+
+export const RECAP_LEE: typeof RECAP = {
+  petName: 'Pepper',
+  month: 'November',
+  visits: 5,
+  visitBreakdown: '3 yard visits, 1 gentler groom and 1 home check-in. Every one with a photo report.',
+  minutes: 22,
+  lessons: 2,
+  topSkill: 'finding comfortable resting spots',
+  newStamps: [
+    { label: ['GENTLE', 'GROOM'], color: colors.coral, rot: -8 },
+    { label: ['COSY', 'SPOT'], color: colors.sageDark, rot: 6 },
+  ],
+  next: 'Next up: “Gentle play” and Pepper’s wellness check-in.',
+};

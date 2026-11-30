@@ -58,6 +58,7 @@ export type HomeFeed = {
   recap: { month: string; title: string; subtitle: string };
   unreadNotifications: boolean;
   unreadChat: boolean;
+  unreadChatCount?: number;
 };
 
 export type TimelineEvent = {

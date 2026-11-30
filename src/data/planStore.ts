@@ -1,24 +1,42 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PLAN, PlanInput } from '../pricing';
+import { HouseholdId } from './accounts';
 import { createStore } from './createStore';
+import { currentHouseholdId, sessionStore } from './session';
 
 /**
  * In-memory plan selection shared by Plan builder, Checkout and Manage plan so every screen
- * reads the same numbers through the pricing engine. Replace with API-backed state later.
+ * reads the same numbers through the pricing engine. One plan per household: switching accounts
+ * shows that household's plan. Replace with API-backed state later.
  */
-let plan: PlanInput = { ...DEFAULT_PLAN };
+/** Ruth Lee's seed plan: yard care, gentler grooming and home vet care for one senior dog. */
+export const LEE_PLAN: PlanInput = { dogs: 1, cats: 0, yard: 1, litter: 0, groom: 1, vet: true, train: false };
+const seed = (h: HouseholdId): PlanInput => (h === 'lee' ? { ...LEE_PLAN } : { ...DEFAULT_PLAN });
+let plans: Record<HouseholdId, PlanInput> = { rivera: seed('rivera'), lee: seed('lee') };
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 
 export const planStore = {
-  get: () => plan,
+  get: () => plans[currentHouseholdId()],
+  /** A specific household's plan (the admin customer page reads other households). */
+  getFor: (h: HouseholdId) => plans[h],
+  /** Back to the seed plans (the default demonstration plan for Rivera). */
+  reset() {
+    plans = { rivera: seed('rivera'), lee: seed('lee') };
+    emit();
+  },
   set(patch: Partial<PlanInput>) {
-    plan = { ...plan, ...patch };
-    listeners.forEach((l) => l());
+    const h = currentHouseholdId();
+    plans = { ...plans, [h]: { ...plans[h], ...patch } };
+    emit();
   },
   subscribe(l: () => void) {
     listeners.add(l);
+    // the shown plan also changes when another account (household) signs in
+    const off = sessionStore.subscribe(l);
     return () => {
       listeners.delete(l);
+      off();
     };
   },
 };

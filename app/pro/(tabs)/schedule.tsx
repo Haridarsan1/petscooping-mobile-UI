@@ -1,5 +1,7 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScreenSkeleton } from '../../../src/components/ScreenSkeleton';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../src/components/ScaledText';
 import { api } from '../../../src/data/api';
 import { useApi } from '../../../src/data/useApi';
 import { useTopPad } from '../../../src/nav';
@@ -8,7 +10,7 @@ import { colors, fonts, radius, type } from '../../../src/theme';
 export default function ProSchedule() {
   const top = useTopPad();
   const data = useApi(() => api.getRoute(), []);
-  if (!data) return <View style={styles.root} accessibilityLabel="Loading" />;
+  if (!data) return <ScreenSkeleton />;
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 16, paddingBottom: 24, gap: 12 }}>
@@ -28,5 +30,5 @@ export default function ProSchedule() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
-  row: { backgroundColor: '#fff', borderRadius: radius.lg, paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', minHeight: 56, alignItems: 'center' },
+  row: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', minHeight: 56, alignItems: 'center' },
 });

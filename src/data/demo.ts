@@ -133,3 +133,59 @@ export const DEMO_WEEK = [
   { day: 'S', done: false, today: false },
   { day: 'S', done: false, today: false },
 ];
+
+/** The household's demo ZIP (the demo address is in Austin). Coverage is read from DEMO_ZIPS. */
+export const DEMO_HOME_ZIP = '78704';
+
+/* ------------------------------- Lee household ------------------------------- */
+
+/** Ruth Lee's household: one senior beagle. The farewell scenario belongs to this household. */
+export const DEMO_LEE_HOUSEHOLD: Household = {
+  owner: { id: 'own_002', firstName: 'Ruth', lastName: 'Lee', email: 'ruth@example.com' },
+  pets: [
+    { id: 'pepper', name: 'Pepper', species: 'dog', stage: 'senior', breed: 'Beagle', image: 'pepper', ageLabel: '14 years', weightLbs: 24 },
+  ],
+};
+
+export type DemoHouseholdId = 'rivera' | 'lee';
+export const DEMO_HOUSEHOLDS: Record<DemoHouseholdId, Household> = { rivera: DEMO_HOUSEHOLD, lee: DEMO_LEE_HOUSEHOLD };
+
+DEMO_PROFILES.pepper = {
+  subtitle: 'Beagle · Senior · 14 years · 24 lbs',
+  stageNote: 'Senior mode: gentle routines, comfort lessons and wellness check-ins. Care adjusts as Pepper’s needs change.',
+  timeline: [
+    { id: 'p1', tag: 'Scheduled', tone: 'coral', date: 'Dec 8', title: 'Wellness check-in', note: 'A home visit with an independent licensed veterinarian. Share anything you’ve noticed.' },
+    { id: 'p2', tag: 'Lesson', tone: 'gold', date: 'Nov 24', title: 'Comfortable resting spots', note: 'Lesson 1 of Senior comfort completed.' },
+    { id: 'p3', tag: 'Grooming', tone: 'sage', date: 'Nov 18', title: 'Gentle bath and brush', note: 'Shorter session, warm towels, no dryer. Pepper stayed relaxed.' },
+    { id: 'p4', tag: 'Home vet', tone: 'sage', date: 'Jun 9', title: 'Senior wellness exam', note: 'Notes shared by an independent licensed veterinarian.' },
+    { id: 'p5', tag: 'Welcome', tone: 'neutral', date: 'Mar 2', title: 'Pepper joined PawKeep', note: 'Senior comfort path and gentler grooming set up.' },
+  ],
+  temperament: [
+    { label: 'Gentle with people', tone: 'sage' },
+    { label: 'Stiff on stairs', tone: 'gold' },
+    { label: 'Hard of hearing', tone: 'gold' },
+  ],
+  careNotes: 'Use the ramp at the back door. Approach from the front so Pepper isn’t startled. Short, gentle sessions only.',
+  household: [{ name: 'Ruth Lee', role: 'Account owner' }],
+};
+
+DEMO_RINGS.pepper = { learn: 0.4, care: 0.9, play: 0.2 };
+
+DEMO_CARDS.pepper = [
+  { id: 'p0', tag: 'Weekly check-in', meta: '1 minute', title: 'How is Pepper this week?', body: 'Four gentle questions about moving, eating, resting and comfort. Your care team sees your answers.', cta: 'Start check-in', href: '/wellness', theme: 'sage' },
+  { id: 'p1', tag: 'Reminder', meta: 'Tue, Dec 8', title: 'Wellness check-in coming up', body: 'A home visit with an independent licensed veterinarian. Note anything new about appetite, sleep or stiffness.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+  { id: 'p2', tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Gentle play for older legs', body: 'Short, low-impact play that keeps Pepper moving and comfortable.', cta: 'Start lesson', href: '/care/lesson/gentle-play', theme: 'sage' },
+  { id: 'p3', tag: 'Grooming', meta: 'Sat, Dec 5', title: 'Gentler grooming for Pepper', body: 'Shorter sessions, warm towels and no dryer, so grooming stays calm.', cta: 'See grooming', href: '/services/groom', theme: 'pink' },
+  { id: 'p4', tag: 'Did you know', meta: 'Senior tip', title: 'Warm beds help stiff joints', body: 'A thick, warm bed away from drafts makes mornings easier for older dogs.', cta: 'More tips', href: '/care/lesson/gentle-play', theme: 'dark' },
+];
+
+export const DEMO_STORIES_LEE: Story[] = [
+  { id: 'ls1', label: 'Tip of the week', image: 'rosie', who: 'PawKeep Care', when: 'This week', tag: 'Winter care tip', title: 'Wipe paws after walks', body: 'Salted winter sidewalks can irritate paws. A quick wipe at the door helps.', alt: 'Corgi puppy looking up', seen: false },
+  { id: 'ls2', label: 'Pepper', image: 'pepper', who: 'Pepper', when: 'Nov 24', tag: 'Senior comfort', title: 'A cosy spot found', body: 'Comfortable resting spots lesson done. Pepper approved the new bed.', alt: 'Pepper, a beagle, looking up softly', seen: false },
+];
+
+export const DEMO_UPCOMING_LEE: UpcomingVisit[] = [
+  { id: 'l1', title: 'Yard care · Pepper', when: 'Mon, Nov 30 · morning', image: 'pepper', day: 30, month: 11 },
+  { id: 'l2', title: 'Grooming · Pepper', when: 'Sat, Dec 5 · morning', image: 'pepper', day: 5, month: 12 },
+  { id: 'l3', title: 'Wellness check-in · Pepper', when: 'Tue, Dec 8 · afternoon', image: 'pepper', day: 8, month: 12 },
+];

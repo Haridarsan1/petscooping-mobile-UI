@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeInDown, FadeInLeft } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
@@ -11,30 +13,20 @@ import { DayMark, MonthDots } from '../../src/components/MonthDots';
 import { PetAssign } from '../../src/components/PetAssign';
 import { api } from '../../src/data/api';
 import { assignStore, planStore, usePlan } from '../../src/data/planStore';
+import { PlanDef, planDefs } from '../../src/data/planDefs';
 import { SERVICE_COLOR } from '../../src/data/servicesContent';
 import { Household, Pet } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
-import { DEMO_PRICING_NOTE, GROOM_LABELS, LITTER_LABELS, MAX_PETS_PER_SPECIES, YARD_LABELS, quotePlan } from '../../src/pricing';
+import { DEMO_PRICING_NOTE, MAX_PETS_PER_SPECIES, quotePlan } from '../../src/pricing';
 import { BookableServiceId, applyService, isEligible, optionOf, serviceAmount, visitDays } from '../../src/pricing/services';
+import { askOwner } from '../../src/data/accounts';
+import { openAskOwner } from '../../src/data/ui';
+import { useCan, useHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, shadows, type } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
-
-type Def = {
-  key: BookableServiceId;
-  name: string;
-  short: string;
-  desc: string;
-  species: string;
-  ok: boolean;
-  need: string;
-  labels: string[];
-  icon: string;
-  tint: string;
-  ink: string;
-  perPet: boolean;
-};
+import { useTourTarget } from '../../src/components/demo/useTourTarget';
 
 export default function YourPlan() {
   const top = useTopPad();
@@ -43,26 +35,23 @@ export default function YourPlan() {
   const [plan, setPlan] = usePlan();
   const { excluded } = assignStore.use();
   const [sheet, setSheet] = useState(false);
+  const canEdit = useCan('plan.edit');
+  const hhId = useHouseholdId();
+  const tourTotal = useTourTarget('plan-total');
   const quote = quotePlan(plan);
   const shown = useCountUp(quote.total);
-  const pets = plan.dogs + plan.cats;
 
-  const defs: Def[] = [
-    { key: 'yard', name: 'Yard waste removal', short: 'Yard', desc: 'gate photo every visit', species: 'Dogs only', ok: plan.dogs > 0, need: 'Add a dog to choose yard care.', labels: YARD_LABELS, icon: 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7', tint: colors.sageLight, ink: colors.sageDark, perPet: true },
-    { key: 'litter', name: 'Litter box care', short: 'Litter', desc: 'scoop, refill, box wash', species: 'Cats only', ok: plan.cats > 0, need: 'Add a cat to choose litter care.', labels: LITTER_LABELS, icon: 'M4 10h16l-2 9H6zM8 10V6h8v4', tint: colors.goldTint, ink: colors.goldDark, perPet: true },
-    { key: 'groom', name: 'Grooming at home', short: 'Grooming', desc: '$69 per pet per session', species: 'Dogs & cats', ok: pets > 0, need: 'Add a pet first.', labels: GROOM_LABELS, icon: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z', tint: colors.pinkTint, ink: colors.coralPressed, perPet: true },
-    { key: 'vet', name: 'Home vet care', short: 'Vet', desc: 'quarterly exam + vet chat, by independent licensed veterinarians', species: 'Dogs & cats', ok: pets > 0, need: 'Add a pet first.', labels: ['Off', 'On'], icon: 'M12 5v14M5 12h14', tint: colors.sageLight, ink: colors.sageDark, perPet: false },
-    { key: 'train', name: 'Training', short: 'Training', desc: 'two 60-min sessions a month', species: 'Dogs only', ok: plan.dogs > 0, need: 'Add a dog to choose training.', labels: ['Off', 'On'], icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', tint: colors.pinkTint, ink: colors.coralPressed, perPet: false },
-  ];
+  const defs = planDefs(plan);
 
-  const sel = (d: Def) => (d.ok ? optionOf(plan, d.key) : 0);
-  const eligiblePets = (d: Def): Pet[] => (household?.pets ?? []).filter((p) => isEligible(d.key, p.species));
-  const counts = (d: Def, ex: string[]) => {
+  const sel = (d: PlanDef) => (d.ok ? optionOf(plan, d.key) : 0);
+  const eligiblePets = (d: PlanDef): Pet[] => (household?.pets ?? []).filter((p) => isEligible(d.key, p.species));
+  const counts = (d: PlanDef, ex: string[]) => {
     const on = eligiblePets(d).filter((p) => !ex.includes(p.id));
     return { dogs: on.filter((p) => p.species === 'dog').length, cats: on.filter((p) => p.species === 'cat').length };
   };
 
-  const setOption = (d: Def, option: number) => {
+  const setOption = (d: PlanDef, option: number) => {
+    if (!canEdit) return openAskOwner('change the plan');
     Haptics.selectionAsync().catch(() => {});
     const ex = excluded[d.key] ?? [];
     // With no household data yet, fall back to "all pets".
@@ -70,7 +59,8 @@ export default function YourPlan() {
     planStore.set(applyService(plan, d.key, option, c));
   };
 
-  const togglePet = (d: Def, pet: Pet) => {
+  const togglePet = (d: PlanDef, pet: Pet) => {
+    if (!canEdit) return openAskOwner('change the plan');
     const ex = excluded[d.key] ?? [];
     const next = ex.includes(pet.id) ? ex.filter((x) => x !== pet.id) : eligiblePets(d).length - ex.length <= 1 ? ex : [...ex, pet.id];
     if (next === ex) return;
@@ -79,6 +69,7 @@ export default function YourPlan() {
   };
 
   const counter = (key: 'dogs' | 'cats', delta: number) => {
+    if (!canEdit) return openAskOwner('change the plan');
     Haptics.selectionAsync().catch(() => {});
     setPlan({ [key]: Math.max(0, Math.min(MAX_PETS_PER_SPECIES, plan[key] + delta)) });
   };
@@ -92,7 +83,8 @@ export default function YourPlan() {
     for (const d of defs) {
       const o = d.ok ? optionOf(plan, d.key) : 0;
       if (o <= 0 || serviceAmount(plan, d.key) === 0) continue;
-      for (const day of visitDays(d.key, o)) (out[day] ||= []).push({ color: SERVICE_COLOR[d.key], label: d.short });
+      const pref = d.key === 'yard' || d.key === 'litter' ? plan.preferredDays?.[d.key] : undefined;
+      for (const day of visitDays(d.key, o, 2026, 12, pref)) (out[day] ||= []).push({ color: SERVICE_COLOR[d.key], label: d.short });
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,16 +102,22 @@ export default function YourPlan() {
           </View>
         </View>
 
+        {!canEdit ? (
+          <View style={styles.viewOnly} accessibilityRole="text">
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>View only · {askOwner(hhId)}.</Text>
+          </View>
+        ) : null}
+
         <Animated.View entering={reduce ? undefined : FadeInDown.duration(500)} style={{ flexDirection: 'row', gap: 10 }}>
           {(['dogs', 'cats'] as const).map((k) => (
             <View key={k} style={styles.counter}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{k === 'dogs' ? 'Dogs' : 'Cats'}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={k === 'dogs' ? 'Remove a dog' : 'Remove a cat'} onPress={() => counter(k, -1)} style={styles.stepBtn}>
+                <Pressable accessibilityRole="button" accessibilityLabel={k === 'dogs' ? 'Remove a dog' : 'Remove a cat'} onPress={() => counter(k, -1)} style={[styles.stepBtn, !canEdit ? { opacity: 0.45 } : null]}>
                   <Text style={styles.stepTxt}>−</Text>
                 </Pressable>
                 <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 20, color: colors.charcoal }}>{plan[k]}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={k === 'dogs' ? 'Add a dog' : 'Add a cat'} onPress={() => counter(k, 1)} style={styles.stepBtn}>
+                <Pressable accessibilityRole="button" accessibilityLabel={k === 'dogs' ? 'Add a dog' : 'Add a cat'} onPress={() => counter(k, 1)} style={[styles.stepBtn, !canEdit ? { opacity: 0.45 } : null]}>
                   <Text style={styles.stepTxt}>+</Text>
                 </Pressable>
               </View>
@@ -186,7 +184,7 @@ export default function YourPlan() {
                           accessibilityState={{ selected: on }}
                           accessibilityLabel={`${d.name}: ${lab}`}
                           onPress={() => setOption(d, i)}
-                          style={[styles.segBtn, on ? { backgroundColor: i === 0 ? '#fff' : colors.charcoal } : null]}
+                          style={[styles.segBtn, !canEdit ? { opacity: 0.6 } : null, on ? { backgroundColor: i === 0 ? colors.card : colors.inverse } : null]}
                         >
                           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? (i === 0 ? colors.charcoal : '#fff') : colors.text2 }}>{lab}</Text>
                         </Pressable>
@@ -225,7 +223,7 @@ export default function YourPlan() {
         <Text style={styles.caption}>{DEMO_PRICING_NOTE} Clinical vet care is provided by independent licensed veterinarians.</Text>
       </ScrollView>
 
-      <View style={[styles.bar, shadows.bar]}>
+      <View {...tourTotal} style={[styles.bar, shadows.bar]}>
         <View style={{ gap: 1 }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textOnDark2 }}>
             {quote.serviceCount} {quote.serviceCount === 1 ? 'service' : 'services'} · per month
@@ -258,7 +256,7 @@ export default function YourPlan() {
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
           Demonstration pricing. In the live app, your plan is confirmed only after payment is approved and your first visit is scheduled.
         </Text>
-        <Button label="Continue to checkout" height={54} disabled={quote.total === 0} onPress={() => { setSheet(false); go('/checkout'); }} />
+        <Button label="Continue to checkout" height={54} disabled={quote.total === 0 || !canEdit} onPress={() => { setSheet(false); go('/checkout'); }} />
         <Button label="Back to Services" variant="ghost" height={44} fontSize={14} onPress={() => { setSheet(false); go('/services'); }} />
       </BottomSheet>
     </View>
@@ -267,18 +265,19 @@ export default function YourPlan() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  counter: { flex: 1, backgroundColor: '#fff', borderRadius: radius.lg, padding: 12, gap: 8 },
+  viewOnly: { backgroundColor: colors.goldTint, borderRadius: radius.lg, padding: 12 },
+  counter: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, gap: 8 },
   stepBtn: { width: 44, height: 44, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
   stepTxt: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.charcoal },
-  breakdown: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 14 },
+  breakdown: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14 },
   itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
-  card: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 14, borderWidth: 1.5 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14, borderWidth: 1.5 },
   iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', gap: 6, backgroundColor: colors.surface, borderRadius: 14, padding: 4 },
   segBtn: { flex: 1, height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  bar: { position: 'absolute', left: 12, right: 12, bottom: 20, backgroundColor: colors.charcoal, borderRadius: 26, paddingVertical: 14, paddingLeft: 20, paddingRight: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  summary: { backgroundColor: '#fff', borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 6 },
+  bar: { position: 'absolute', left: 12, right: 12, bottom: 20, backgroundColor: colors.inverse, borderRadius: 26, paddingVertical: 14, paddingLeft: 20, paddingRight: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  summary: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 6 },
   line: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
 });

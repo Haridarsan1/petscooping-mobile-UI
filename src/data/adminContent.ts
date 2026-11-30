@@ -1,3 +1,5 @@
+import type { Permission } from './accounts';
+import { colors } from '../theme';
 /** Demonstration admin data. Staff appear as IDs only; no invented names or credentials. */
 export type DispatchKind = 'issue' | 'done' | 'live' | 'sched';
 export type DispatchRow = { time: string; household: string; service: string; pro: string; status: string; kind: DispatchKind };
@@ -31,17 +33,28 @@ export const WAITLIST = [
   ['78613 · Cedar Park', 15],
 ] as [string, number][];
 
-export const ADMIN_NAV: { id: string; label: string; href?: string; badge?: { n: number; bg: string } }[] = [
-  { id: 'dash', label: 'Dashboard', href: '/admin' },
-  { id: 'customers', label: 'Customers' },
-  { id: 'scheduling', label: 'Scheduling' },
-  { id: 'staff', label: 'Staff & partners' },
-  { id: 'areas', label: 'Service areas' },
-  { id: 'pricing', label: 'Pricing' },
-  { id: 'issues', label: 'Issues', badge: { n: 3, bg: '#C2415B' } },
-  { id: 'farewell', label: 'Farewell cases', badge: { n: 1, bg: '#78927B' } },
-  { id: 'lessons', label: 'Lesson studio', href: '/admin/lessons' },
-  { id: 'community', label: 'Community leads' },
+export type AdminNavItem = {
+  id: string;
+  label: string;
+  href?: string;
+  badge?: { n: number; bg: string };
+  /** permission that unlocks this page */
+  perm?: Permission;
+  /** locked items still open and explain the lock (pricing, service areas); others are disabled */
+  lockedOpens?: boolean;
+};
+
+export const ADMIN_NAV: AdminNavItem[] = [
+  { id: 'inbox', label: 'Inbox', href: '/admin/inbox', perm: 'inbox.view' },
+  { id: 'dash', label: 'Dashboard', href: '/admin', perm: 'dispatch.view' },
+  { id: 'customers', label: 'Customers', href: '/admin/customers', perm: 'customers.view' },
+  { id: 'schedule', label: 'Schedule', href: '/admin/schedule', perm: 'schedule.view' },
+  { id: 'staff', label: 'Staff & partners', href: '/admin/staff', perm: 'staff.view' },
+  { id: 'areas', label: 'Service areas', href: '/admin/areas', perm: 'areas.edit', lockedOpens: true },
+  { id: 'pricing', label: 'Pricing', href: '/admin/pricing', perm: 'pricing.edit', lockedOpens: true },
+  { id: 'reports', label: 'Reports', href: '/admin/reports', perm: 'reports.view' },
+  { id: 'farewell', label: 'Farewell cases', href: '/admin/farewell', badge: { n: 1, bg: colors.sage }, perm: 'farewell.cases' },
+  { id: 'lessons', label: 'Lesson studio', href: '/admin/lessons', perm: 'lessons.edit' },
 ];
 
 export type Overlay = 'nose' | 'path' | 'pulse' | 'beat' | 'none';

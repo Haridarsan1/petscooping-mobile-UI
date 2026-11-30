@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './ScaledText';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { fonts } from '../theme';
+import { fonts, colors } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
  * Double-ring passport stamp. Presses in (scale 2.4 → 1 with a small overshoot and rotation) and leaves
  * an ink ripple. Unearned stamps are dashed and static. Static when reduce-motion is on.
  */
-export function RingStamp({ size, color, rot = -6, replayKey = 0, delay = 0, earned = true, borderWidth = 3, filled = '#FFFFFF', children, accessibilityLabel }: Props) {
+export function RingStamp({ size, color, rot = -6, replayKey = 0, delay = 0, earned = true, borderWidth = 3, filled = colors.card, children, accessibilityLabel }: Props) {
   const reduce = useReduceMotion();
   const p = useSharedValue(reduce || !earned ? 1 : 0);
   const ink = useSharedValue(1);
@@ -57,8 +58,8 @@ export function RingStamp({ size, color, rot = -6, replayKey = 0, delay = 0, ear
             borderRadius: size / 2,
             borderWidth: earned ? borderWidth : 2,
             borderStyle: earned ? 'solid' : 'dashed',
-            borderColor: earned ? color : '#D5CFD2',
-            backgroundColor: earned ? filled : '#F8F5F1',
+            borderColor: earned ? color : colors.borderStrong,
+            backgroundColor: earned ? filled : colors.cream,
             alignItems: 'center',
             justifyContent: 'center',
           },
@@ -81,15 +82,15 @@ export function StampInner({ size, color, earned = true, title, sub, titleSize =
         borderRadius: size / 2,
         borderWidth: 1.5,
         borderStyle: earned ? 'solid' : 'dashed',
-        borderColor: earned ? color : '#7E7B86',
+        borderColor: earned ? color : colors.text3,
         alignItems: 'center',
         justifyContent: 'center',
         gap: 2,
         opacity: earned ? 1 : 0.8,
       }}
     >
-      <Text style={{ fontFamily: fonts.heading, fontSize: titleSize, letterSpacing: 0.4, textTransform: 'uppercase', lineHeight: titleSize * 1.15, textAlign: 'center', color: earned ? color : '#7E7B86' }}>{title}</Text>
-      {sub ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: subSize, opacity: 0.85, color: earned ? color : '#7E7B86' }}>{sub}</Text> : null}
+      <Text style={{ fontFamily: fonts.heading, fontSize: titleSize, letterSpacing: 0.4, textTransform: 'uppercase', lineHeight: titleSize * 1.15, textAlign: 'center', color: earned ? color : colors.text3 }}>{title}</Text>
+      {sub ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: subSize, opacity: 0.85, color: earned ? color : colors.text3 }}>{sub}</Text> : null}
     </View>
   );
 }

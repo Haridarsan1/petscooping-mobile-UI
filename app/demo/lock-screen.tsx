@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Image } from 'expo-image';
@@ -97,7 +99,7 @@ export default function LockScreen() {
               </Svg>
             </Animated.View>
           </Animated.View>
-          <View style={{ position: 'absolute', right: -2, top: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: s >= 2 ? colors.sage : colors.coral, borderWidth: 3, borderColor: '#fff' }} />
+          <View style={{ position: 'absolute', right: -2, top: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: s >= 2 ? colors.sage : colors.coralFill, borderWidth: 3, borderColor: '#fff' }} />
         </View>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{c.sub}</Text>
       </Animated.View>
@@ -113,15 +115,15 @@ export default function LockScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.charcoal },
+  root: { flex: 1, backgroundColor: colors.inverse },
   island: { position: 'absolute', alignSelf: 'center', top: 12, height: 36, borderRadius: 999, backgroundColor: '#000', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 7, paddingRight: 10, overflow: 'hidden' },
-  islandPaw: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  islandPaw: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   clockWrap: { position: 'absolute', left: 0, right: 0, top: 96, alignItems: 'center', gap: 2 },
   bannerWrap: { position: 'absolute', left: 12, right: 12, top: 290 },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: 'rgba(248,245,241,.94)', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 14, minHeight: 44 },
-  bannerIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  bannerIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   activity: { position: 'absolute', left: 12, right: 12, bottom: 130, backgroundColor: 'rgba(35,35,38,.78)', borderRadius: 26, padding: 16, gap: 14 },
-  actIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  actIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   advance: { position: 'absolute', alignSelf: 'center', bottom: 56, minHeight: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,.6)', backgroundColor: 'rgba(0,0,0,.25)', justifyContent: 'center' },
   open: { position: 'absolute', alignSelf: 'center', bottom: 6, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
 });

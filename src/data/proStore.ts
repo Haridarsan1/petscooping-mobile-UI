@@ -1,28 +1,26 @@
 import { createStore } from './createStore';
 import { ROUTE_STOPS, StopDef } from './proContent';
+import { stopById } from './routes';
 
 export type ReportedIssue = { id: number; stopId: string; label: string; household: string };
 
 /** Care Pro day state: route status, completed stops, reported issues and a log of access-code views. */
-export const proStore = createStore<{
+type ProState = {
   onRoute: boolean;
   completed: Record<string, boolean>;
   issues: ReportedIssue[];
   accessLog: { stopId: string; label: string }[];
-}>({
-  onRoute: true,
-  // Stop 1 is already complete in the demo day.
-  completed: { s1: true },
-  issues: [],
-  accessLog: [],
-});
+};
+/** Seed state; also used by the demo reset. The day starts at 8:30 AM with nothing completed; the demo clock moves it along. */
+export const proInitial = (): ProState => ({ onRoute: false, completed: {}, issues: [], accessLog: [] });
+export const proStore = createStore<ProState>(proInitial());
 
 export type StopStatus = 'done' | 'next' | 'up';
 
-export function stopStatuses(completed: Record<string, boolean>): Record<string, StopStatus> {
+export function stopStatuses(completed: Record<string, boolean>, stops: { id: string }[] = ROUTE_STOPS): Record<string, StopStatus> {
   const out: Record<string, StopStatus> = {};
   let nextFound = false;
-  for (const s of ROUTE_STOPS) {
+  for (const s of stops) {
     if (completed[s.id]) out[s.id] = 'done';
     else if (!nextFound) {
       out[s.id] = 'next';
@@ -32,9 +30,9 @@ export function stopStatuses(completed: Record<string, boolean>): Record<string,
   return out;
 }
 
-export const findStop = (id: string): StopDef | undefined => ROUTE_STOPS.find((s) => s.id === id);
+export const findStop = (id: string): StopDef | undefined => stopById(id);
 
-export function nextStopAfter(id: string): StopDef | undefined {
-  const i = ROUTE_STOPS.findIndex((s) => s.id === id);
-  return ROUTE_STOPS.slice(i + 1).find((s) => !proStore.get().completed[s.id]);
+export function nextStopAfter(id: string, stops: StopDef[] = ROUTE_STOPS): StopDef | undefined {
+  const i = stops.findIndex((s) => s.id === id);
+  return stops.slice(i + 1).find((s) => !proStore.get().completed[s.id]);
 }

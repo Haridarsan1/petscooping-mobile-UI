@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { ChevronRight } from './Icons';
 import { colors, fonts } from '../theme';
@@ -26,6 +28,7 @@ function Row({ item, open, onToggle, last }: { item: AccordionItem; open: boolea
         accessibilityRole="button"
         accessibilityLabel={item.q}
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={onToggle}
         style={styles.head}
       >
@@ -55,7 +58,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16 },
+  wrap: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
   head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 8 },
   q: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, lineHeight: 21, color: colors.charcoal },
   measure: { position: 'absolute', left: 0, right: 0, top: 0, paddingBottom: 16 },

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { Text } from '../src/components/ScaledText';
 import Animated, { Easing, FadeIn, FadeInDown, ZoomIn, cancelAnimation, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { Button } from '../src/components/Button';
@@ -13,7 +15,7 @@ import { back } from '../src/nav';
 import { colors, fonts } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 
-const BGS = ['#232326', '#F4C7CF', '#C2415B', '#EBF3EC', '#232326'];
+const BGS = ['#232326', '#F4C7CF', '#C2415B', '#EBF3EC', '#232326']; // story slides keep their brand colour blocks in both themes
 const DARK_BARS = [1, 3];
 const N = 5;
 
@@ -22,7 +24,7 @@ export default function RecapRoute() {
   const reduce = useReduceMotion();
   const data = useApi(() => api.getPassport(), []);
   const [slide, setSlide] = useState(0);
-  if (!data) return <View style={{ flex: 1, backgroundColor: '#232326' }} />;
+  if (!data) return <View style={{ flex: 1, backgroundColor: colors.inverse }} />;
   return <Recap recap={data.recap} slide={slide} setSlide={(n) => (n < 0 ? back('/passport') : setSlide(n))} top={0} reduce={reduce} />;
 }
 
@@ -57,7 +59,7 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
       {slide === 0 && (
         <View style={[styles.slide, { top: 150, gap: 18 }]} pointerEvents="none">
           <Animated.View entering={ZoomIn.duration(800)}>
-            <Image source={petImages.bella} style={{ width: 150, height: 150, borderRadius: 75, borderWidth: 6, borderColor: 'rgba(255,255,255,.25)' }} accessibilityLabel="" />
+            <Image source={petImages[recap.petName.toLowerCase() as 'bella']} style={{ width: 150, height: 150, borderRadius: 75, borderWidth: 6, borderColor: 'rgba(255,255,255,.25)' }} accessibilityLabel="" />
           </Animated.View>
           <Animated.Text entering={FadeInDown.duration(600).delay(400)} style={{ fontFamily: fonts.heading, fontSize: 34, lineHeight: 37, color: fg }}>{recap.petName}’s {recap.month}</Animated.Text>
           <Animated.Text entering={FadeInDown.duration(600).delay(700)} style={{ fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 26, color: fg, opacity: 0.9 }}>What a month for a 9-month-old. Let’s look back.</Animated.Text>
@@ -95,13 +97,13 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
       {slide === 4 && (
         <View style={[styles.slide, { top: 150, alignItems: 'center', gap: 18 }]} pointerEvents="box-none">
           <Animated.View entering={ZoomIn.duration(800)} style={styles.shareCard}>
-            <Image source={petImages.bella} style={{ width: '100%', height: 150, borderRadius: 18 }} contentFit="cover" accessibilityLabel="" />
+            <Image source={petImages[recap.petName.toLowerCase() as 'bella']} style={{ width: '100%', height: 150, borderRadius: 18 }} contentFit="cover" accessibilityLabel="" />
             <Text style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{recap.petName} · {recap.month}</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>{recap.visits} visits · {recap.minutes} min practice · 3 stamps</Text>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.coral }}>PawKeep</Text>
           </Animated.View>
           <Animated.View entering={FadeInDown.duration(500).delay(600)} style={{ zIndex: 2 }}>
-            <Button label={`Share ${recap.petName}’s card`} variant="light" height={54} fontSize={16} style={{ backgroundColor: '#fff', borderWidth: 0, paddingHorizontal: 28 }} onPress={shared} />
+            <Button label={`Share ${recap.petName}’s card`} variant="light" height={54} fontSize={16} style={{ backgroundColor: colors.card, borderWidth: 0, paddingHorizontal: 28 }} onPress={shared} />
           </Animated.View>
         </View>
       )}

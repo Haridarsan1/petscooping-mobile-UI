@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeIn, FadeInDown, SlideInLeft, SlideInRight, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { BackButton } from '../../src/components/BackButton';
@@ -105,7 +106,7 @@ function OptionCard({ q, option, selected, index, reduce, onPress }: { q: QuizQu
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal }}>{option.label}</Text>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text3 }}>{option.hint}</Text>
         </View>
-        <View style={[styles.radio, { backgroundColor: selected ? colors.charcoal : colors.surface }]}>
+        <View style={[styles.radio, { backgroundColor: selected ? colors.inverse : colors.surface }]}>
           {selected ? <CheckIcon size={14} color="#fff" strokeWidth={3.2} /> : null}
         </View>
       </PressScale>
@@ -164,10 +165,10 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { height: 8, borderRadius: 8, backgroundColor: colors.border, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 8, backgroundColor: colors.coral },
-  option: { minHeight: 76, backgroundColor: '#fff', borderRadius: radius.xl, borderWidth: 2, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fill: { height: 8, borderRadius: 8, backgroundColor: colors.coralFill },
+  option: { minHeight: 76, backgroundColor: colors.card, borderRadius: radius.xl, borderWidth: 2, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   radio: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  result: { backgroundColor: colors.charcoal, borderRadius: radius.sheet, padding: 20, gap: 4 },
-  lines: { backgroundColor: '#fff', borderRadius: radius.xl, paddingHorizontal: 16, paddingVertical: 6 },
+  result: { backgroundColor: colors.inverse, borderRadius: radius.sheet, padding: 20, gap: 4 },
+  lines: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 16, paddingVertical: 6 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
 });

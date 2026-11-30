@@ -6,9 +6,23 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "plugins": ["expo-router", "expo-font"],
-    "ios": { "supportsTablet": false },
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F8F5F1"
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": false
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#F8F5F1",
@@ -18,7 +32,20 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
-    "experiments": { "typedRoutes": true }
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "PawKeep \u00b7 Demo",
+      "shortName": "PawKeep",
+      "description": "Interactive demo of PawKeep: at-home pet care, lessons and photo reports.",
+      "themeColor": "#F8F5F1",
+      "backgroundColor": "#F8F5F1",
+      "display": "standalone",
+      "lang": "en"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

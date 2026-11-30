@@ -1,11 +1,12 @@
 import React from 'react';
+import { colors } from '../theme';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 type P = { size?: number; color?: string; strokeWidth?: number };
 
 const base = (size: number) => ({ width: size, height: size, viewBox: '0 0 24 24' });
 
-export const PawIcon = ({ size = 20, color = '#C2415B' }: P) => (
+export const PawIcon = ({ size = 20, color = colors.coral }: P) => (
   <Svg {...base(size)} fill={color}>
     <Circle cx={6} cy={9} r={2.2} />
     <Circle cx={10} cy={5.5} r={2.2} />
@@ -15,7 +16,7 @@ export const PawIcon = ({ size = 20, color = '#C2415B' }: P) => (
   </Svg>
 );
 
-const Stroke = ({ size = 20, color = '#232326', strokeWidth = 2, d }: P & { d: string }) => (
+const Stroke = ({ size = 20, color = colors.charcoal, strokeWidth = 2, d }: P & { d: string }) => (
   <Svg {...base(size)} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
     <Path d={d} />
   </Svg>
@@ -32,13 +33,13 @@ export const PlayIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
   </Svg>
 );
 export const ChatIcon = (p: P) => <Stroke strokeWidth={1.8} {...p} d="M4 5h16v11H9l-5 4z" />;
-export const BellIcon = ({ size = 19, color = '#232326' }: P) => (
+export const BellIcon = ({ size = 19, color = colors.charcoal }: P) => (
   <Svg {...base(size)} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
     <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
     <Path d="M10 20a2 2 0 0 0 4 0" />
   </Svg>
 );
-export const PinIcon = ({ size = 26, color = '#C2415B' }: P) => (
+export const PinIcon = ({ size = 26, color = colors.coral }: P) => (
   <Svg {...base(size)} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
     <Circle cx={12} cy={9.5} r={2.5} />
@@ -57,7 +58,7 @@ export const GoogleIcon = ({ size = 18 }: P) => (
     <Path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3c.9-2.8 3.4-5.2 6.4-5.2z" />
   </Svg>
 );
-export const FaceIdIcon = ({ size = 76, color = '#232326' }: P) => (
+export const FaceIdIcon = ({ size = 76, color = colors.charcoal }: P) => (
   <Svg width={size} height={size} viewBox="0 0 76 76" fill="none" stroke={color} strokeWidth={4} strokeLinecap="round">
     <Path d="M4 22V12a8 8 0 0 1 8-8h10M54 4h10a8 8 0 0 1 8 8v10M72 54v10a8 8 0 0 1-8 8H54M22 72H12a8 8 0 0 1-8-8V54" />
     <Path d="M28 30v5M48 30v5M38 32v12h-4M30 52c4 4 12 4 16 0" />

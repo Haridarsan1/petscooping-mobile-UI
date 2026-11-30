@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeInDown, ZoomIn, useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Image } from 'expo-image';
@@ -65,8 +67,8 @@ export default function AdminLessons() {
           {studio.titles.map((t, i) => {
             const on = i === sel;
             return (
-              <Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setSel(i)} style={[styles.step, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.cream : '#fff' }]}>
-                <View style={[styles.num, { backgroundColor: on ? colors.coral : colors.surface }]}>
+              <Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setSel(i)} style={[styles.step, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.cream : colors.card }]}>
+                <View style={[styles.num, { backgroundColor: on ? colors.coralFill : colors.surface }]}>
                   <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.text2 }}>{i + 1}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
@@ -87,7 +89,7 @@ export default function AdminLessons() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
                     onPress={() => { const next = overlays.slice(); next[sel] = id; setOv(next); setPublished(false); }}
-                    style={[styles.pill, { borderColor: on ? colors.charcoal : colors.borderStrong, backgroundColor: on ? colors.charcoal : '#fff' }]}
+                    style={[styles.pill, { borderColor: on ? colors.charcoal : colors.borderStrong, backgroundColor: on ? colors.inverse : colors.card }]}
                   >
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.text2 }}>{OVERLAY_NAMES[id]}</Text>
                   </Pressable>
@@ -145,7 +147,7 @@ export default function AdminLessons() {
           accessibilityState={{ disabled: !can }}
           disabled={!can}
           onPress={() => setPublished(true)}
-          style={[styles.publish, { backgroundColor: published ? colors.sage : can ? colors.coral : colors.border }]}
+          style={[styles.publish, { backgroundColor: published ? colors.sage : can ? colors.coralFill : colors.border }]}
         >
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: published || can ? '#fff' : colors.text3 }}>{published ? 'Published to the app (demo)' : 'Publish lesson'}</Text>
         </Pressable>
@@ -181,7 +183,7 @@ function OverlayPreview({ kind }: { kind: Overlay }) {
     return (
       <View style={{ position: 'absolute', left: 8, right: 8, bottom: 10, flexDirection: 'row', gap: 5 }}>
         {['Sits', '“Yes!”', 'Treat'].map((l, i) => (
-          <View key={l} style={{ flex: 1, alignItems: 'center', borderRadius: 999, paddingVertical: 6, backgroundColor: i === lit ? colors.coral : 'rgba(255,255,255,.92)' }}>
+          <View key={l} style={{ flex: 1, alignItems: 'center', borderRadius: 999, paddingVertical: 6, backgroundColor: i === lit ? colors.coralFill : colors.overlay }}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 10.5, color: i === lit ? '#fff' : colors.charcoal }}>{l}</Text>
           </View>
         ))}
@@ -208,17 +210,17 @@ function OverlayPreview({ kind }: { kind: Overlay }) {
 }
 
 const styles = StyleSheet.create({
-  panel: { backgroundColor: '#fff', borderRadius: radius.xl },
+  panel: { backgroundColor: colors.card, borderRadius: radius.xl },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   listRow: { minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 10, borderRadius: 12 },
   step: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1.5 },
   num: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   pill: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, justifyContent: 'center' },
   input: { height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.cream, paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.charcoal },
-  phone: { width: 240, height: 430, borderRadius: 34, backgroundColor: colors.charcoal, padding: 10 },
+  phone: { width: 240, height: 430, borderRadius: 34, backgroundColor: colors.inverse, padding: 10 },
   screen: { flex: 1, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.cream },
   review: { minWidth: 260, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
-  approve: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.charcoal, justifyContent: 'center' },
+  approve: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.inverse, justifyContent: 'center' },
   okDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   publish: { minHeight: 52, paddingHorizontal: 26, borderRadius: 999, justifyContent: 'center' },
 });

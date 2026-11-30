@@ -1,0 +1,57 @@
+import React from 'react';
+import { View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { AdminShell } from '../../../src/components/AdminShell';
+import { BackButton } from '../../../src/components/BackButton';
+import { DemoTag, KV, LinkRow, Panel, Pill, checkTone } from '../../../src/components/admin/kit';
+import { Text } from '../../../src/components/ScaledText';
+import { TODAY, dateLabel, routeFor, serviceName, useSchedule, visitsForPro } from '../../../src/data/schedule';
+import { staffById } from '../../../src/data/staff';
+import { colors, fonts, type } from '../../../src/theme';
+
+/** One team member: services, areas, checks, availability and the visits they have this week. */
+export default function AdminStaffDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const st = staffById(String(id));
+  const { visits } = useSchedule();
+  if (!st) {
+    return (
+      <AdminShell active="staff">
+        <BackButton label="Back to staff" fallback="/admin/staff" />
+        <Text accessibilityRole="header" style={type.h1}>Team member not found</Text>
+      </AdminShell>
+    );
+  }
+  const today = routeFor(st.id, TODAY, visits);
+  const upcoming = visitsForPro(st.id, visits).filter((v) => !(v.date.m === 11 && v.date.d <= 27) && v.status !== 'done').slice(0, 8);
+  return (
+    <AdminShell active="staff">
+      <BackButton label="Back to staff" fallback="/admin/staff" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>{st.label}</Text>
+        <Pill text={st.role} tone="sage" />
+        <DemoTag />
+      </View>
+      <Panel title="Profile">
+        <KV k="Provider" v={st.org} sub={st.org.startsWith('Demo partner') ? 'A demo partner business. The provider model is not decided.' : undefined} />
+        <KV k="Services" v={st.services.map(serviceName).join(', ')} />
+        <KV k="Service areas" v={st.areas.join(', ')} />
+        <KV k="Rating" v={st.rating ? `${st.rating} of 5` : 'No visits yet'} sub={`${st.weeklyVisits} visits a week · demo data`} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 6 }}>
+          <Pill text={`Documents: ${st.docs}`} tone={checkTone(st.docs)} />
+          <Pill text={`Background check: ${st.background}`} tone={checkTone(st.background)} />
+        </View>
+      </Panel>
+      <Panel title="Availability">
+        {st.availability.map(([d, h]) => <KV key={d} k={d} v={h} />)}
+      </Panel>
+      <Panel title="Route today">
+        {today.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>No visits today.</Text> : null}
+        {today.map((v) => <LinkRow key={v.id} label={`${v.time} · ${serviceName(v.service)}`} sub={`${v.who}${v.status === 'done' ? ' · completed' : ''}`} href={`/admin/customers/${v.household}`} />)}
+      </Panel>
+      <Panel title="Coming up">
+        {upcoming.map((v) => <LinkRow key={v.id} label={`${dateLabel(v.date)} · ${v.time} · ${serviceName(v.service)}`} sub={v.who} href={`/admin/customers/${v.household}`} />)}
+      </Panel>
+    </AdminShell>
+  );
+}

@@ -1,0 +1,32 @@
+import { StyleSheet } from 'react-native';
+import { colors, fonts, radius } from '../../theme';
+
+export const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.cream },
+  header: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 3 },
+  progTrack: { height: 10, borderRadius: 10, backgroundColor: colors.border, overflow: 'hidden' },
+  progFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 10, backgroundColor: colors.coralFill },
+  demo: { position: 'absolute', left: 20, right: 20, height: 330, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.inverse },
+  live: { position: 'absolute', left: 14, top: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(35,35,38,.72)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  caption: { position: 'absolute', alignSelf: 'center', bottom: 16, backgroundColor: 'rgba(255,255,255,.95)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  litRow: { position: 'absolute', left: 12, right: 12, bottom: 14, flexDirection: 'row', gap: 8 },
+  lit: { flex: 1, alignItems: 'center', borderRadius: 999, paddingVertical: 9 },
+  stats: { position: 'absolute', left: 14, right: 14, bottom: 14, flexDirection: 'row', gap: 8 },
+  stat: { flex: 1, backgroundColor: 'rgba(255,255,255,.95)', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
+  copyBox: { position: 'absolute', left: 24, right: 24 },
+  eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
+  comfort: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.sageLight, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
+  footer: { position: 'absolute', left: 20, right: 20, bottom: 32, flexDirection: 'row', gap: 10 },
+  prev: { width: 56, height: 56, borderRadius: 28, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  quizWrap: { position: 'absolute', left: 20, right: 20, bottom: 32, gap: 16 },
+  quizCard: { ...StyleSheet.absoluteFill, bottom: 16, backgroundColor: colors.card, borderRadius: 28, padding: 14, gap: 12, borderWidth: 2, overflow: 'hidden' },
+  option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 2 },
+  letter: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  feedback: { borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 4 },
+  practice: { position: 'absolute', left: 20, right: 20, bottom: 32, alignItems: 'center', gap: 14 },
+  holdBtn: { width: 168, height: 168, borderRadius: 84, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  plus: { position: 'absolute', top: 18, backgroundColor: colors.inverse, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  done: { position: 'absolute', left: 24, right: 24, bottom: 0 },
+  statBox: { flex: 1, borderRadius: radius.lg, padding: 14, gap: 2 },
+  tip: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 4 },
+});

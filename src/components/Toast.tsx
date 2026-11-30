@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
+import { SwipeDismiss } from './motion/SwipeDismiss';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { colors, fonts, shadows } from '../theme';
 
@@ -33,6 +36,7 @@ export function Toast({ id, message, actionLabel, onAction, onDismiss, durationM
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >
+      <SwipeDismiss onDismiss={onDismiss} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Text style={styles.msg}>{message}</Text>
       {actionLabel ? (
         <Pressable
@@ -47,6 +51,7 @@ export function Toast({ id, message, actionLabel, onAction, onDismiss, durationM
           <Text style={styles.actionTxt}>{actionLabel}</Text>
         </Pressable>
       ) : null}
+      </SwipeDismiss>
     </Animated.View>
   );
 }
@@ -57,7 +62,7 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     zIndex: 40,
-    backgroundColor: colors.charcoal,
+    backgroundColor: colors.inverse,
     borderRadius: 18,
     paddingLeft: 16,
     paddingRight: 6,

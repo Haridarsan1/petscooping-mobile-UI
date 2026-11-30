@@ -1,0 +1,31 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Button } from './Button';
+import { PawMark } from './motion/PawMark';
+import { Text } from './ScaledText';
+import { petImages } from '../data/images';
+import type { Pet } from '../data/types';
+import { colors, fonts } from '../theme';
+import { useReduceMotion } from '../theme/useReduceMotion';
+
+/** A friendly empty state: a real pet photo (or the paw mark), a line of warmth and one clear action. */
+export function EmptyState({ title, body, action, onAction, photo }: { title: string; body: string; action?: string; onAction?: () => void; photo?: Pet['image'] }) {
+  const reduce = useReduceMotion();
+  return (
+    <Animated.View entering={reduce ? undefined : FadeInDown.duration(400)} style={s.wrap} accessibilityLiveRegion="polite">
+      {photo ? <Image source={petImages[photo]} style={s.photo} accessibilityLabel="" /> : <View style={s.paw}><PawMark size={40} /></View>}
+      <Text accessibilityRole="header" style={s.title}>{title}</Text>
+      <Text style={s.body}>{body}</Text>
+      {action ? <Button label={action} variant="dark" height={48} fontSize={14} onPress={onAction} /> : null}
+    </Animated.View>
+  );
+}
+const s = StyleSheet.create({
+  wrap: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 16 },
+  photo: { width: 96, height: 96, borderRadius: 48 },
+  paw: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal, textAlign: 'center' },
+  body: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2, textAlign: 'center', maxWidth: 300 },
+});

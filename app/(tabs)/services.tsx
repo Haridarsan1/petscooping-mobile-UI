@@ -1,15 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { withAccountKey } from '../../src/components/withAccountKey';
+import { Text } from '../../src/components/ScaledText';
 import Animated, {
   FadeIn,
   FadeInDown,
   FadeInLeft,
   FadeInRight,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { ScrollScale } from '../../src/components/motion/ScrollScale';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { BottomSheet } from '../../src/components/BottomSheet';
@@ -28,15 +34,22 @@ import { BOOKABLE_SERVICES, HOW_IT_WORKS, NEXT_VISIT, serviceById } from '../../
 import { Household } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
 import { DEMO_PRICING_NOTE, PlanInput, quotePlan } from '../../src/pricing';
+import { useT } from '../../src/data/i18n';
+import { openAskOwner } from '../../src/data/ui';
+import { SENIOR_GROOM_NOTE } from '../../src/data/servicesContent';
+import { useCan, useHouseholdId } from '../../src/data/session';
 import { PRESETS, fromPrice, isInPlan, matchesPreset, presetInput, quotePreset } from '../../src/pricing/services';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, shadows, type } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { useTourTarget } from '../../src/components/demo/useTourTarget';
 
 type Filter = 'all' | string;
 
-export default function ServicesHub() {
+export default withAccountKey(ServicesHub);
+
+function ServicesHub() {
   const top = useTopPad();
   const reduce = useReduceMotion();
   const { width: winW } = useWindowDimensions();
@@ -45,6 +58,10 @@ export default function ServicesHub() {
   const quote = quotePlan(plan);
   const shown = useCountUp(quote.total);
   const [filter, setFilter] = useState<Filter>('all');
+  const t = useT();
+  const canEdit = useCan('plan.edit');
+  const hhId = useHouseholdId();
+  const tourPlan = useTourTarget('services-plan');
 
   // toast with undo
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
@@ -53,6 +70,10 @@ export default function ServicesHub() {
 
   // pill bump when the total changes
   const bump = useSharedValue(1);
+  const recX = useSharedValue(0);
+  const onRecScroll = useAnimatedScrollHandler((e) => {
+    recX.value = e.contentOffset.x;
+  });
   const lastTotal = useRef(quote.total);
   useEffect(() => {
     if (lastTotal.current !== quote.total && !reduce) bump.value = withSequence(withTiming(1.08, { duration: 160 }), withTiming(1, { duration: 260 }));
@@ -77,13 +98,18 @@ export default function ServicesHub() {
   // property inquiry sheet
   const [inquiry, setInquiry] = useState(false);
 
-  if (!household) return <View style={styles.root} accessibilityLabel="Loading" />;
+  if (!household) return <ScreenSkeleton />;
   const pets = filter === 'all' ? household.pets : household.pets.filter((p) => p.id === filter);
   const recs = recommend(pets, plan);
   const cardW = Math.min(300, winW - 56);
   const counts = { dogs: plan.dogs, cats: plan.cats };
 
+  const senior = household.pets.some((p) => p.stage === 'senior');
   const applyPreset = (id: (typeof PRESETS)[number]['id']) => {
+    if (!canEdit) {
+      openAskOwner('change the plan');
+      return;
+    }
     undoRef.current = planStore.get();
     const input = presetInput(id, counts);
     setPlan({ yard: input.yard, litter: input.litter, groom: input.groom, vet: input.vet, train: input.train });
@@ -104,8 +130,8 @@ export default function ServicesHub() {
     <View style={styles.root}>
       {/* sticky header with live plan pill */}
       <View style={[styles.header, { paddingTop: top }]}>
-        <Text accessibilityRole="header" style={type.h1}>Services</Text>
-        <Animated.View style={pillStyle}>
+        <Text accessibilityRole="header" style={type.h1}>{t('Services')}</Text>
+        <Animated.View ref={tourPlan.ref as never} collapsable={false} style={pillStyle}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Your plan, ${quote.total} dollars per month, ${quote.serviceCount} ${quote.serviceCount === 1 ? 'service' : 'services'}. Demonstration pricing. Opens your plan.`}
@@ -114,7 +140,7 @@ export default function ServicesHub() {
           >
             <View style={styles.pillDot} />
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>
-              {winW < 360 ? 'Plan' : 'Your plan'} · ${shown}/mo
+              {winW < 360 ? t('Plan') : t('Your plan')} · ${shown}/mo
             </Text>
             <ChevronRight size={14} color="#fff" strokeWidth={2.4} />
           </Pressable>
@@ -130,7 +156,7 @@ export default function ServicesHub() {
       >
         {/* pet filter */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <Chip label="Everyone" selected={filter === 'all'} onPress={() => setFilter('all')} />
+          <Chip label={t('Everyone')} selected={filter === 'all'} onPress={() => setFilter('all')} />
           {household.pets.map((p) => (
             <Chip
               key={p.id}
@@ -145,10 +171,12 @@ export default function ServicesHub() {
         {/* recommended */}
         <View style={{ gap: 10 }}>
           <View style={styles.sectionHead}>
-            <Text accessibilityRole="header" style={styles.h2}>Recommended for your household</Text>
+            <Text accessibilityRole="header" style={styles.h2}>{t('Recommended for your household')}</Text>
           </View>
-          <ScrollView
+          <Animated.ScrollView
             horizontal
+            onScroll={onRecScroll}
+            scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
             snapToInterval={cardW + 12}
             decelerationRate="fast"
@@ -158,6 +186,7 @@ export default function ServicesHub() {
               const s = serviceById(r.serviceId)!;
               return (
                 <Animated.View key={r.id} entering={reduce ? undefined : FadeInRight.duration(450).delay(60 + i * 70)}>
+                  <ScrollScale scrollX={recX} index={i} step={cardW + 12}>
                   <PressScale
                     accessibilityRole="link"
                     accessibilityLabel={`Recommended for ${r.petName}: ${s.name}. ${r.why}. From $${fromPrice(r.serviceId)} per month, demonstration pricing.${r.inPlan ? ' Already in your plan.' : ''}`}
@@ -171,25 +200,26 @@ export default function ServicesHub() {
                         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{s.name}</Text>
                       </View>
                       <View style={[styles.tag, { backgroundColor: s.tint.bg }]}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: s.tint.ink }}>{r.inPlan ? 'In your plan' : 'Idea'}</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: s.tint.ink }}>{r.inPlan ? t('In your plan') : t('Idea')}</Text>
                       </View>
                     </View>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>{r.why}</Text>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>from ${fromPrice(r.serviceId)}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>/mo</Text></Text>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>View service</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>{t('View service')}</Text>
                     </View>
                   </PressScale>
+                  </ScrollScale>
                 </Animated.View>
               );
             })}
-          </ScrollView>
+          </Animated.ScrollView>
         </View>
 
         {/* service cards */}
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
-          <Text accessibilityRole="header" style={styles.h2}>Our services</Text>
-          <Text style={styles.caption}>“From” prices are for one pet on the lowest option. Demonstration pricing.</Text>
+          <Text accessibilityRole="header" style={styles.h2}>{t('Our services')}</Text>
+          <Text style={styles.caption}>{t('“From” prices are for one pet on the lowest option. Demonstration pricing.')}</Text>
           {BOOKABLE_SERVICES.map((s, i) => {
             const e = eligibility(s.id, s.name, pets);
             return (
@@ -201,7 +231,7 @@ export default function ServicesHub() {
                 inPlan={isInPlan(plan, s.id as never) && e.isEligibleForAny}
                 nextVisit={NEXT_VISIT[s.id]}
                 ineligibleReason={e.reason}
-                note={e.note}
+                note={s.id === 'groom' && senior ? SENIOR_GROOM_NOTE : e.note}
                 onPress={() => go(`/services/${s.id}`)}
               />
             );
@@ -374,21 +404,21 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { paddingHorizontal: 20, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: colors.cream, zIndex: 5 },
-  pill: { minHeight: 44, borderRadius: 999, paddingHorizontal: 14, backgroundColor: colors.charcoal, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pill: { minHeight: 44, borderRadius: 999, paddingHorizontal: 14, backgroundColor: colors.inverse, flexDirection: 'row', alignItems: 'center', gap: 8 },
   pillDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.pink },
   chips: { paddingHorizontal: 20, gap: 8, paddingTop: 4 },
   sectionHead: { paddingHorizontal: 20, gap: 2 },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 },
-  rec: { minHeight: 190, backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 12 },
+  rec: { minHeight: 190, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
   tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  preset: { width: 164, backgroundColor: '#fff', borderRadius: radius.xl, padding: 14, gap: 8, borderWidth: 1.5, borderColor: 'transparent' },
-  quiz: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.charcoal, borderRadius: radius.sheet, padding: 18, minHeight: 44 },
-  quizGo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
-  how: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 8 },
+  preset: { width: 164, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 8, borderWidth: 1.5, borderColor: 'transparent' },
+  quiz: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inverse, borderRadius: radius.sheet, padding: 18, minHeight: 44 },
+  quizGo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
+  how: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
   howLine: { position: 'absolute', left: 15, top: 38, bottom: -14, width: 2, backgroundColor: colors.border },
   howRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  howNum: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  howNum: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   hoa: { backgroundColor: colors.goldTint, borderRadius: radius.xl, padding: 18, gap: 10 },
-  input: { height: 50, borderRadius: 14, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: '#fff', paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
+  input: { height: 50, borderRadius: 14, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
 });

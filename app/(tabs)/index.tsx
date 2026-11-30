@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, {
+  useAnimatedScrollHandler,
   Easing,
   FadeInDown,
   FadeInUp,
@@ -29,20 +33,44 @@ import { useApi } from '../../src/data/useApi';
 import { go, replace, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, shadows, type } from '../../src/theme';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { Avatar } from '../../src/components/Avatar';
+import { withAccountKey } from '../../src/components/withAccountKey';
+import { HOUSEHOLD_PETS } from '../../src/data/accounts';
+import { useChat } from '../../src/data/chatStore';
+import { CollapsingBar } from '../../src/components/motion/CollapsingBar';
+import { TimeTint } from '../../src/components/motion/TimeTint';
+import { comingSoon } from '../../src/data/ui';
+import { greetingFor, useClock } from '../../src/data/clockStore';
+import { useT } from '../../src/data/i18n';
+import { useNotifsFor } from '../../src/data/moments';
+import { currentHouseholdId, useAccount, useCan, useHouseholdId } from '../../src/data/session';
+import { openEmergency, openSwitcher } from '../../src/data/ui';
+import { usePlan } from '../../src/data/planStore';
+import { withPreferredDay } from '../../src/data/preferredDay';
+import { useTourTarget } from '../../src/components/demo/useTourTarget';
 
 const THEMES: Record<CardTheme, { bg: string; fg: string; tagBg: string; tagFg: string; btnBg: string; btnFg: string }> = {
-  dark: { bg: '#232326', fg: '#FFFFFF', tagBg: 'rgba(255,255,255,.12)', tagFg: '#F4C7CF', btnBg: colors.coral, btnFg: '#FFFFFF' },
-  sage: { bg: '#EBF3EC', fg: '#232326', tagBg: '#FFFFFF', tagFg: '#3F5642', btnBg: '#232326', btnFg: '#FFFFFF' },
-  gold: { bg: '#FDF6E2', fg: '#232326', tagBg: '#FFFFFF', tagFg: '#7A5A0E', btnBg: '#232326', btnFg: '#FFFFFF' },
-  pink: { bg: '#FBE9EC', fg: '#232326', tagBg: '#FFFFFF', tagFg: '#A73048', btnBg: colors.coral, btnFg: '#FFFFFF' },
+  dark: { bg: colors.inverse, fg: '#FFFFFF', tagBg: 'rgba(255,255,255,.12)', tagFg: colors.pink, btnBg: colors.coralFill, btnFg: '#FFFFFF' },
+  sage: { bg: colors.sageLight, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.sageDark, btnBg: colors.inverse, btnFg: '#FFFFFF' },
+  gold: { bg: colors.goldTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.goldDark, btnBg: colors.inverse, btnFg: '#FFFFFF' },
+  pink: { bg: colors.pinkTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.coralPressed, btnBg: colors.coralFill, btnFg: '#FFFFFF' },
 };
 
-export default function Home() {
+export default withAccountKey(Home);
+
+function Home() {
   const top = useTopPad();
   const reduce = useReduceMotion();
   const household = useApi<Household>(() => api.getHousehold(), []);
   const storiesLoaded = useApi<Story[]>(() => api.getStories(), []);
-  const [petId, setPetId] = useState('bella');
+  const [petId, setPetId] = useState<string>(() => HOUSEHOLD_PETS[currentHouseholdId()][0]);
+  const t = useT();
+  const clock = useClock();
+  const me = useAccount();
+  const canAddPet = useCan('pets.add');
+  const canEditPlan = useCan('plan.edit');
+  const householdId = useHouseholdId();
+  const { unread: chatUnread } = useChat();
   const feed = useApi<HomeFeed>(() => api.getHomeFeed(petId), [petId]);
 
   const [stories, setStories] = useState<Story[]>([]);
@@ -54,11 +82,19 @@ export default function Home() {
   const [cardIdx, setCardIdx] = useState(0);
   const [play, setPlay] = useState<number | null>(null);
   const [burstKey, setBurstKey] = useState(0);
+  const [glowKey, setGlowKey] = useState(0);
+  const [menuPet, setMenuPet] = useState<{ id: string; name: string } | null>(null);
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardRef = useRef<SwipeCardHandle>(null);
-  const [account, setAccount] = useState(false);
+  const tourRings = useTourTarget('home-rings');
+  const [plan] = usePlan();
   const { read: notifRead, gone: notifGone } = notifStore.use();
+  const notifs = useNotifsFor(householdId);
   const { pets: farewellPets } = farewellStore.use();
   const quiet = !!farewellPets[petId]; // farewell mode: no celebrations, promotions or reminders
 
@@ -88,18 +124,19 @@ export default function Home() {
       return;
     }
     setBurstKey((k) => k + 1);
+    if (res.closed) setGlowKey((k) => k + 1);
     showToast(res.closed ? 'Play ring closed! Stamp earned' : '+15 min play logged');
   };
 
   const nextCard = useCallback(() => setCardIdx((i) => i + 1), []);
 
   if (!household || !feed || !pet || !rings) {
-    return <View style={styles.root} accessibilityLabel="Loading" />;
+    return <ScreenSkeleton variant="home" />;
   }
 
   const doneCount = feed.week.filter((d) => d.done).length;
-  const cards = quiet ? [] : feed.cards;
-  const hasUnread = NOTIFS.some((n) => !notifRead[n.id] && !notifGone[n.id]);
+  const cards = quiet ? [] : feed.cards.map((c) => withPreferredDay(c, plan));
+  const hasUnread = notifs.some((n) => !notifRead[n.id] && !notifGone[n.id]);
   const card = cards[cardIdx];
   const left = cards.length - cardIdx;
   const th = card ? THEMES[card.theme] : THEMES.sage;
@@ -108,21 +145,29 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
+      <TimeTint minutes={clock.minutes} />
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <Animated.View entering={FadeInDown.duration(500)} style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Account menu for ${household.owner.firstName}. Sign out is here.`}
-            onPress={() => setAccount(true)}
-            style={{ gap: 2, minHeight: 44, justifyContent: 'center' }}
-          >
-            <Text style={styles.date}>{feed.dateLabel}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text accessibilityRole="header" style={[type.h1, { fontSize: 21 }]}>Hi {household.owner.firstName}</Text>
-              <View style={{ transform: [{ rotate: '90deg' }] }}><ChevronRight size={16} color={colors.text3} strokeWidth={2.4} /></View>
-            </View>
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
+            {me ? (
+              <Pressable accessibilityRole="link" accessibilityLabel={`${t('Profile')}: ${me.name}`} onPress={() => go('/profile')} style={styles.avatarBtn}>
+                <Avatar account={me} size={40} />
+              </Pressable>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t('Switch account')}. ${household.owner.firstName}`}
+              onPress={openSwitcher}
+              style={{ gap: 2, minHeight: 44, justifyContent: 'center', flexShrink: 1 }}
+            >
+              <Text style={styles.date}>{feed.dateLabel}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text accessibilityRole="header" style={[type.h1, { fontSize: 21 }]}>{t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })}</Text>
+                <View style={{ transform: [{ rotate: '90deg' }] }}><ChevronRight size={16} color={colors.text3} strokeWidth={2.4} /></View>
+              </View>
+            </Pressable>
+          </View>
           <View style={styles.headerBtns}>
             <Pressable
               accessibilityRole="link"
@@ -133,7 +178,7 @@ export default function Home() {
               <WigglePaw reduce={reduce} />
               <Text style={styles.rhythmTxt}>{doneCount}/5</Text>
             </Pressable>
-            <RoundBtn label="Chat with your Care Coordinator" dot={feed.unreadChat ? colors.sage : null} onPress={() => go('/chat')}>
+            <RoundBtn label={chatUnread[householdId] > 0 ? `${t('Chat with your Care Coordinator')}, ${chatUnread[householdId]} unread` : t('Chat with your Care Coordinator')} dot={chatUnread[householdId] > 0 ? colors.sage : null} count={chatUnread[householdId]} onPress={() => go('/chat')}>
               <ChatIcon size={19} />
             </RoundBtn>
             <RoundBtn label="Notifications, new updates" dot={hasUnread ? colors.coral : null} onPress={() => go('/notifications')}>
@@ -159,19 +204,28 @@ export default function Home() {
               label={p.name}
               selected={p.id === petId}
               onPress={() => setPetId(p.id)}
+              onLongPress={() => setMenuPet({ id: p.id, name: p.name })}
               left={<Image source={petImages[p.image]} style={styles.chipImg} accessibilityLabel="" />}
             />
           ))}
-          <Pressable accessibilityRole="button" accessibilityLabel="Add a pet" onPress={() => go('/pets/new')} style={styles.addPet}>
-            <PlusIcon size={18} color={colors.text2} />
+          {canAddPet ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Add a pet" onPress={() => go('/pets/new')} style={styles.addPet}>
+              <PlusIcon size={18} color={colors.text2} />
+            </Pressable>
+          ) : null}
+          <Pressable accessibilityRole="button" accessibilityLabel={canEditPlan ? 'My plan' : 'My plan, view only'} onPress={() => go(canEditPlan ? '/plan/manage' : '/plan')} style={styles.planBtn}>
+            <Text style={styles.planTxt}>{t('My plan')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="My plan" onPress={() => go('/plan/manage')} style={styles.planBtn}>
-            <Text style={styles.planTxt}>My plan</Text>
+          <Pressable accessibilityRole="link" accessibilityLabel={t('Visits')} onPress={() => go('/visits')} style={styles.planBtn}>
+            <Text style={styles.planTxt}>{t('Visits')}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Emergency help')} onPress={openEmergency} style={[styles.planBtn, { backgroundColor: colors.pinkTint }]}>
+            <Text style={[styles.planTxt, { color: colors.coralPressed }]}>{t('Emergency')}</Text>
           </Pressable>
         </Animated.View>
 
         {/* Care rings */}
-        <Animated.View entering={FadeInDown.duration(500).delay(140)} style={[styles.ringsCard, shadows.card]}>
+        <Animated.View ref={tourRings.ref as never} collapsable={false} entering={FadeInDown.duration(500).delay(140)} style={[styles.ringsCard, shadows.card]}>
           <CareRings
             learn={rings.learn}
             care={rings.care}
@@ -179,14 +233,15 @@ export default function Home() {
             image={petImages[pet.image]}
             accessibilityLabel={ringsLabel}
             burstKey={burstKey}
+            glowKey={quiet ? 0 : glowKey}
           />
           <View style={{ flex: 1, minWidth: 0, gap: 9 }}>
-            <Text style={styles.ringsTitle}>{pet.name}’s care rings</Text>
-            <RingRow color={colors.coral} label="Learn" value={`${pct(rings.learn)}%`} />
-            <RingRow color={colors.sage} label="Care" value={`${pct(rings.care)}%`} />
-            <RingRow color={colors.gold} label="Play" value={`${Math.round(rings.play * PLAY_GOAL_MINUTES)} / ${PLAY_GOAL_MINUTES} min`} />
+            <Text style={styles.ringsTitle}>{t('{name}’s care rings', { name: pet.name })}</Text>
+            <RingRow color={colors.coral} label={t('Learn')} value={`${pct(rings.learn)}%`} />
+            <RingRow color={colors.sage} label={t('Care')} value={`${pct(rings.care)}%`} />
+            <RingRow color={colors.gold} label={t('Play')} value={`${Math.round(rings.play * PLAY_GOAL_MINUTES)} / ${PLAY_GOAL_MINUTES} min`} />
             <Pressable accessibilityRole="button" accessibilityLabel="Log 15 minutes of play" onPress={logPlay} style={styles.logPlay}>
-              <Text style={styles.logPlayTxt}>+ Log 15 min play</Text>
+              <Text style={styles.logPlayTxt}>{t('+ Log 15 min play')}</Text>
             </Pressable>
           </View>
         </Animated.View>
@@ -194,7 +249,7 @@ export default function Home() {
         {/* Today cards */}
         <View style={{ paddingHorizontal: 20, gap: 10 }}>
           <View style={styles.rowBetween}>
-            <Text style={styles.h3}>Today for {pet.name}</Text>
+            <Text style={styles.h3}>{t('Today for {name}', { name: pet.name })}</Text>
             <Text style={styles.date2}>{card ? `${cardIdx + 1} of ${cards.length}` : 'Done'}</Text>
           </View>
           <View style={{ height: 196 }}>
@@ -236,7 +291,7 @@ export default function Home() {
                 <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.sageDark }}>You’re all caught up</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.sageDark }}>Enjoy the rest of your day with {pet.name}.</Text>
                 <Pressable accessibilityRole="button" onPress={() => setCardIdx(0)} style={styles.again}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.sageDark }}>See cards again</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.sageDark }}>{t('See cards again')}</Text>
                 </Pressable>
               </Animated.View>
             )}
@@ -277,7 +332,8 @@ export default function Home() {
             <ChevronRight size={18} color="#fff" strokeWidth={2} />
           </Pressable>
         </Animated.View>}
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingBar scrollY={scrollY} top={top} title={t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })} />
 
       {toast ? (
         <Animated.View entering={FadeInDown.duration(250)} exiting={FadeOutUp.duration(250)} style={styles.toast} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -285,13 +341,11 @@ export default function Home() {
         </Animated.View>
       ) : null}
 
-      <BottomSheet visible={account} onClose={() => setAccount(false)} title="Account">
-        <View style={{ gap: 2 }}>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{household.owner.firstName} {household.owner.lastName}</Text>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{household.owner.email}</Text>
-        </View>
-        <Button label="Sign out" variant="dark" height={52} fontSize={15} onPress={() => { setAccount(false); replace('/sign-in?mode=signin'); }} />
-        <Button label="Close" variant="ghost" height={44} fontSize={14} onPress={() => setAccount(false)} />
+      <BottomSheet visible={!!menuPet} onClose={() => setMenuPet(null)} title={menuPet?.name ?? ''}>
+        <Button label="Open profile" variant="dark" height={52} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); if (id) go(`/pets/${id}`); }} />
+        <Button label="Health wallet" variant="outline" height={48} fontSize={14} onPress={() => { setMenuPet(null); go('/health'); }} />
+        <Button label="Add a photo" variant="outline" height={48} fontSize={14} onPress={() => { setMenuPet(null); comingSoon('Adding photos'); }} />
+        <Button label="Share passport" variant="outline" height={48} fontSize={14} onPress={() => { setMenuPet(null); go('/passport'); }} />
       </BottomSheet>
 
       {storyIdx >= 0 ? (
@@ -308,11 +362,13 @@ export default function Home() {
 
 const shadowCard = shadows.bar;
 
-function RoundBtn({ children, label, dot, onPress }: { children: React.ReactNode; label: string; dot: string | null; onPress: () => void }) {
+function RoundBtn({ children, label, dot, count, onPress }: { children: React.ReactNode; label: string; dot: string | null; count?: number; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={[styles.round, shadows.chip]}>
       {children}
-      {dot ? <View style={[styles.badgeDot, { backgroundColor: dot }]} /> : null}
+      {dot && count ? (
+        <View style={[styles.countBadge, { backgroundColor: dot }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 10.5, color: '#fff' }}>{count > 9 ? '9+' : count}</Text></View>
+      ) : dot ? <View style={[styles.badgeDot, { backgroundColor: dot }]} /> : null}
     </Pressable>
   );
 }
@@ -358,7 +414,7 @@ function SpinRing({ reduce, label }: { reduce: boolean; label: string }) {
   return (
     <View style={{ width: 52, height: 52 }}>
       <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 26, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.pink }, s]} />
-      <View style={{ position: 'absolute', left: 7, top: 7, right: 7, bottom: 7, borderRadius: 22, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', left: 7, top: 7, right: 7, bottom: 7, borderRadius: 22, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: fonts.heading, fontSize: 13, color: '#fff' }}>{label}</Text>
       </View>
     </View>
@@ -391,13 +447,15 @@ function StoryChip({ story, onPress, reduce }: { story: Story; onPress: () => vo
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  header: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', rowGap: 8 },
+  avatarBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  countBadge: { position: 'absolute', top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   headerBtns: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   date: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text3 },
   date2: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text3 },
-  rhythmPill: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rhythmPill: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 6 },
   rhythmTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
-  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   badgeDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: '#fff' },
   storyRow: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 2, minHeight: 92 },
   storyChip: { width: 68, alignItems: 'center', gap: 6 },
@@ -405,9 +463,9 @@ const styles = StyleSheet.create({
   petRow: { paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   chipImg: { width: 28, height: 28, borderRadius: 14 },
   addPet: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  planBtn: { marginLeft: 'auto', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#fff', justifyContent: 'center' },
+  planBtn: { marginLeft: 'auto', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, justifyContent: 'center' },
   planTxt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
-  ringsCard: { marginHorizontal: 20, backgroundColor: '#fff', borderRadius: radius.sheet, padding: 18, flexDirection: 'row', gap: 16, alignItems: 'center' },
+  ringsCard: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.sheet, padding: 18, flexDirection: 'row', gap: 16, alignItems: 'center' },
   ringsTitle: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3 },
   logPlay: { minHeight: 44, marginTop: 2, borderRadius: 999, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center' },
   logPlayTxt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark },
@@ -420,8 +478,8 @@ const styles = StyleSheet.create({
   skip: { width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', opacity: 0.8 },
   allDone: { ...StyleSheet.absoluteFill, bottom: 10, borderRadius: 26, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 20 },
   again: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
-  rhythm: { marginHorizontal: 20, backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 12 },
+  rhythm: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
   dot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  recap: { marginHorizontal: 20, flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.charcoal, borderRadius: radius.xl, padding: 16 },
-  toast: { position: 'absolute', alignSelf: 'center', top: 56, backgroundColor: colors.charcoal, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, zIndex: 40 },
+  recap: { marginHorizontal: 20, flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.inverse, borderRadius: radius.xl, padding: 16 },
+  toast: { position: 'absolute', alignSelf: 'center', top: 56, backgroundColor: colors.inverse, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, zIndex: 40 },
 });

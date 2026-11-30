@@ -1,27 +1,19 @@
 import { Platform, ViewStyle } from 'react-native';
 
-export const colors = {
-  cream: '#F8F5F1',
-  surface: '#F3EFE9',
-  white: '#FFFFFF',
-  charcoal: '#232326',
-  coral: '#C2415B',
-  coralPressed: '#A73048',
-  pink: '#F4C7CF',
-  pinkTint: '#FBE9EC',
-  sage: '#78927B',
-  sageLight: '#EBF3EC',
-  sageDark: '#3F5642',
-  gold: '#D4A338',
-  goldTint: '#FDF6E2',
-  goldDark: '#7A5A0E',
-  border: '#ECE7E9',
-  borderStrong: '#D5CFD2',
-  text2: '#43434A',
-  text3: '#525058',
-  textOnDark2: '#D8D5DA',
-  scrim: 'rgba(35,35,38,.45)',
-} as const;
+import { Appearance } from 'react-native';
+import { COLOR_KEYS, ColorKey, DARK, LIGHT } from './tokens';
+import { installWebTheme } from './webTheme';
+
+/**
+ * Theme colours. On the web every colour is a CSS variable (see webTheme.ts) so the theme switches instantly.
+ * On phones the colours are resolved once at launch from the system setting; a changed choice applies after a restart.
+ */
+const IS_WEB = Platform.OS === 'web';
+if (IS_WEB) installWebTheme();
+const nativeDark = !IS_WEB && Appearance.getColorScheme() === 'dark';
+export const colors = Object.fromEntries(
+  COLOR_KEYS.map((k) => [k, IS_WEB ? `var(--pk-${k})` : nativeDark ? DARK[k] : LIGHT[k]]),
+) as Record<ColorKey, string>;
 
 export const fonts = {
   heading: 'Unbounded_600SemiBold',
@@ -51,7 +43,7 @@ export const PHONE = { width: 390, height: 844, radius: 44 } as const;
 
 const shadow = (offsetY: number, blur: number, opacity: number, elevation: number): ViewStyle =>
   Platform.select<ViewStyle>({
-    web: { boxShadow: `0 ${offsetY}px ${blur}px rgba(35,35,38,${opacity})` } as ViewStyle,
+    web: { boxShadow: `0 ${offsetY}px ${blur}px rgba(var(--pk-shadow-rgb, 35,35,38),${opacity})` } as ViewStyle,
     default: {
       shadowColor: '#232326',
       shadowOffset: { width: 0, height: offsetY },

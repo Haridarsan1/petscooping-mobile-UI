@@ -1,4 +1,10 @@
-import { SERVICE_SPECIES, ServiceId } from '../pricing/services';
+import { PetSpecies, SERVICE_SPECIES, ServiceId } from '../pricing/services';
+import { colors } from '../theme';
+
+/** "Dogs only", "Cats only" or "Dogs & cats". */
+export const speciesNote = (species: PetSpecies[]) =>
+  species.length === 2 ? 'Dogs & cats' : species[0] === 'dog' ? 'Dogs only' : 'Cats only';
+
 
 /**
  * Demonstration copy for each service. No prices live here: prices come from src/pricing only.
@@ -9,6 +15,16 @@ export type ServiceImageKey = 'yardBefore' | 'yardAfter' | 'litter' | 'groomDog'
 export type ServiceContent = {
   id: ServiceId;
   name: string;
+  /** short name for chips, legends and calendar labels */
+  short: string;
+  /** "Dogs only", "Cats only" or "Dogs & cats" */
+  speciesNote: string;
+  /** one short descriptor used on the plan builder card (no prices here; see src/data/planDefs.ts) */
+  planDesc: string;
+  /** shown on the plan builder when the household has no eligible pet */
+  needsPet: string;
+  /** 24x24 stroke icon path */
+  icon: string;
   /** one-line promise shown on cards */
   promise: string;
   species: ('dog' | 'cat')[];
@@ -19,6 +35,11 @@ export type ServiceContent = {
   /** optional second photo (e.g. before / after) */
   second?: { image: ServiceImageKey; alt: string };
   bookable: boolean;
+  /**
+   * Feature flag (yard care only). When true the detail page shows the before/after slider using
+   * assets/services/yard-before-real.jpg and yard-after-real.jpg. Leave false until matching photos exist.
+   */
+  beforeAfter?: boolean;
   /** vet care must always carry the independent-licensed-veterinarian note */
   vetNote: boolean;
   steps: { title: string; body: string }[];
@@ -29,6 +50,9 @@ export type ServiceContent = {
   /** tints for badges and accents (existing brand tokens) */
   tint: { bg: string; ink: string };
 };
+
+/** Shown on the grooming card and page for households with a senior pet. */
+export const SENIOR_GROOM_NOTE = 'Gentler grooming for senior pets: shorter sessions, warm towels and no dryer.';
 
 export const VET_NOTE = 'Clinical care is provided by independent licensed veterinarians. PawKeep coordinates the visit.';
 
@@ -44,6 +68,11 @@ export const SERVICES: ServiceContent[] = [
   {
     id: 'yard',
     name: 'Yard waste removal',
+    short: 'Yard',
+    speciesNote: speciesNote(SERVICE_SPECIES.yard),
+    planDesc: 'gate photo every visit',
+    needsPet: 'Add a dog to choose yard care.',
+    icon: 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7',
     promise: 'A clean yard, with a gate photo every visit.',
     species: SERVICE_SPECIES.yard,
     optionTitle: 'How often?',
@@ -51,8 +80,9 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'A dog in a sunny garden after a yard visit',
     second: { image: 'yardBefore', alt: 'A dog waiting in the garden' },
     bookable: true,
+    beforeAfter: false,
     vetNote: false,
-    tint: { bg: '#EBF3EC', ink: '#3F5642' },
+    tint: { bg: colors.sageLight, ink: colors.sageDark },
     steps: [
       { title: 'On the way', body: 'You get a heads-up when your Care Pro leaves for your address.' },
       { title: 'Check in', body: 'Your Care Pro checks in at the address, which unlocks your gate notes.' },
@@ -72,6 +102,11 @@ export const SERVICES: ServiceContent[] = [
   {
     id: 'litter',
     name: 'Litter box care',
+    short: 'Litter',
+    speciesNote: speciesNote(SERVICE_SPECIES.litter),
+    planDesc: 'scoop, refill, box wash',
+    needsPet: 'Add a cat to choose litter care.',
+    icon: 'M4 10h16l-2 9H6zM8 10V6h8v4',
     promise: 'Scooped, refilled and washed, without the chore.',
     species: SERVICE_SPECIES.litter,
     optionTitle: 'How often?',
@@ -79,7 +114,7 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'A tabby cat sitting calmly on a staircase',
     bookable: true,
     vetNote: false,
-    tint: { bg: '#FDF6E2', ink: '#7A5A0E' },
+    tint: { bg: colors.goldTint, ink: colors.goldDark },
     steps: [
       { title: 'Heads-up', body: 'You’re notified when your Care Pro is on the way.' },
       { title: 'Quiet arrival', body: 'Cats hide, so your Care Pro keeps it calm and never chases.' },
@@ -98,6 +133,11 @@ export const SERVICES: ServiceContent[] = [
   {
     id: 'groom',
     name: 'Grooming at home',
+    short: 'Grooming',
+    speciesNote: speciesNote(SERVICE_SPECIES.groom),
+    planDesc: 'per pet per session',
+    needsPet: 'Add a pet first.',
+    icon: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',
     promise: 'Bath, brush and nails, no car ride.',
     species: SERVICE_SPECIES.groom,
     optionTitle: 'Sessions a month',
@@ -106,7 +146,7 @@ export const SERVICES: ServiceContent[] = [
     second: { image: 'groomCat', alt: 'A fluffy cat looking calm' },
     bookable: true,
     vetNote: false,
-    tint: { bg: '#FBE9EC', ink: '#A73048' },
+    tint: { bg: colors.pinkTint, ink: colors.coralPressed },
     steps: [
       { title: 'Settle in', body: 'A short sniff-and-treat time first, at your pet’s pace.' },
       { title: 'Brush-out', body: 'A gentle brush-out before the bath.' },
@@ -126,13 +166,18 @@ export const SERVICES: ServiceContent[] = [
   {
     id: 'vet',
     name: 'Home vet care',
+    short: 'Vet',
+    speciesNote: speciesNote(SERVICE_SPECIES.vet),
+    planDesc: 'quarterly exam + vet chat, by independent licensed veterinarians',
+    needsPet: 'Add a pet first.',
+    icon: 'M12 5v14M5 12h14',
     promise: 'Check-ups and vet chat, at home.',
     species: SERVICE_SPECIES.vet,
     hero: 'vet',
     heroAlt: 'A cat looking up, curious',
     bookable: true,
     vetNote: true,
-    tint: { bg: '#EBF3EC', ink: '#3F5642' },
+    tint: { bg: colors.sageLight, ink: colors.sageDark },
     steps: [
       { title: 'Book the exam', body: 'We coordinate a quarterly home exam with an independent licensed veterinarian.' },
       { title: 'Prepare', body: 'We share your pet’s notes and health wallet with the veterinarian.' },
@@ -152,6 +197,11 @@ export const SERVICES: ServiceContent[] = [
   {
     id: 'train',
     name: 'Training',
+    short: 'Training',
+    speciesNote: speciesNote(SERVICE_SPECIES.train),
+    planDesc: 'two 60-min sessions a month',
+    needsPet: 'Add a dog to choose training.',
+    icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     promise: 'Two sessions a month, plus lessons in the app.',
     species: SERVICE_SPECIES.train,
     optionTitle: 'Sessions',
@@ -159,7 +209,7 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'An Australian shepherd looking happy',
     bookable: true,
     vetNote: false,
-    tint: { bg: '#FBE9EC', ink: '#A73048' },
+    tint: { bg: colors.pinkTint, ink: colors.coralPressed },
     steps: [
       { title: 'Meet and plan', body: 'Your trainer reads your pet’s notes and sets small goals.' },
       { title: 'Warm-up', body: 'A short settle-in so your dog is relaxed.' },
@@ -179,13 +229,18 @@ export const SERVICES: ServiceContent[] = [
   {
     id: 'farewell',
     name: 'Farewell care',
+    short: 'Farewell',
+    speciesNote: speciesNote(SERVICE_SPECIES.farewell),
+    planDesc: 'calm, unhurried support',
+    needsPet: 'Add a pet first.',
+    icon: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
     promise: 'Calm, unhurried support when the time comes.',
     species: SERVICE_SPECIES.farewell,
     hero: 'farewell',
     heroAlt: 'Pepper, a beagle, looking up softly',
     bookable: false,
     vetNote: true,
-    tint: { bg: '#EBF3EC', ink: '#3F5642' },
+    tint: { bg: colors.sageLight, ink: colors.sageDark },
     steps: [
       { title: 'Talk it through', body: 'Share your pet’s needs and your wishes, at your pace.' },
       { title: 'A gentle visit at home', body: 'Arranged with an independent licensed veterinarian.' },
@@ -224,9 +279,9 @@ export const HOW_IT_WORKS = [
 
 /** One brand colour per bookable service, used by the plan breakdown bar and calendar dots. */
 export const SERVICE_COLOR: Record<'yard' | 'litter' | 'groom' | 'vet' | 'train', string> = {
-  yard: '#78927B',
-  litter: '#D4A338',
-  groom: '#C2415B',
-  vet: '#3F5642',
-  train: '#232326',
+  yard: colors.sage,
+  litter: colors.gold,
+  groom: colors.coral,
+  vet: colors.sageDark,
+  train: colors.charcoal,
 };

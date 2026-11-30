@@ -30,6 +30,8 @@ export type PlanInput = {
   yardDogs?: number;
   litterCats?: number;
   groomPets?: number;
+  /** Preferred weekday (0 = Sunday .. 6 = Saturday) for weekly services. Scheduling only: never affects price. */
+  preferredDays?: Partial<Record<'yard' | 'litter', number>>;
 };
 
 export type PlanLine = { key: string; name: string; detail: string; amount: number };

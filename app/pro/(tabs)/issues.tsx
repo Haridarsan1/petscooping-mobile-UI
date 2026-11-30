@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../src/components/ScaledText';
 import { proStore } from '../../../src/data/proStore';
 import { useTopPad } from '../../../src/nav';
 import { colors, fonts, radius, type } from '../../../src/theme';
@@ -32,5 +33,5 @@ export default function ProIssues() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, gap: 4 },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 4 },
 });

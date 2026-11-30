@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, {
   FadeInDown,
   ZoomIn,
@@ -23,6 +26,13 @@ import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, shadows, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { isVisitDone } from '../../src/data/moments';
+import { Image } from 'expo-image';
+import { PhotoViewer, ViewerPhoto } from '../../src/components/motion/PhotoViewer';
+import { petImages, serviceImages } from '../../src/data/images';
+import { thankPro } from '../../src/data/proOps';
+import { customerVisitStage } from '../../src/data/schedule';
+import { useTourTarget } from '../../src/components/demo/useTourTarget';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -45,13 +55,13 @@ function along(t: number) {
   return { x: 290, y: 210 };
 }
 
-const GRADS: [string, string][] = [['#B9CDBB', '#78927B'], ['#D5CFD2', '#7E7B86'], ['#F4C7CF', '#C2415B']];
+const GRADS: [string, string][] = [['#B9CDBB', colors.sage], [colors.borderStrong, colors.text3], [colors.pink, colors.coral]];
 
 export default function VisitRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const visit = useApi<VisitDef | null>(() => api.getVisit(String(id)), [id]);
   const top = useTopPad();
-  if (visit === undefined) return <View style={styles.root} accessibilityLabel="Loading" />;
+  if (visit === undefined) return <ScreenSkeleton variant="detail" />;
   if (visit === null) {
     return (
       <View style={[styles.root, { paddingTop: top, paddingHorizontal: 24, gap: 12 }]}>
@@ -65,8 +75,11 @@ export default function VisitRoute() {
 
 function Visit({ visit, top }: { visit: VisitDef; top: number }) {
   const reduce = useReduceMotion();
-  const [stage, setStage] = useState(visit.initialStage);
+  const tourSteps = useTourTarget('visit-steps');
+  // A Care Pro finishing this visit (cross-role moment) shows it as Completed with its report.
+  const [stage, setStage] = useState(isVisitDone(visit.id) ? 4 : customerVisitStage(visit.id) ?? visit.initialStage);
   const [slide, setSlide] = useState(0);
+  const [viewer, setViewer] = useState<number | null>(null);
   const [react, setReact] = useState<string | null>(null);
   const [flyer, setFlyer] = useState(0);
   const flyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -93,7 +106,7 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
             <Beat reduce={reduce} />
           </View>
 
-          <View style={[styles.steps, shadows.chip]}>
+          <View {...tourSteps} style={[styles.steps, shadows.chip]}>
             {visit.steps.map((s, i) => {
               const done = i < stage;
               const now = i === stage;
@@ -104,13 +117,13 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
                     <View
                       style={[
                         styles.stepDot,
-                        done ? { backgroundColor: colors.sage } : now ? { backgroundColor: '#fff', borderWidth: 5, borderColor: colors.coral, transform: [{ scale: 1.15 }] } : { backgroundColor: '#fff', borderWidth: 2, borderColor: colors.borderStrong },
+                        done ? { backgroundColor: colors.sage } : now ? { backgroundColor: colors.card, borderWidth: 5, borderColor: colors.coral, transform: [{ scale: 1.15 }] } : { backgroundColor: colors.card, borderWidth: 2, borderColor: colors.borderStrong },
                       ]}
                     />
                     {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: done ? colors.sage : colors.border }} /> : null}
                   </View>
                   <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 14 }}>
-                    <Text style={{ fontFamily: now ? fonts.bodyXBold : fonts.bodySemi, fontSize: 15, color: i <= stage ? colors.charcoal : '#7E7B86' }}>{s.name}</Text>
+                    <Text style={{ fontFamily: now ? fonts.bodyXBold : fonts.bodySemi, fontSize: 15, color: i <= stage ? colors.charcoal : colors.text3 }}>{s.name}</Text>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{i <= stage ? s.time : ''}</Text>
                   </View>
                 </View>
@@ -132,6 +145,7 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
           {complete ? (
             <ReportCard
               visit={visit}
+              onPhoto={(i) => setViewer(i)}
               slide={slide}
               setSlide={setSlide}
               reduce={reduce}
@@ -141,6 +155,7 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
               cur={cur?.id ?? null}
               onReact={(id) => {
                 setReact(id);
+                thankPro(visit.id, id, reactions.find((r) => r.id === id)?.label ?? id); // credited to the Pro (end-of-day summary)
                 setFlyer((f) => f + 1);
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                 if (flyTimer.current) clearTimeout(flyTimer.current);
@@ -153,6 +168,7 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
           <Button label="See it on the lock screen" variant="dark" height={48} fontSize={14} onPress={() => go('/demo/lock-screen')} />
         </View>
       </ScrollView>
+      {viewer !== null ? <PhotoViewer photos={samplePhotos(visit)} start={viewer} onClose={() => setViewer(null)} /> : null}
     </View>
   );
 }
@@ -162,8 +178,8 @@ function Beat({ reduce }: { reduce: boolean }) {
   const ring = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - p.value), transform: [{ scale: 1 + 0.9 * p.value }] }));
   return (
     <View style={{ width: 14, height: 14, marginTop: 8 }} accessibilityElementsHidden>
-      {reduce ? null : <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 7, backgroundColor: colors.coral }, ring]} />}
-      <View style={[StyleSheet.absoluteFill, { borderRadius: 7, backgroundColor: colors.coral }]} />
+      {reduce ? null : <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 7, backgroundColor: colors.coralFill }, ring]} />}
+      <View style={[StyleSheet.absoluteFill, { borderRadius: 7, backgroundColor: colors.coralFill }]} />
     </View>
   );
 }
@@ -202,8 +218,14 @@ function MapView({ moving, reduce }: { moving: boolean; reduce: boolean }) {
   );
 }
 
-function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, cur, onReact }: {
-  visit: VisitDef; slide: number; setSlide: (n: number) => void; reduce: boolean; reactions: ReturnType<typeof VISIT_REACTIONS>; react: string | null; flyer: number; cur: string | null; onReact: (id: string) => void;
+/** Sample report photos (the demo has no real visit photos): the pet plus a photo for the service. */
+function samplePhotos(visit: VisitDef): ViewerPhoto[] {
+  const svc = /yard/i.test(visit.service) ? serviceImages.yardAfter : /litter/i.test(visit.service) ? serviceImages.litter : /groom/i.test(visit.service) ? serviceImages.groomDog : serviceImages.vet;
+  return [{ source: petImages[visit.petImage], caption: `${visit.petName} (sample photo)` }, { source: svc, caption: `${visit.service.split(' · ')[0]} (sample photo)` }];
+}
+
+function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, cur, onReact, onPhoto }: {
+  visit: VisitDef; slide: number; setSlide: (n: number) => void; reduce: boolean; reactions: ReturnType<typeof VISIT_REACTIONS>; react: string | null; flyer: number; cur: string | null; onReact: (id: string) => void; onPhoto: (i: number) => void;
 }) {
   const r = visit.report;
   const [w, setW] = useState(0);
@@ -232,18 +254,19 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
       <View style={{ height: 170, borderRadius: 20, overflow: 'hidden' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
         <Animated.View style={[{ flexDirection: 'row', height: 170, width: w * r.slides.length }, track]}>
           {r.slides.map((label, i) => (
-            <View key={label} style={{ width: w, height: 170 }} accessible accessibilityLabel={`${label} (demo placeholder ${i + 1} of ${r.slides.length})`}>
-              <LinearGradient colors={GRADS[i % 3]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+            <Pressable key={label} accessibilityRole="button" accessibilityLabel={`${label} (sample photo ${i + 1} of ${r.slides.length}). Opens the photo viewer.`} onPress={() => onPhoto(i)} style={{ width: w, height: 170 }}>
+              <Image source={samplePhotos(visit)[i % samplePhotos(visit).length].source} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
+              <LinearGradient colors={['rgba(35,35,38,0)', 'rgba(35,35,38,.55)']} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
               <View style={{ flex: 1, justifyContent: 'flex-end', padding: 12, paddingBottom: 30 }}>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{label}</Text>
               </View>
-            </View>
+            </Pressable>
           ))}
         </Animated.View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 10, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
           {r.slides.map((_, i) => (
             <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Show photo ${i + 1}`} onPress={() => setSlide(i)} hitSlop={{ top: 14, bottom: 14, left: 6, right: 6 }}>
-              <View style={{ height: 8, borderRadius: 8, backgroundColor: '#fff', opacity: i === slide ? 1 : 0.55, width: i === slide ? 22 : 8 }} />
+              <View style={{ height: 8, borderRadius: 8, backgroundColor: colors.card, opacity: i === slide ? 1 : 0.55, width: i === slide ? 22 : 8 }} />
             </Pressable>
           ))}
         </View>
@@ -284,7 +307,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
                 accessibilityLabel={`Send ${a.label}`}
                 accessibilityState={{ selected: on }}
                 onPress={() => onReact(a.id)}
-                style={[styles.react, { borderColor: on ? a.color : colors.border, backgroundColor: on ? '#fff' : colors.cream, transform: [{ scale: on ? 1.05 : 1 }] }]}
+                style={[styles.react, { borderColor: on ? a.color : colors.border, backgroundColor: on ? colors.card : colors.cream, transform: [{ scale: on ? 1.05 : 1 }] }]}
               >
                 <Svg width={24} height={24} viewBox="0 0 24 24" fill={on ? a.color : 'none'} stroke={on ? a.color : colors.text2} strokeWidth={1.8} strokeLinejoin="round"><Path d={a.path} /></Svg>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.charcoal }}>{a.label}</Text>
@@ -333,12 +356,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   sheet: { marginTop: -28, backgroundColor: colors.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 22, paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
   eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
-  steps: { backgroundColor: '#fff', borderRadius: radius.xl, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 2 },
+  steps: { backgroundColor: colors.card, borderRadius: radius.xl, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 2 },
   stepDot: { width: 18, height: 18, borderRadius: 9 },
-  pro: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
+  pro: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
   proAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
   msgBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  report: { backgroundColor: '#fff', borderRadius: 26, padding: 18, gap: 14 },
+  report: { backgroundColor: colors.card, borderRadius: 26, padding: 18, gap: 14 },
   badge: { flex: 1, backgroundColor: colors.cream, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 8 },
   badgeIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   ringNote: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.sageLight, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },

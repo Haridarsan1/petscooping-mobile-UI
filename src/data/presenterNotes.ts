@@ -1,0 +1,69 @@
+import { DEFAULT_PLAN_TOTAL } from '../pricing';
+
+/** Notes for the presenter panel, keyed by route pattern. Staff appear as roles only. */
+export type PresenterNote = { screen: string; bullets: string[]; tryThis?: string };
+
+export const PRESENTER_NOTES: Record<string, PresenterNote> = {
+  '/welcome': { screen: 'Welcome', bullets: ['Three-slide story, then a ZIP coverage check (demo ZIPs only).', 'Pet builder ends in a starter plan reveal.', 'Prices and coverage are demonstration data.'] },
+  '/sign-in': { screen: 'Sign in', bullets: ['Apple, Google and email with validation.', 'Password strength meter and a reset sheet.'] },
+  '/': { screen: 'Home', bullets: ['Care rings: tap to log play and watch the paw burst.', 'Swipeable Today cards, a story viewer, a collapsing header and a time-of-day tint.', 'Long-press a pet chip for a quick menu. Weekly rhythm counts rest days, so it never punishes.'] },
+  '/profile': { screen: 'Profile', bullets: ['Personal info, addresses, household members and payment methods.', 'Text size, reduce motion and language (English / Español) apply across the app.', 'Alex, a household member, sees plan and payment as view-only.'], tryThis: 'Sign in as Alex and open Profile: payment and plan changes say “Ask Maya, the account owner”.' },
+  '/visits': { screen: 'Visits', bullets: ['Month calendar with a dot per service, plus today, upcoming and past.', 'Reschedule and skip are requests: “pending confirmation”, never confirmed.', 'Reflects admin reassignments and Pro completions.'], tryThis: 'Swipe a visit left to skip or right to reschedule (each opens a confirmation). In Ops, drag Bella’s Monday visit to Tuesday, then open Visits as Maya.' },
+  '/wellness': { screen: 'Weekly check-in', bullets: ['Four gentle questions, no scores and no medical advice.', 'Answers go on Pepper’s timeline and to the coordinator.'], tryThis: 'Submit a check-in as Ruth, then open the Lee customer page as the coordinator.' },
+  '/admin/customers': { screen: 'Admin · Customers', bullets: ['Search and filter households by plan status, farewell and open issues.', 'Each row opens one page for the whole household.'] },
+  '/admin/customers/[id]': { screen: 'Admin · Customer page', bullets: ['Members, pets, plan, visits, chat, issues, notes and a full timeline.', 'Actions depend on the role: message, note, reschedule, open farewell case.'], tryThis: 'Add an internal note and message the household; both appear in the timeline.' },
+  '/admin/schedule': { screen: 'Admin · Schedule', bullets: ['Week view by Care Pro. Drag a visit, or tap it for the Reassign sheet.', 'A Pro who can’t do that service shows a conflict. Routes and customer visit times follow the shared schedule.', 'After a drag an Undo toast appears. ⌘K / Ctrl+K opens the command palette.'], tryThis: 'Drag Bella’s Monday yard visit to Pro C-11, then switch to Maya.' },
+  '/admin/staff': { screen: 'Admin · Staff and partners', bullets: ['Care team by ID with services, areas, documents and background-check status (demo).', 'Partner entries are demo businesses; the provider model is not decided.'] },
+  '/admin/staff/[id]': { screen: 'Admin · Team member', bullets: ['Availability, today’s route and what is coming up.'] },
+  '/admin/reports': { screen: 'Admin · Reports', bullets: ['Visits, completion, ratings, issues, lessons and waitlist, all labelled Demo data.', 'Figures come from the demo schedule and stores.'] },
+  '/admin/farewell': { screen: 'Admin · Farewell cases', bullets: ['A calm checklist per case. Each step shows on the owner’s farewell screen.', 'No celebrations, promotions or storm notices for these households.'], tryThis: 'Tick “Home visit arranged with an independent vet”, then open Pepper’s farewell screen as Ruth.' },
+  '/pets': { screen: 'Pets', bullets: ['Household pets with life-stage journey.', 'Add a pet to see eligibility rules react.'] },
+  '/pets/[id]': { screen: 'Pet profile', bullets: ['Timeline and About tabs.', 'Care notes are what the Care Pro sees before a visit.'] },
+  '/pets/new': { screen: 'Add a pet', bullets: ['Photo, breed, birthday, weight and traits.', 'Ends with a passport card flip.'] },
+  '/pets/[id]/farewell': { screen: 'Farewell', bullets: ['Gentle mode switches off celebrations, promotions and reminders for that pet.', 'Vet care is by independent licensed veterinarians.'] },
+  '/services': { screen: 'Services', bullets: ['Five bookable services plus Farewell care (not a product).', 'Species rules decide who is eligible.', 'Plan pill updates live. Demonstration pricing.'] },
+  '/services/[id]': { screen: 'Service detail', bullets: ['What happens on a visit, what is included, sample report.', 'Add to plan with undo; price comes from one pricing engine.', 'Vet care always names independent licensed veterinarians.'] },
+  '/services/quiz': { screen: 'Find my plan', bullets: ['A short quiz that recommends a preset plan.'] },
+  '/plan': { screen: 'Your plan', bullets: ['Counters, per-service options and a rolling total.', `Default demo plan is $${DEFAULT_PLAN_TOTAL} a month.`, 'Example month calendar shows visit days.'] },
+  '/plan/manage': { screen: 'Manage plan', bullets: ['Skip visits, pause, vacation calendar.', 'Cancel flow offers a pause first.'] },
+  '/checkout': { screen: 'Checkout', bullets: ['Address, access notes, first visit and window.', 'Ends in “payment pending”, never “success”.'] },
+  '/care': { screen: 'Care hub', bullets: ['Up-next hero and learning paths.', 'Lessons adapt to the pet’s life stage.'] },
+  '/care/lesson/[slug]': { screen: 'Lesson', bullets: ['Four animated steps, quick check, hold-to-log practice.', 'Finishes with a passport stamp.'] },
+  '/care/body-language': { screen: 'Body language', bullets: ['Photo hotspots and a swipe quiz.'] },
+  '/visits/[id]': { screen: 'Live visit', bullets: ['Animated map and status stepper.', 'Report card and thank-you reactions.', 'Use “simulate next update” to advance.'] },
+  '/demo/lock-screen': { screen: 'Lock screen', bullets: ['Shows the live visit as a lock-screen card; a real Live Activity is a device feature for later.'] },
+  '/health': { screen: 'Health wallet', bullets: ['Vaccines and medicines with reminders.', 'Share proof sheet.'] },
+  '/notifications': { screen: 'Updates', bullets: ['Filters, dismiss and mark read.', 'Texts and promotions are opt-in.'] },
+  '/chat': { screen: 'Care Coordinator chat', bullets: ['Quick replies and a typing indicator.', 'Replies can carry lessons, slots and photos.'] },
+  '/passport': { screen: 'Passport', bullets: ['Stamp grid with press animation.', 'Monthly recap story.'] },
+  '/recap': { screen: 'Monthly recap', bullets: ['A story-style summary of the month.'] },
+  '/pro': { screen: 'Care team · Today', bullets: ['Care Pro: route, check-in unlocks the gate code. Trainer: training sessions. Independent vet: home vet visits.', 'Staff appear as roles or IDs only.', 'Everything they do is shared with the customer app in memory.'], tryThis: 'As Pro A-07, complete Bella’s yard visit, then Switch account to Maya: the visit is Completed with a report and a notification.' },
+  '/pro/schedule': { screen: 'Care Pro · Schedule', bullets: ['The week ahead for the Care Pro.'] },
+  '/pro/issues': { screen: 'Care Pro · Issues', bullets: ['Issues reported during visits.'] },
+  '/pro/me': { screen: 'Care Pro · Me', bullets: ['Role profile and settings.'] },
+  '/pro/visit/[id]': { screen: 'Care Pro · Visit', bullets: ['Photo checklist and issue reporting.', 'Submitting notifies the household through the backend (mocked here).'], tryThis: 'Finish the checklist and Complete visit on Bella’s stop, then switch to Maya.' },
+  '/pro/session/[id]': { screen: 'Trainer · Session', bullets: ['Add session notes and assign a homework lesson to the owner.', 'Homework appears in the owner’s Care hub as “Assigned by your trainer”.'], tryThis: 'On Bella’s 2:00 session, assign “Loose-leash walking”, then switch to Maya and open Care.' },
+  '/pro/vet/[id]': { screen: 'Independent vet · Visit', bullets: ['Visit notes and vaccine records, by an independent licensed veterinarian.', 'Records appear in the owner’s health wallet.'], tryThis: 'On Bella’s visit, add a Rabies record, then switch to Maya and open the health wallet.' },
+  '/admin': { screen: 'Admin · Dispatch', bullets: ['Dispatch board, KPIs and storm mode.', 'Web only, full width.', 'Pricing and service areas need the admin role.'], tryThis: 'Turn on Weather reschedule, then switch to Maya: her yard visit moved and she has one notification. Households in farewell mode get none.' },
+  '/admin/inbox': { screen: 'Coordinator · Inbox', bullets: ['Household chats, issues and farewell cases in one inbox.', 'Replies post as Care Coordinator.', 'Pricing and service areas are locked for this role.'], tryThis: 'Reply to Maya’s chat, then switch to Maya: the reply is in her chat with an unread badge.' },
+  '/admin/pricing': { screen: 'Admin · Pricing', bullets: ['Current demo prices from the one pricing module, read-only.', 'A draft with an effective date is stored separately and never changes what customers are charged.', 'Existing subscribers keep their price until notified.'], tryThis: 'Draft a new yard price, then check Your plan as Maya: still unchanged.' },
+  '/admin/areas': { screen: 'Admin · Service areas', bullets: ['A stylised ZIP grid: covered versus waitlist demand. No real map.', 'Add to coverage moves a ZIP in, and the welcome ZIP check follows.'], tryThis: 'Add 78745 to coverage, then try 78745 in the welcome ZIP check.' },
+  '/admin/lessons': { screen: 'Admin · Lesson studio', bullets: ['Lessons need reviewer sign-off before publishing.'] },
+};
+
+/** Turns a real pathname into the key used above. */
+export function routeKey(pathname: string): string {
+  const p = pathname.replace(/\/+$/, '') || '/';
+  if (PRESENTER_NOTES[p]) return p;
+  const parts = p.split('/').filter(Boolean);
+  const candidates = [
+    '/' + parts.slice(0, -1).concat('[id]').join('/'),
+    '/' + parts.slice(0, -1).concat('[slug]').join('/'),
+    '/' + [parts[0], '[id]', ...parts.slice(2)].join('/'),
+  ];
+  return candidates.find((c) => PRESENTER_NOTES[c]) ?? p;
+}
+
+export const notesFor = (pathname: string): PresenterNote =>
+  PRESENTER_NOTES[routeKey(pathname)] ?? { screen: 'PawKeep demo', bullets: ['Explore freely. Everything here is demonstration data.'] };
+

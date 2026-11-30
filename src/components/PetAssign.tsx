@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { CheckIcon } from './Icons';
@@ -35,7 +37,7 @@ export function PetAssign({ pets, excluded, onToggle, serviceName }: Props) {
           >
             <Image source={petImages[p.image]} style={{ width: 32, height: 32, borderRadius: 16 }} accessibilityLabel="" />
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{p.name}</Text>
-            <View style={[styles.check, { backgroundColor: on ? colors.charcoal : colors.surface }]}>{on ? <CheckIcon size={10} color="#fff" strokeWidth={3.4} /> : null}</View>
+            <View style={[styles.check, { backgroundColor: on ? colors.inverse : colors.surface }]}>{on ? <CheckIcon size={10} color="#fff" strokeWidth={3.4} /> : null}</View>
           </Pressable>
         );
       })}
@@ -44,6 +46,6 @@ export function PetAssign({ pets, excluded, onToggle, serviceName }: Props) {
 }
 
 const styles = StyleSheet.create({
-  pet: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingLeft: 8, paddingRight: 10, borderRadius: 999, borderWidth: 1.5, backgroundColor: '#fff' },
+  pet: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingLeft: 8, paddingRight: 10, borderRadius: 999, borderWidth: 1.5, backgroundColor: colors.card },
   check: { width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,25 +1,37 @@
+import { HouseholdId } from './accounts';
+import { colors } from '../theme';
+import { chatStore } from './chatStore';
+import { homeworkFor, isVisitDone, momentsStore, upcomingFor, vaccinesFor } from './moments';
+import { coverageCity } from './coverage';
+import { proRoute } from './routes';
+import { dateLabel, dispatchToday, getVisit } from './schedule';
+import { directoryFor } from './households';
+import { SERVICES } from './servicesContent';
+import { currentHouseholdId, getAccount } from './session';
 import {
   DEMO_ADDRESSES,
   DEMO_CARDS,
-  DEMO_HOUSEHOLD,
+  DEMO_HOUSEHOLDS,
   DEMO_PROFILES,
   DEMO_RINGS,
   DEMO_SLOT_DAYS,
   DEMO_STORIES,
-  DEMO_UPCOMING,
+  DEMO_STORIES_LEE,
   DEMO_WEEK,
   DEMO_WINDOWS,
-  DEMO_ZIPS,
 } from './demo';
 import { DISPATCH, ISSUES_QUEUE, KPIS, STUDIO, WAITLIST } from './adminContent';
 import { PRO_PROFILE, PRO_SCHEDULE, ROUTE_STOPS, StopDef } from './proContent';
 import { ageText, lifeStage, monthsSince } from './petUtils';
-import { CHAT_SEED, ChatMsg, HEALTH, NOTIFS, Notif, VISITS, VisitDef } from './appContent';
+import { ChatMsg, HEALTH, HEALTH_LEE, NOTIFS, Notif, VISITS, VisitDef } from './appContent';
 import {
   BODY_PARTS,
   BODY_QUIZ,
   BodyPart,
   CARE_PATHS,
+  PASSPORT_STAMPS_LEE,
+  RECAP_LEE,
+  SENIOR_PATHS,
   CarePath,
   LESSONS,
   LessonContent,
@@ -45,6 +57,7 @@ import {
   PLAY_GOAL_MINUTES,
   Species,
   StarterPlanItem,
+  TodayCard,
   Story,
 } from './types';
 
@@ -59,17 +72,82 @@ const playState: Record<string, number> = Object.fromEntries(
   Object.entries(DEMO_RINGS).map(([id, r]) => [id, r.play]),
 );
 
-const household: Household = {
-  owner: { ...DEMO_HOUSEHOLD.owner },
-  pets: DEMO_HOUSEHOLD.pets.map((p) => ({ ...p })),
+const cloneHousehold = (h: Household): Household => ({ owner: { ...h.owner }, pets: h.pets.map((p) => ({ ...p })) });
+const households: Record<HouseholdId, Household> = {
+  rivera: cloneHousehold(DEMO_HOUSEHOLDS.rivera),
+  lee: cloneHousehold(DEMO_HOUSEHOLDS.lee),
 };
+/** The household of the signed-in customer (Rivera when nobody, or staff, is signed in). */
+const mine = () => households[currentHouseholdId()];
+
+/** Restores the in-memory mock backend (household, play minutes) to its seed data. Used by "Reset demo". */
+export function resetApiState() {
+  for (const id of Object.keys(households) as HouseholdId[]) households[id] = cloneHousehold(DEMO_HOUSEHOLDS[id]);
+  for (const [id, r] of Object.entries(DEMO_RINGS)) playState[id] = r.play;
+  for (const id of Object.keys(playState)) if (!(id in DEMO_RINGS)) delete playState[id];
+}
+
+/** Adds vet-recorded vaccines and notes (cross-role moment) to a seeded health wallet. */
+function withVetRecords(base: typeof HEALTH, petId: string): typeof HEALTH {
+  const added = vaccinesFor(petId);
+  const notes = momentsStore.get().vetNotes.filter((n) => n.petId === petId);
+  if (!added.length && !notes.length) return base;
+  const names = added.map((v) => v.name);
+  const vaccines = base.vaccines.map((v) => {
+    const hit = added.find((a) => v.name.toLowerCase().startsWith(a.name.toLowerCase()));
+    return hit ? { name: v.name, note: `Given ${hit.given} · by an independent licensed veterinarian`, status: 'Up to date', ok: true } : v;
+  });
+  for (const a of added) {
+    if (!base.vaccines.some((v) => v.name.toLowerCase().startsWith(a.name.toLowerCase()))) {
+      vaccines.push({ name: a.name, note: `Given ${a.given} · by an independent licensed veterinarian`, status: 'Up to date', ok: true });
+    }
+  }
+  const current = vaccines.filter((v) => v.ok).length;
+  const stats = base.stats.map(([v, l]) => (l === 'Vaccines current' ? ([`${current} of ${vaccines.length}`, l] as [string, string]) : ([v, l] as [string, string])));
+  const records = [
+    ...notes.map((n) => ({ title: 'Home vet visit notes', note: `${n.time} · ${n.text} · from an independent licensed veterinarian` })),
+    ...base.records,
+  ];
+  void names;
+  return { ...base, vaccines, stats, records };
+}
+
+/** A report card for a finished visit, built from the schedule and the service's sample report copy. */
+function pastVisitDef(opsId: string): VisitDef | null {
+  const v = getVisit(opsId);
+  if (!v || v.status !== 'done') return null;
+  const dir = directoryFor(v.household);
+  const pet = dir?.pets.find((p) => p.id === v.petId);
+  const svc = SERVICES.find((x) => x.id === v.service)!;
+  const name = pet?.name ?? v.who.split(' · ')[0];
+  const done = ['Scheduled', 'On the way', 'Arrived', 'In progress', 'Completed'].map((n) => ({ name: n, time: n === 'Completed' ? `${v.time}` : '' }));
+  return {
+    id: `pv_${opsId}`, petName: name, petImage: pet?.image ?? 'bella', service: `${svc.name} · ${dateLabel(v.date)}`, initialStage: 4,
+    gateNote: 'Report from a finished visit', steps: done,
+    heads: [['Scheduled', ''], ['On the way', ''], ['Arrived', ''], ['In progress', ''], ['All done', `${svc.name} on ${dateLabel(v.date)}`]],
+    report: { title: `${name}’s ${svc.name.toLowerCase()} report`, minutes: v.time, summary: svc.sampleReport.join(' '), slides: ['Photo · after (sample)'], badges: [{ label: 'Visit done', path: 'M5 12.5l4.5 4.5L19 7.5', color: colors.sage }] },
+  };
+}
+
+/** When a Care Pro completes Bella's yard visit, Home's live card becomes a completed one. */
+function withCompletedVisit(card: TodayCard): TodayCard {
+  if (card.href !== '/visits/v_001') return card;
+  const status = isVisitDone('v_001') ? 'done' : getVisit('s2')?.status ?? 'onway';
+  if (status === 'done') return { ...card, tag: 'Completed', meta: 'Yard care', title: 'Bella’s yard is fresh', body: 'Your Care Pro finished. Your report card is ready.', cta: 'See report' };
+  if (status === 'scheduled') return { ...card, tag: 'Today', meta: 'Yard care · 10:30', title: 'Yard care this morning', body: 'Your Care Pro arrives around 10:30 AM. You’ll get an update when they set off.', cta: 'View visit' };
+  if (status === 'soon') return { ...card, tag: 'On the way soon', meta: 'Yard care · 10:30', title: 'Your Care Pro has started their route', body: 'Bella’s visit is next on the route. We’ll tell you when they leave.', cta: 'View visit' };
+  if (status === 'arrived') return { ...card, tag: 'Live now', title: 'Your Care Pro has arrived', body: 'Checked in at your home. Your photo report comes when they’re done.' };
+  return card;
+}
 
 export const api = {
   async getHousehold(): Promise<Household> {
-    return wait({ owner: household.owner, pets: [...household.pets] });
+    const h = mine();
+    return wait({ owner: h.owner, pets: [...h.pets] });
   },
 
   async getPetProfile(petId: string): Promise<PetProfile | null> {
+    const household = mine();
     const pet = household.pets.find((p) => p.id === petId);
     if (!pet) return wait(null);
     const base = DEMO_PROFILES[petId];
@@ -87,10 +165,18 @@ export const api = {
     });
   },
 
+  /** Removes a pet from the signed-in household (demo only; "Reset demo" brings it back). */
+  async removePet(petId: string): Promise<{ removed: boolean }> {
+    const h = mine();
+    const before = h.pets.length;
+    h.pets = h.pets.filter((p) => p.id !== petId);
+    return wait({ removed: h.pets.length < before });
+  },
+
   async addPet(input: NewPetInput): Promise<Pet> {
     const months = monthsSince(input.birthYear, input.birthMonth);
     const pet: Pet = {
-      id: `pet_${household.pets.length + 1}_${input.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+      id: `pet_${mine().pets.length + 1}_${input.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
       name: input.name,
       species: input.species,
       stage: lifeStage(months, input.species),
@@ -100,7 +186,7 @@ export const api = {
       weightLbs: input.weightLbs,
       traits: input.traits,
     };
-    household.pets.push(pet);
+    mine().pets.push(pet);
     return wait(pet);
   },
 
@@ -128,8 +214,11 @@ export const api = {
     );
   },
 
+  /** The signed-in Pro's route for today, from the shared schedule (Pro A-07 when nobody is signed in). */
   async getRoute(): Promise<{ stops: StopDef[]; profile: typeof PRO_PROFILE; schedule: typeof PRO_SCHEDULE }> {
-    return wait({ stops: ROUTE_STOPS, profile: PRO_PROFILE, schedule: PRO_SCHEDULE });
+    const me = getAccount();
+    const proId = me?.app === 'pro' ? me.id : 'pro-a07';
+    return wait({ stops: proRoute(proId), profile: PRO_PROFILE, schedule: PRO_SCHEDULE });
   },
 
   /** Submits the photo report and notes for a visit. The backend then notifies the household. */
@@ -138,19 +227,23 @@ export const api = {
   },
 
   async getAdminDashboard() {
-    return wait({ dispatch: DISPATCH, kpis: KPIS, issues: ISSUES_QUEUE, waitlist: WAITLIST });
+    return wait({ dispatch: dispatchToday(), kpis: KPIS, issues: ISSUES_QUEUE, waitlist: WAITLIST });
   },
 
   async getLessonStudio() {
     return wait(STUDIO);
   },
 
+  /** A visit report card. Past visits (pv_<visit id>) are built from the shared schedule. */
   async getVisit(id: string): Promise<VisitDef | null> {
+    if (id.startsWith('pv_')) return wait(pastVisitDef(id.slice(3)));
     return wait(VISITS[id] ?? null);
   },
 
+  /** Health wallet for the signed-in household's first pet, including records added by the vet. */
   async getHealthWallet(): Promise<typeof HEALTH> {
-    return wait(HEALTH);
+    if (currentHouseholdId() === 'lee') return wait(withVetRecords(HEALTH_LEE, 'pepper'));
+    return wait(withVetRecords(HEALTH, 'bella'));
   },
 
   async getNotifications(): Promise<Notif[]> {
@@ -158,11 +251,11 @@ export const api = {
   },
 
   async getChatThread(): Promise<ChatMsg[]> {
-    return wait(CHAT_SEED);
+    return wait([...chatStore.get().threads[currentHouseholdId()]]);
   },
 
   async getCarePaths(): Promise<CarePath[]> {
-    return wait(CARE_PATHS);
+    return wait(currentHouseholdId() === 'lee' ? SENIOR_PATHS : CARE_PATHS);
   },
 
   async getLesson(slug: string): Promise<LessonContent | null> {
@@ -174,7 +267,7 @@ export const api = {
   },
 
   async getPassport(): Promise<{ stamps: StampDef[]; recap: typeof RECAP }> {
-    return wait({ stamps: PASSPORT_STAMPS, recap: RECAP });
+    return wait(currentHouseholdId() === 'lee' ? { stamps: PASSPORT_STAMPS_LEE, recap: RECAP_LEE } : { stamps: PASSPORT_STAMPS, recap: RECAP });
   },
 
   /** Property-manager inquiry. The only promise is that the team follows up; no prices or terms are given. */
@@ -184,17 +277,19 @@ export const api = {
   },
 
   async getUpcomingVisits(): Promise<UpcomingVisit[]> {
-    return wait(DEMO_UPCOMING);
+    return wait(upcomingFor(currentHouseholdId()));
   },
 
   async getHomeFeed(petId: string): Promise<HomeFeed> {
     const base = DEMO_RINGS[petId] ?? DEMO_RINGS.bella;
+    const household = mine();
     const pet = household.pets.find((p) => p.id === petId) ?? household.pets[0];
+    const lee = currentHouseholdId() === 'lee';
     const done = DEMO_WEEK.filter((d) => d.done).length;
     return wait({
       dateLabel: 'Friday, Nov 27',
       rings: { learn: base.learn, care: base.care, play: playState[petId] ?? base.play },
-      cards: DEMO_CARDS[petId] ?? [],
+      cards: (DEMO_CARDS[petId] ?? []).map((c) => withCompletedVisit(c)),
       week: DEMO_WEEK,
       weekSummary: `${done} of 5 care days this week`,
       recap: {
@@ -203,12 +298,13 @@ export const api = {
         subtitle: '3 new passport stamps · tap to watch',
       },
       unreadNotifications: true,
-      unreadChat: true,
+      unreadChat: chatStore.get().unread[currentHouseholdId()] > 0,
+      unreadChatCount: chatStore.get().unread[currentHouseholdId()],
     });
   },
 
   async getStories(): Promise<Story[]> {
-    return wait(DEMO_STORIES);
+    return wait(currentHouseholdId() === 'lee' ? DEMO_STORIES_LEE : DEMO_STORIES);
   },
 
   /** Adds minutes of play; returns the new ring value (0..1) and whether it just closed. */
@@ -220,7 +316,7 @@ export const api = {
   },
 
   async checkCoverage(zip: string): Promise<CoverageResult> {
-    const city = DEMO_ZIPS[zip];
+    const city = coverageCity(zip);
     return wait(city ? { covered: true, city } : { covered: false });
   },
 

@@ -86,3 +86,53 @@ export const PRO_PROFILE = { id: 'Pro A-07', route: 'Austin south route', hours:
 export const PRO_SCHEDULE = [
   ['Mon', 5], ['Tue', 6], ['Wed', 4], ['Thu', 6], ['Fri', 5],
 ] as [string, number][];
+
+/* --------------------------- Trainer and vet days --------------------------- */
+
+/** A training session on the trainer's day. Trainers appear as an ID only. */
+export type TrainerSession = {
+  id: string;
+  time: string;
+  who: string;
+  image?: Pet['image'];
+  topic: string;
+  household?: 'rivera' | 'lee';
+  petName: string;
+  tags: string[];
+};
+export const TRAINER_SESSIONS: TrainerSession[] = [
+  { id: 'ts1', time: '10:45', who: 'Luna · Brooks household', petName: 'Luna', topic: 'Recall in the garden', tags: ['In session'] },
+  { id: 'ts2', time: '2:00', who: 'Bella · Rivera household', image: 'bella', household: 'rivera', petName: 'Bella', topic: 'Leash manners, session 3', tags: ['Pulls on the leash'] },
+  { id: 'ts3', time: '4:15', who: 'Scout · Nguyen household', image: 'scout', petName: 'Scout', topic: 'Settle on the mat', tags: ['Escape risk'] },
+];
+
+/** Lessons a trainer can assign as homework (from the care paths). */
+export const HOMEWORK_OPTIONS: { slug: string; title: string; meta: string }[] = [
+  { slug: 'stay', title: 'Stay', meta: '4 min · Everyday manners' },
+  { slug: 'loose-leash', title: 'Loose-leash walking', meta: '6 min · Everyday manners' },
+  { slug: 'crate-comfort', title: 'Crate comfort', meta: '4 min · New puppy basics' },
+  { slug: 'leave-it', title: 'Leave it', meta: '4 min · New puppy basics' },
+];
+
+/** A home vet visit on the independent licensed veterinarian's day. */
+export type VetVisit = {
+  id: string;
+  time: string;
+  who: string;
+  image?: Pet['image'];
+  petId?: string;
+  petName: string;
+  household?: 'rivera' | 'lee';
+  reason: string;
+};
+export const VET_VISITS: VetVisit[] = [
+  { id: 'vv1', time: '11:30', who: 'Bella · Rivera household', image: 'bella', petId: 'bella', petName: 'Bella', household: 'rivera', reason: 'Rabies due · puppy wellness' },
+  { id: 'vv2', time: '1:00', who: 'Mochi · Kim household', petName: 'Mochi', reason: 'Annual wellness exam' },
+  { id: 'vv3', time: '3:30', who: 'Pepper · Lee household', image: 'pepper', petId: 'pepper', petName: 'Pepper', household: 'lee', reason: 'Senior wellness check-in' },
+];
+
+export const VACCINE_OPTIONS = ['Rabies', 'DHPP', 'Bordetella', 'Leptospirosis'];
+/** The customer visit a Care Pro stop belongs to (only households with a demo account). */
+export const STOP_TO_CUSTOMER_VISIT: Record<string, { visitId: string; household: 'rivera' | 'lee'; petId: string }> = {
+  s2: { visitId: 'v_001', household: 'rivera', petId: 'bella' },
+};

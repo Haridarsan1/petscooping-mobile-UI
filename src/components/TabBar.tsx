@@ -1,9 +1,15 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import * as Haptics from 'expo-haptics';
+import { useT } from '../data/i18n';
 import { colors, fonts } from '../theme';
+import { spring } from '../theme/motion';
+import { useReduceMotion } from '../theme/useReduceMotion';
 
 export const TAB_BAR_HEIGHT = 84;
 
@@ -62,9 +68,31 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
   },
 };
 
+function Bounce({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const reduce = useReduceMotion();
+  const k = useSharedValue(1);
+  useEffect(() => {
+    if (on && !reduce) k.value = withSequence(withSpring(1.22, spring.snappy), withSpring(1, spring.bouncy));
+  }, [on, reduce, k]);
+  const st = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }));
+  return <Animated.View style={st}>{children}</Animated.View>;
+}
+
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const t = useT();
+  const reduce = useReduceMotion();
+  const [w, setW] = useState(0);
+  const count = state.routes.filter((r) => TABS[r.name]).length || 1;
+  const slot = w > 0 ? (w - 16) / count : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    const target = 8 + slot * state.index + slot / 2 - 14;
+    x.value = reduce || x.value === 0 ? target : withSpring(target, spring.gentle);
+  }, [state.index, slot, reduce, x]);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View style={styles.bar} accessibilityRole="tablist">
+    <View style={styles.bar} accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {slot > 0 ? <Animated.View pointerEvents="none" style={[styles.slider, slide]} /> : null}
       {state.routes.map((route, i) => {
         const def = TABS[route.name];
         if (!def) return null;
@@ -79,13 +107,12 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             key={route.key}
             onPress={onPress}
             accessibilityRole="tab"
-            accessibilityLabel={def.label}
+            accessibilityLabel={t(def.label)}
             accessibilityState={{ selected: focused }}
             style={styles.item}
           >
-            {focused ? <View style={styles.indicator} /> : null}
-            <def.Icon color={color} active={focused} />
-            <Text style={[styles.label, { color, fontFamily: focused ? fonts.bodyXBold : fonts.bodyBold }]}>{def.label}</Text>
+            <Bounce on={focused}><def.Icon color={color} active={focused} /></Bounce>
+            <Text style={[styles.label, { color, fontFamily: focused ? fonts.bodyXBold : fonts.bodyBold }]}>{t(def.label)}</Text>
           </Pressable>
         );
       })}
@@ -105,6 +132,7 @@ const styles = StyleSheet.create({
     paddingBottom: 22,
   },
   item: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  indicator: { position: 'absolute', top: -8, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coral },
+  slider: { position: 'absolute', top: 0, left: 0, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },
+  indicatorUnused: { position: 'absolute', top: -8, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },
   label: { fontSize: 11 },
 });

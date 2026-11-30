@@ -18,9 +18,9 @@ import { useReduceMotion } from '../theme/useReduceMotion';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 const RINGS = [
-  { key: 'learn', r: 58, track: '#FBE9EC', color: colors.coral, delay: 0 },
-  { key: 'care', r: 44, track: '#E4EEE5', color: colors.sage, delay: 150 },
-  { key: 'play', r: 30, track: '#FDF0D2', color: colors.gold, delay: 300 },
+  { key: 'learn', r: 58, track: colors.pinkTint, color: colors.coral, delay: 0 },
+  { key: 'care', r: 44, track: colors.sageLight, color: colors.sage, delay: 150 },
+  { key: 'play', r: 30, track: colors.goldTint, color: colors.gold, delay: 300 },
 ] as const;
 
 function Ring({ r, track, color, delay, value }: { r: number; track: string; color: string; delay: number; value: number }) {
@@ -44,8 +44,7 @@ function Ring({ r, track, color, delay, value }: { r: number; track: string; col
         strokeLinecap="round"
         strokeDasharray={c}
         animatedProps={props}
-        rotation={-90}
-        origin="66, 66"
+        transform="rotate(-90 66 66)"
       />
     </>
   );
@@ -59,10 +58,12 @@ type Props = {
   accessibilityLabel: string;
   /** increment to bump the centre photo and fire the paw burst */
   burstKey?: number;
+  /** increment when a ring closes: a soft glow pulses behind the rings */
+  glowKey?: number;
 };
 
 /** Three concentric progress rings (Learn / Care / Play) with the pet photo in the middle. */
-export function CareRings({ learn, care, play, image, accessibilityLabel, burstKey = 0 }: Props) {
+export function CareRings({ learn, care, play, image, accessibilityLabel, burstKey = 0, glowKey = 0 }: Props) {
   const reduce = useReduceMotion();
   const values = { learn, care, play };
   const bump = useSharedValue(1);
@@ -77,9 +78,16 @@ export function CareRings({ learn, care, play, image, accessibilityLabel, burstK
   }, [burstKey, reduce, bump]);
 
   const photo = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    if (glowKey === 0 || reduce) return;
+    glow.value = withSequence(withTiming(1, { duration: 450 }), withTiming(0, { duration: 1000 }));
+  }, [glowKey, reduce, glow]);
+  const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value * 0.7, transform: [{ scale: 1 + glow.value * 0.16 }] }));
 
   return (
     <View style={styles.box} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
+      <Animated.View pointerEvents="none" style={[styles.glow, glowStyle]} />
       <Svg width={132} height={132} viewBox="0 0 132 132">
         {RINGS.map((rg) => (
           <Ring key={rg.key} r={rg.r} track={rg.track} color={rg.color} delay={rg.delay} value={values[rg.key]} />
@@ -95,6 +103,7 @@ export function CareRings({ learn, care, play, image, accessibilityLabel, burstK
 
 const styles = StyleSheet.create({
   box: { width: 132, height: 132 },
+  glow: { position: 'absolute', left: 4, top: 4, right: 4, bottom: 4, borderRadius: 66, backgroundColor: colors.gold },
   photo: { position: 'absolute', left: 48, top: 48, width: 36, height: 36 },
   img: { width: 36, height: 36, borderRadius: 18 },
 });

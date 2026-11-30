@@ -1,6 +1,8 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { StyleProp, StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
+import { comingSoon } from '../data/ui';
 import { colors, fonts } from '../theme';
 
 export type ButtonVariant = 'primary' | 'dark' | 'outline' | 'ghost' | 'tint' | 'black' | 'light';
@@ -22,13 +24,13 @@ type Props = {
 };
 
 const V: Record<ButtonVariant, { bg: string; pressed: string; fg: string; border?: string }> = {
-  primary: { bg: colors.coral, pressed: colors.coralPressed, fg: '#FFFFFF' },
-  dark: { bg: colors.charcoal, pressed: '#3A3A3F', fg: '#FFFFFF' },
+  primary: { bg: colors.coralFill, pressed: '#A73048', fg: '#FFFFFF' },
+  dark: { bg: colors.inverse, pressed: '#3A3A3F', fg: '#FFFFFF' },
   black: { bg: '#000000', pressed: '#222222', fg: '#FFFFFF' },
   light: { bg: colors.white, pressed: colors.surface, fg: colors.charcoal, border: colors.borderStrong },
   outline: { bg: 'transparent', pressed: colors.surface, fg: colors.charcoal, border: colors.charcoal },
   ghost: { bg: 'transparent', pressed: colors.surface, fg: colors.text2 },
-  tint: { bg: colors.goldTint, pressed: '#F7EBC4', fg: colors.goldDark },
+  tint: { bg: colors.goldTint, pressed: colors.surface, fg: colors.goldDark },
 };
 
 export function Button({
@@ -42,10 +44,8 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      onPress={() => {
-        if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        onPress?.();
-      }}
+      haptic={haptic ? 'tap' : 'none'}
+      onPress={() => (onPress ?? comingSoon)()}
       style={({ pressed }) => [
         styles.base,
         {

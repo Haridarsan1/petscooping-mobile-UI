@@ -1,14 +1,20 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { Text } from '../src/components/ScaledText';
 import Animated, { FadeInDown, FadeInUp, LinearTransition, SlideOutLeft, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { BackButton } from '../src/components/BackButton';
+import { SwipeRow, swipeColors } from '../src/components/motion/SwipeRow';
 import { BottomSheet } from '../src/components/BottomSheet';
 import { Chip } from '../src/components/Chip';
 import { CheckIcon } from '../src/components/Icons';
 import { Switch } from '../src/components/Switch';
-import { NOTIFS, NOTIF_PREFS, Notif, NotifKind } from '../src/data/appContent';
+import { HOUSEHOLD_PETS } from '../src/data/accounts';
+import { useNotifsFor } from '../src/data/moments';
+import { useHouseholdId } from '../src/data/session';
+import { NOTIF_PREFS, Notif, NotifKind } from '../src/data/appContent';
 import { farewellStore, notifStore } from '../src/data/appState';
 import { go, useTopPad } from '../src/nav';
 import { colors, fonts, type } from '../src/theme';
@@ -24,10 +30,10 @@ const PATHS: Record<NotifKind, string> = {
   cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM9 21l1-2M14 21l1-2',
 };
 const TINT: Record<NotifKind, [string, string]> = {
-  van: [colors.charcoal, '#fff'], chat: [colors.pinkTint, colors.coralPressed], book: [colors.sageLight, colors.sageDark],
+  van: [colors.inverse, '#fff'], chat: [colors.pinkTint, colors.coralPressed], book: [colors.sageLight, colors.sageDark],
   shield: [colors.goldTint, colors.goldDark], star: [colors.goldTint, colors.goldDark], cloud: [colors.surface, colors.text2],
 };
-type Filter = 'all' | 'unread' | 'bella' | 'milo';
+type Filter = string;
 
 export default function Notifications() {
   const top = useTopPad();
@@ -35,15 +41,19 @@ export default function Notifications() {
   const { read, gone, prefs } = notifStore.use();
   const { pets: farewell } = farewellStore.use();
   const [filter, setFilter] = useState<Filter>('all');
+  const householdId = useHouseholdId();
+  const all = useNotifsFor(householdId);
+  const petChips: [Filter, string][] = HOUSEHOLD_PETS[householdId].map((id) => [id, id.charAt(0).toUpperCase() + id.slice(1)]);
   const [settings, setSettings] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   // Farewell mode: no reminders, recaps or celebrations for that pet.
-  const base = NOTIFS.filter((n) => !gone[n.id] && !(farewell[n.pet] && n.category !== 'visit' && n.category !== 'message'));
+  const base = all.filter((n) => !gone[n.id] && !(farewell[n.pet] && n.category !== 'visit' && n.category !== 'message'));
   const visible = base.filter((n) => filter === 'all' || (filter === 'unread' ? !read[n.id] : n.pet === filter));
   const unread = base.filter((n) => !read[n.id]).length;
   const groups = (['Today', 'Earlier'] as const).map((g) => ({ label: g, items: visible.filter((n) => n.group === g) })).filter((g) => g.items.length);
 
-  const markAll = () => notifStore.set({ read: Object.fromEntries(NOTIFS.map((n) => [n.id, true])) });
+  const markAll = () => notifStore.set({ read: Object.fromEntries(all.map((n) => [n.id, true])) });
 
   return (
     <View style={styles.root}>
@@ -66,9 +76,9 @@ export default function Notifications() {
           </Pressable>
         </View>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <View style={{ flexDirection: 'row', gap: 6, flexShrink: 1 }}>
-            {([['all', 'All'], ['unread', 'Unread'], ['bella', 'Bella'], ['milo', 'Milo']] as [Filter, string][]).map(([id, l]) => (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, flexShrink: 1 }}>
+            {([['all', 'All'], ['unread', 'Unread'], ...petChips] as [Filter, string][]).map(([id, l]) => (
               <Chip key={id} label={l} selected={filter === id} onPress={() => setFilter(id)} style={{ paddingHorizontal: 12 }} />
             ))}
           </View>
@@ -80,9 +90,15 @@ export default function Notifications() {
         {groups.map((g) => (
           <View key={g.label} style={{ gap: 10 }}>
             <Text style={styles.group}>{g.label}</Text>
-            {g.items.map((n, i) => (
+            {(g.label === 'Earlier' && !expanded && g.items.length > 2 ? g.items.slice(0, 1) : g.items).map((n, i) => (
               <Row key={n.id} n={n} i={i} isRead={!!read[n.id]} reduce={reduce} />
             ))}
+            {g.label === 'Earlier' && g.items.length > 2 ? (
+              <Pressable accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer earlier updates' : `Show ${g.items.length - 1} more earlier updates`} onPress={() => setExpanded((e) => !e)} style={styles.stack}>
+                {!expanded ? <><View style={[styles.layer, { left: 12, right: 12, top: 0 }]} /><View style={[styles.layer, { left: 24, right: 24, top: 6, opacity: 0.6 }]} /></> : null}
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>{expanded ? 'Show fewer' : `+ ${g.items.length - 1} more earlier`}</Text>
+              </Pressable>
+            ) : null}
           </View>
         ))}
 
@@ -96,7 +112,7 @@ export default function Notifications() {
       </ScrollView>
 
       <BottomSheet visible={settings} onClose={() => setSettings(false)} title="What should we tell you?">
-        <View style={{ backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 14 }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: 14 }}>
           {NOTIF_PREFS.map(([k, label, note], i) => (
             <View key={k} style={[styles.prefRow, i < NOTIF_PREFS.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null]}>
               <View style={{ flex: 1, gap: 1 }}>
@@ -125,8 +141,12 @@ function Row({ n, i, isRead, reduce }: { n: Notif; i: number; isRead: boolean; r
       entering={reduce ? undefined : FadeInDown.duration(450).delay(50 + i * 60)}
       exiting={reduce ? undefined : SlideOutLeft.duration(300)}
       layout={reduce ? undefined : LinearTransition.duration(300)}
-      style={[styles.item, { backgroundColor: isRead ? colors.surface : '#fff' }]}
     >
+    <SwipeRow
+      left={{ label: 'Mark read', color: swipeColors.read, onAction: () => notifStore.set((s) => ({ read: { ...s.read, [n.id]: true } })) }}
+      right={{ label: 'Dismiss', color: swipeColors.dismiss, onAction: () => notifStore.set((s) => ({ gone: { ...s.gone, [n.id]: true } })) }}
+    >
+    <View style={[styles.item, { backgroundColor: isRead ? colors.surface : colors.card }]}>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${isRead ? '' : 'Unread. '}${n.title}. ${n.body}. ${n.time}`}
@@ -147,7 +167,7 @@ function Row({ n, i, isRead, reduce }: { n: Notif; i: number; isRead: boolean; r
         </View>
       </Pressable>
       <View style={{ alignItems: 'center', gap: 4 }}>
-        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.coral, transform: [{ scale: isRead ? 0 : 1 }] }} />
+        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.coralFill, transform: [{ scale: isRead ? 0 : 1 }] }} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Dismiss: ${n.title}`}
@@ -157,14 +177,18 @@ function Row({ n, i, isRead, reduce }: { n: Notif; i: number; isRead: boolean; r
           <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#7E7B86" strokeWidth={2.4} strokeLinecap="round"><Path d="M6 6l12 12M18 6L6 18" /></Svg>
         </Pressable>
       </View>
+    </View>
+    </SwipeRow>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  count: { backgroundColor: colors.coral, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 },
-  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  count: { backgroundColor: colors.coralFill, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  stack: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 10, paddingTop: 12 },
+  layer: { position: 'absolute', height: 10, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderTopWidth: 0, borderColor: colors.border },
   group: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3, paddingTop: 4 },
   item: { flexDirection: 'row', gap: 4, alignItems: 'flex-start', borderRadius: 20, paddingVertical: 8, paddingLeft: 14, paddingRight: 2, paddingTop: 14 },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

@@ -1,9 +1,20 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScreenSkeleton } from '../../../src/components/ScreenSkeleton';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../../src/components/motion/AnimatedPressable';
+import { Text } from '../../../src/components/ScaledText';
 import Animated, { FadeInDown, useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
+import { withAccountKey } from '../../../src/components/withAccountKey';
+import { TrainerToday, VetToday } from '../../../src/components/pro/RoleDays';
+import { useAccount } from '../../../src/data/session';
+import { reorderStop, useSchedule } from '../../../src/data/schedule';
+import { ProgressRing } from '../../../src/components/motion/ProgressRing';
+import { announce } from '../../../src/a11y';
+import { startDay } from '../../../src/data/proOps';
+import { DayStart, DaySummary, DirectionsButton } from '../../../src/components/pro/DayParts';
 import { api } from '../../../src/data/api';
 import { petImages } from '../../../src/data/images';
 import { proStore, stopStatuses } from '../../../src/data/proStore';
@@ -16,19 +27,33 @@ import { useReduceMotion } from '../../../src/theme/useReduceMotion';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PINS: [number, number][] = [[30, 40], [80, 92], [200, 66], [290, 40], [330, 92]];
 
-export default function StaffToday() {
+export default withAccountKey(ProHome);
+
+function ProHome() {
+  const role = useAccount()?.role;
+  if (role === 'trainer') return <TrainerToday />;
+  if (role === 'vet') return <VetToday />;
+  return <StaffToday />;
+}
+
+function StaffToday() {
+  const me = useAccount();
   const top = useTopPad(4);
   const reduce = useReduceMotion();
-  const data = useApi(() => api.getRoute(), []);
-  const { onRoute, completed } = proStore.use();
+  const sched = useSchedule();
+  const data = useApi(() => api.getRoute(), [sched.visits]);
+  const { onRoute, completed: pc } = proStore.use();
   const march = useLoop(900, 0);
   const dash = useAnimatedProps(() => ({ strokeDashoffset: -24 * march.value }));
   const beat = useLoop(1400, 0);
   const beatStyle = useAnimatedStyle(() => ({ opacity: 0.7 * (1 - beat.value), transform: [{ scale: 1 + beat.value }] }));
-  if (!data) return <View style={styles.root} accessibilityLabel="Loading" />;
+  if (!data) return <ScreenSkeleton />;
 
-  const status = stopStatuses(completed);
+  const completed = { ...pc, ...Object.fromEntries(sched.visits.filter((v) => v.status === 'done').map((v) => [v.id, true])) };
+  const status = stopStatuses(completed, data.stops);
   const remaining = data.stops.filter((s) => status[s.id] !== 'done').length;
+  const nextStop = data.stops.find((s) => status[s.id] === 'next');
+  const upcomingIds = data.stops.filter((s) => status[s.id] !== 'done').map((s) => s.id);
 
   return (
     <View style={styles.root}>
@@ -41,11 +66,23 @@ export default function StaffToday() {
             </View>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Fri, Nov 27</Text>
           </View>
-          <View style={{ gap: 4 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{data.stops.length} visits today</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>
-              {data.profile.route} · {data.profile.hours} · {remaining} to go
-            </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <View style={{ backgroundColor: colors.card, borderRadius: 999 }}>
+              <ProgressRing value={data.stops.length - remaining} total={data.stops.length} size={84} stroke={9} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{data.stops.length} visits today</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>
+                {data.profile.route} · {data.profile.hours} · {remaining} to go
+              </Text>
+              {nextStop ? (
+                <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>
+                  Next: {nextStop.time}{nextStop.eta ? ` · ${nextStop.eta}` : ''}
+                </Text>
+              ) : (
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>Route complete</Text>
+              )}
+            </View>
           </View>
           <View style={styles.map} accessible accessibilityLabel={`Route map with ${data.stops.length} stops`}>
             <Svg viewBox="0 0 350 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
@@ -54,7 +91,7 @@ export default function StaffToday() {
               </G>
               <AnimatedPath d="M30 40H80V92H200V40H290V92H330" fill="none" stroke={colors.pink} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="8 10" animatedProps={reduce ? undefined : dash} />
               <G>
-                {PINS.map(([x, y], i) => {
+                {PINS.slice(0, data.stops.length).map(([x, y], i) => {
                   const st = status[data.stops[i].id];
                   const fill = st === 'done' ? colors.sage : st === 'next' ? colors.coral : '#fff';
                   return (
@@ -67,23 +104,13 @@ export default function StaffToday() {
               </G>
             </Svg>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: onRoute }}
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); proStore.set({ onRoute: !onRoute }); }}
-            style={[styles.start, { backgroundColor: onRoute ? colors.sage : colors.coral }]}
-          >
-            {onRoute ? (
-              <View style={{ width: 10, height: 10 }}>
-                {reduce ? null : <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 5, backgroundColor: '#fff' }, beatStyle]} />}
-                <View style={[StyleSheet.absoluteFill, { borderRadius: 5, backgroundColor: '#fff' }]} />
-              </View>
-            ) : null}
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{onRoute ? 'On route · customers notified' : 'Start route'}</Text>
-          </Pressable>
+          <View accessibilityRole="text" style={[styles.start, { backgroundColor: onRoute ? colors.sage : colors.text2 }]}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{onRoute ? 'On route · customers notified' : 'Not started · see start of day below'}</Text>
+          </View>
         </View>
 
         <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 10 }}>
+          <DayStart kind="pro" proId={me?.id ?? 'pro-a07'} label="Start route" onStart={() => startDay(me?.id ?? 'pro-a07')} />
           {data.stops.map((s, i) => {
             const st = status[s.id];
             const isNext = st === 'next';
@@ -106,9 +133,9 @@ export default function StaffToday() {
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                       <Text style={{ flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{s.service}</Text>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{s.time}</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.charcoal }}>{s.time}</Text>
                     </View>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{s.who}</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>{s.who}</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -123,14 +150,38 @@ export default function StaffToday() {
                     </View>
                   ))}
                 </View>
+                <DirectionsButton household={s.household} />
+                {st !== 'done' && upcomingIds.length > 1 ? (
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Move ${s.service} earlier`}
+                      disabled={upcomingIds[0] === s.id}
+                      onPress={() => { reorderStop(s.id, -1); announce(`${s.service} moved earlier`); }}
+                      style={[styles.move, upcomingIds[0] === s.id && { opacity: 0.4 }]}
+                    >
+                      <Text style={styles.moveText}>Earlier ↑</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Move ${s.service} later`}
+                      disabled={upcomingIds[upcomingIds.length - 1] === s.id}
+                      onPress={() => { reorderStop(s.id, 1); announce(`${s.service} moved later`); }}
+                      style={[styles.move, upcomingIds[upcomingIds.length - 1] === s.id && { opacity: 0.4 }]}
+                    >
+                      <Text style={styles.moveText}>Later ↓</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
                 {isNext ? (
                   <Pressable accessibilityRole="button" accessibilityLabel={`Open visit: ${s.service}, ${s.who}`} onPress={() => go(`/pro/visit/${s.id}`)} style={styles.open}>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>Open visit</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: '#fff' }}>Open visit</Text>
                   </Pressable>
                 ) : null}
               </Animated.View>
             );
           })}
+          <DaySummary proId={me?.id ?? 'pro-a07'} />
           {remaining === 0 ? (
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark, textAlign: 'center', paddingVertical: 12 }}>All visits done. Thank you for today.</Text>
           ) : null}
@@ -142,12 +193,14 @@ export default function StaffToday() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
-  head: { backgroundColor: colors.charcoal, paddingHorizontal: 20, paddingBottom: 20, gap: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  pro: { backgroundColor: colors.coral, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  head: { backgroundColor: colors.inverse, paddingHorizontal: 20, paddingBottom: 20, gap: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  pro: { backgroundColor: colors.coralFill, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   map: { height: 120, borderRadius: 18, backgroundColor: '#2E2E33', overflow: 'hidden' },
   start: { height: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  card: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 14, gap: 10, borderWidth: 2 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, borderWidth: 2 },
   thumb: { width: 52, height: 52, borderRadius: 16 },
   chip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  open: { height: 52, borderRadius: 16, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  move: { flex: 1, minHeight: 44, borderRadius: 14, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  moveText: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
+  open: { height: 60, borderRadius: 16, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
 });

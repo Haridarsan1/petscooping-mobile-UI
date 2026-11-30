@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../src/components/ScaledText';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { BackButton } from '../../../src/components/BackButton';
+import { QuietMotion } from '../../../src/components/motion/QuietMotion';
 import { Button } from '../../../src/components/Button';
 import { CheckIcon } from '../../../src/components/Icons';
 import { FAREWELL } from '../../../src/data/appContent';
+import { CASE_STEPS, useCases } from '../../../src/data/caseStore';
 import { setFarewell } from '../../../src/data/appState';
 import { petImages } from '../../../src/data/images';
 import { go, useTopPad } from '../../../src/nav';
@@ -18,10 +21,19 @@ import { useReduceMotion } from '../../../src/theme/useReduceMotion';
  * The pet here is the design's "Pepper" demo scenario regardless of the route id.
  */
 export default function Farewell() {
+  return (
+    <QuietMotion>
+      <FarewellScreen />
+    </QuietMotion>
+  );
+}
+
+function FarewellScreen() {
   const top = useTopPad();
   const reduce = useReduceMotion();
   const [stage, setStage] = useState<0 | 1 | 2>(0);
   const [callback, setCallback] = useState(false);
+  const planCase = useCases().find((c) => c.petId === 'pepper');
   const soft = (delay: number) => (reduce ? undefined : FadeInDown.duration(1200).delay(delay));
 
   return (
@@ -109,6 +121,24 @@ export default function Farewell() {
             </View>
           </Animated.View>
 
+          {planCase ? (
+            <Animated.View entering={soft(1300)} style={[styles.card, { gap: 8 }]} accessibilityLabel="Pepper’s care plan, updated by your Care Coordinator">
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Where things are</Text>
+              {CASE_STEPS.map((s) => {
+                const on = !!planCase.done[s.id];
+                return (
+                  <View key={s.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }} accessible accessibilityLabel={`${s.label}: ${on ? 'done' : 'not yet'}`}>
+                    <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? colors.sage : colors.borderStrong, backgroundColor: on ? colors.sageLight : colors.card, alignItems: 'center', justifyContent: 'center' }}>
+                      {on ? <CheckIcon size={11} color={colors.sageDark} strokeWidth={3.2} /> : null}
+                    </View>
+                    <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19, color: on ? colors.charcoal : colors.text3 }}>{on ? s.owner : s.label}</Text>
+                  </View>
+                );
+              })}
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Take all the time you need. Nothing changes without you.</Text>
+            </Animated.View>
+          ) : null}
+
           <Animated.View entering={soft(1400)} style={[styles.card, { flexDirection: 'row', gap: 14, alignItems: 'center' }]}>
             <Image
               source={petImages.pepper}
@@ -138,7 +168,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   demoTag: { position: 'absolute', right: 16, top: 60, backgroundColor: 'rgba(243,239,233,.92)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   sheet: { marginTop: -28, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 24, paddingHorizontal: 22, gap: 16 },
-  card: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
   cc: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   num: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },

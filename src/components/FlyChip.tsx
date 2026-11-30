@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from './ScaledText';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors, fonts } from '../theme';
 
@@ -33,6 +34,6 @@ export function FlyChip({ label, from, to, onDone }: Props) {
 }
 
 const styles = StyleSheet.create({
-  chip: { position: 'absolute', left: 0, top: 0, zIndex: 60, backgroundColor: colors.coral, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  chip: { position: 'absolute', left: 0, top: 0, zIndex: 60, backgroundColor: colors.coralFill, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   txt: { fontFamily: fonts.bodyXBold, fontSize: 12.5, color: '#fff' },
 });

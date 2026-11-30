@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeIn, FadeInDown, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
@@ -25,7 +28,7 @@ export default function BodyLanguage() {
   const top = useTopPad();
   const data = useApi<{ parts: BodyPart[]; quiz: SwipeQuizCard[] }>(() => api.getBodyLanguage(), []);
   const [tab, setTab] = useState<'explore' | 'quiz'>('explore');
-  if (!data) return <View style={styles.root} accessibilityLabel="Loading" />;
+  if (!data) return <ScreenSkeleton variant="detail" />;
 
   return (
     <View style={styles.root}>
@@ -35,7 +38,7 @@ export default function BodyLanguage() {
           {(['explore', 'quiz'] as const).map((t) => {
             const on = tab === t;
             return (
-              <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(t)} style={[styles.tab, on ? { backgroundColor: '#fff' } : null]}>
+              <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(t)} style={[styles.tab, on ? { backgroundColor: colors.card } : null]}>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.charcoal : colors.text3 }}>{t === 'explore' ? '1 · Explore' : '2 · Swipe quiz'}</Text>
               </Pressable>
             );
@@ -75,7 +78,7 @@ function Explore({ parts, onQuiz }: { parts: BodyPart[]; onQuiz: () => void }) {
           <Pressable accessibilityRole="button" accessibilityState={{ selected: calm }} onPress={() => { setCalm(true); setSwap(swap + 1); }} style={[styles.moodBtn, calm ? { backgroundColor: colors.sage } : null]}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: calm ? '#fff' : colors.text2 }}>Relaxed</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: !calm }} onPress={() => { setCalm(false); setSwap(swap + 1); }} style={[styles.moodBtn, !calm ? { backgroundColor: colors.coral } : null]}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: !calm }} onPress={() => { setCalm(false); setSwap(swap + 1); }} style={[styles.moodBtn, !calm ? { backgroundColor: colors.coralFill } : null]}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: !calm ? '#fff' : colors.text2 }}>Stressed</Text>
           </Pressable>
         </View>
@@ -230,11 +233,11 @@ const styles = StyleSheet.create({
   tabs: { flex: 1, flexDirection: 'row', backgroundColor: colors.border, borderRadius: 14, padding: 4 },
   tab: { flex: 1, height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   hint: { position: 'absolute', left: 14, bottom: 12, backgroundColor: 'rgba(35,35,38,.75)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  mood: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 16, padding: 4 },
+  mood: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 16, padding: 4 },
   moodBtn: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  info: { backgroundColor: '#fff', borderRadius: radius.xl, padding: 16, gap: 8 },
-  swipeCard: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 18, backgroundColor: '#fff', borderRadius: 28, padding: 14, gap: 10 },
-  label: { position: 'absolute', top: 26, borderWidth: 3, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: 'rgba(255,255,255,.9)' },
+  info: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
+  swipeCard: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 18, backgroundColor: colors.card, borderRadius: 28, padding: 14, gap: 10 },
+  label: { position: 'absolute', top: 26, borderWidth: 3, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.overlay },
   verdict: { marginTop: 'auto', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 4 },
-  circleBtn: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  circleBtn: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,0 +1,31 @@
+import { DEFAULT_PLAN_TOTAL } from '../pricing';
+import type { AccountId } from './accounts';
+
+/** The guided tour: about ten stops, each on a route, optionally pointing at a target element. */
+export type TourStep = {
+  id: string;
+  route: string;
+  /** id passed to useTourTarget on the screen; omitted means a centred card */
+  target?: string;
+  /** demo account the stop runs as; the tour switches to it through session.switchAccount */
+  account?: AccountId;
+  title: string;
+  body: string;
+};
+
+export const TOUR_STEPS: TourStep[] = [
+  { id: 'welcome', route: '/welcome', title: 'Welcome to PawKeep', body: 'A pet-care app: services at home, lessons, and a photo report after every visit. All data and prices here are a demonstration.' },
+  { id: 'home', route: '/', account: 'maya', target: 'home-rings', title: 'Home: care rings', body: 'Tap the rings to log play. Long-press a pet for quick actions. Light, Dark or System appearance is in Profile. Stories above share tips and wins. Rest days count, so streaks never punish.' },
+  { id: 'services', route: '/services', account: 'maya', target: 'services-plan', title: 'Services hub', body: 'Every service in one place. The plan pill updates live. Demonstration pricing.' },
+  { id: 'detail', route: '/services/yard', account: 'maya', target: 'add-to-plan', title: 'Add a service', body: 'Pick an option and pets, then Add to plan. Try it: the total changes everywhere.' },
+  { id: 'plan', route: '/plan', account: 'maya', target: 'plan-total', title: 'Your plan', body: `One pricing engine feeds every screen. The default demo plan totals $${DEFAULT_PLAN_TOTAL} a month.` },
+  { id: 'checkout', route: '/checkout', account: 'maya', target: 'checkout-footer', title: 'Checkout stays honest', body: 'Payment is never shown as successful here. After Pay, the app says “pending” until a backend confirms.' },
+  { id: 'lesson', route: '/care/lesson/sit', account: 'maya', target: 'lesson-demo', title: 'Care lessons', body: 'Short animated lessons with a quick check and hold-to-log practice. Every animation has a still fallback.' },
+  { id: 'visit', route: '/visits/v_001', account: 'maya', target: 'visit-steps', title: 'Live visit', body: 'Track the visit and see the report card. Use “simulate next update” to move it along.' },
+  { id: 'passport', route: '/passport', account: 'maya', target: 'passport-recap', title: 'Passport and recap', body: 'Stamps are earned by care and lessons. The monthly recap tells the story.' },
+  { id: 'visits', route: '/visits', account: 'maya', title: 'Visits', body: 'A calendar with every visit, upcoming and past. Swipe a visit: left to skip, right to reschedule (buttons work too). Either becomes “pending confirmation”, and past visits open their report card.' },
+  { id: 'staff', route: '/pro', account: 'pro-a07', title: 'Care Pro', body: 'Switched to Care Pro A-07: a route progress ring, reorder stops, hold to check in, quick messages, directions, earnings and an end-of-day summary. Trainers and independent vets have their own days.' },
+  { id: 'schedule', route: '/admin/schedule', account: 'admin', title: 'Ops: schedule', body: 'Drag a visit to another Pro or day (Undo appears after). Press ⌘K or Ctrl+K anywhere in Ops to search. The Pro’s route and the customer’s visit time change, and the customer gets one notification.' },
+  { id: 'customer', route: '/admin/customers/rivera', account: 'admin', title: 'Ops: one customer page', body: 'Members, pets, plan, visits, chat, issues, notes and a timeline of everything that happened, including moments from other roles.' },
+  { id: 'reports', route: '/admin/reports', account: 'admin', title: 'Ops: reports', body: 'Figures computed from the demo schedule. Every number is labelled Demo data. Use Switch account or the scenarios in the presenter panel to see more.' },
+];

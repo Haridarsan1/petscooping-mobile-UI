@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { Text } from '../src/components/ScaledText';
 import Animated, {
   Easing,
   FadeIn,
@@ -31,6 +33,7 @@ import { DEMO_PRICING_NOTE, quotePlan } from '../src/pricing';
 import { go, useTopPad } from '../src/nav';
 import { colors, fonts, radius, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
+import { useTourTarget } from '../src/components/demo/useTourTarget';
 
 const BAR_LABELS = ['Address', 'Access', 'Visit', 'Pay'];
 
@@ -53,6 +56,7 @@ export default function Checkout() {
   const [winId, setWinId] = useState<'am' | 'pm'>('am');
   const [agreed, setAgreed] = useState(false);
   const [wallet, setWallet] = useState<'closed' | 'idle' | 'busy'>('closed');
+  const tourFooter = useTourTarget('checkout-footer');
   const [pending, setPending] = useState<string | null>(null);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
@@ -109,7 +113,7 @@ export default function Checkout() {
         </View>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {BAR_LABELS.map((l, i) => (
-            <View key={l} accessibilityLabel={`${l}${i <= step ? ', reached' : ''}`} style={{ flex: 1, height: 6, borderRadius: 6, backgroundColor: i <= step ? colors.coral : colors.border }} />
+            <View key={l} accessibilityLabel={`${l}${i <= step ? ', reached' : ''}`} style={{ flex: 1, height: 6, borderRadius: 6, backgroundColor: i <= step ? colors.coralFill : colors.border }} />
           ))}
         </View>
       </View>
@@ -194,7 +198,7 @@ export default function Checkout() {
                       accessibilityLabel={d.label}
                       accessibilityState={{ selected: on }}
                       onPress={() => { setDayId(d.id); Haptics.selectionAsync().catch(() => {}); }}
-                      style={[styles.dayBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.charcoal : '#fff', transform: [{ translateY: on ? -3 : 0 }] }]}
+                      style={[styles.dayBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, transform: [{ translateY: on ? -3 : 0 }] }]}
                     >
                       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: on ? '#fff' : colors.charcoal }}>{d.dow}</Text>
                       <Text style={{ fontFamily: fonts.heading, fontSize: 20, color: on ? '#fff' : colors.charcoal }}>{d.num}</Text>
@@ -213,7 +217,7 @@ export default function Checkout() {
                       accessibilityLabel={`${w.label}, ${w.time}`}
                       accessibilityState={{ selected: on }}
                       onPress={() => setWinId(w.id)}
-                      style={[styles.winBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.charcoal : '#fff' }]}
+                      style={[styles.winBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card }]}
                     >
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: on ? '#fff' : colors.charcoal }}>{w.label}</Text>
                       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: on ? '#fff' : colors.charcoal, opacity: 0.8 }}>{w.time}</Text>
@@ -256,7 +260,7 @@ export default function Checkout() {
                 onPress={() => setAgreed(!agreed)}
                 style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', minHeight: 44 }}
               >
-                <View style={[styles.check, { borderColor: agreed ? colors.sage : colors.borderStrong, backgroundColor: agreed ? colors.sage : '#fff' }]}>
+                <View style={[styles.check, { borderColor: agreed ? colors.sage : colors.borderStrong, backgroundColor: agreed ? colors.sage : colors.card }]}>
                   {agreed ? <CheckIcon size={14} color="#fff" strokeWidth={3.4} /> : null}
                 </View>
                 <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.charcoal }}>
@@ -268,7 +272,7 @@ export default function Checkout() {
         </Animated.View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View {...tourFooter} style={styles.footer}>
         {step < 3 ? (
           <Button
             label="Continue"
@@ -292,7 +296,7 @@ export default function Checkout() {
               </Pressable>
             </View>
             <View style={styles.cardRow}>
-              <View style={{ width: 48, height: 32, borderRadius: 6, backgroundColor: colors.charcoal }} />
+              <View style={{ width: 48, height: 32, borderRadius: 6, backgroundColor: colors.inverse }} />
               <View>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Card ending 4242</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Test card for demo</Text>
@@ -414,25 +418,25 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { position: 'absolute', left: 20, right: 20, gap: 12, zIndex: 2 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
-  input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: '#fff', paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
-  suggBox: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden' },
+  input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
+  suggBox: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden' },
   sugg: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
   map: { height: 150, borderRadius: 20, backgroundColor: '#EEEAE3', overflow: 'hidden' },
-  ripple: { position: 'absolute', left: 165, top: 62, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.coral },
-  coverage: { position: 'absolute', left: 12, bottom: 10, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  ripple: { position: 'absolute', left: 165, top: 62, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.coralFill },
+  coverage: { position: 'absolute', left: 12, bottom: 10, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   secure: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.sageLight, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
-  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: '#fff', borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, minHeight: 56 },
+  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: colors.card, borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, minHeight: 56 },
   dayBtn: { width: 60, height: 76, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
   winBtn: { flex: 1, height: 64, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  visitCard: { backgroundColor: '#fff', borderRadius: radius.lg, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' },
-  reviewBox: { backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
+  visitCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  reviewBox: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
   reviewLine: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border },
   check: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
   walletScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,.45)', justifyContent: 'flex-end', zIndex: 20 },
-  wallet: { margin: 8, backgroundColor: '#fff', borderRadius: 30, paddingTop: 18, paddingHorizontal: 20, paddingBottom: 22, gap: 12 },
+  wallet: { margin: 8, backgroundColor: colors.card, borderRadius: 30, paddingTop: 18, paddingHorizontal: 20, paddingBottom: 22, gap: 12 },
   cancel: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, justifyContent: 'center' },
   cardRow: { flexDirection: 'row', gap: 12, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12 },
   sandBox: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center' },
-  pendingCard: { width: '100%', backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
+  pendingCard: { width: '100%', backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
 });

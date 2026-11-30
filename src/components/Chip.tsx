@@ -1,12 +1,15 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
+import { Text } from './ScaledText';
 import { colors, fonts } from '../theme';
 
 type Props = {
   label: string;
   selected?: boolean;
   onPress?: () => void;
+  /** long-press (e.g. a context menu); the same action should exist as a visible button */
+  onLongPress?: () => void;
   left?: React.ReactNode;
   /** rounded rectangle (stage pickers) instead of a pill (pet switcher) */
   square?: boolean;
@@ -15,23 +18,23 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Chip({ label, selected, onPress, left, square, flex, height = 44, style }: Props) {
+export function Chip({ label, selected, onPress, onLongPress, left, square, flex, height = 44, style }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       accessibilityLabel={label}
-      onPress={() => {
-        Haptics.selectionAsync().catch(() => {});
-        onPress?.();
-      }}
+      haptic="select"
+      onPress={() => onPress?.()}
+      onLongPress={onLongPress}
+      delayLongPress={380}
       style={[
         styles.base,
         {
           height: Math.max(44, height),
           borderRadius: square ? 14 : 999,
           borderColor: selected ? colors.charcoal : colors.border,
-          backgroundColor: selected ? colors.charcoal : colors.white,
+          backgroundColor: selected ? colors.inverse : colors.white,
         },
         flex ? { flex: 1 } : null,
         style,

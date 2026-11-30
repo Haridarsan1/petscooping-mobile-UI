@@ -88,3 +88,51 @@ Put this in ONE shared pricing module with unit tests. Every screen reads from i
 - Farewell mode switches off celebrations, promotions and reminders for that pet.
 - Respect the device reduce-motion setting; every animation has a static fallback.
 - Streaks never punish: weekly rhythm, rest days count.
+
+## Demo mode (for the shared link)
+
+- `src/data/demoMode.ts`: `tourActive`, `tourStep`, `resetDemo()` (plan back to the $454 default, pets, play minutes, notifications, farewell, Care Pro day). Navigation helpers live in `src/data/demoActions.ts`.
+- Guided tour: `src/data/tourSteps.ts` (10 stops) + `src/components/demo/TourOverlay.tsx`. Screens opt in with `useTourTarget('id')`.
+- Presenter panel (web, wider than 1000 px) and the floating Demo menu (narrow screens, admin): `src/components/demo/`. Notes per route: `src/data/presenterNotes.ts`.
+- Sharing: `public/index.html` (title, Open Graph, Twitter, theme colour), `public/manifest.json`, `assets/og.png` (copy in `public/`). `scripts/postexport.js` makes the preview URL absolute on Vercel (or set `SITE_URL`).
+- `npx expo lint` created `eslint.config.js` and added eslint devDependencies on first run.
+
+## Demo accounts and roles
+
+No real auth, passwords, keys or network calls: signing in just picks a demo account (stored in `localStorage` on web, memory elsewhere).
+
+| Account | Role | Lands on |
+| --- | --- | --- |
+| maya | Owner, Rivera household (Bella, Milo) | `/` |
+| alex | Household member, Rivera: view plan, visits, lessons, chat | `/` |
+| ruth | Owner, Lee household (Pepper, senior beagle; farewell scenario) | `/` |
+| pro-a07 | Care Pro | `/pro` |
+| trainer-t01 | Trainer | `/pro` |
+| vet-v03 | Independent licensed vet | `/pro` |
+| coordinator | Admin: inbox, issues, farewell cases (pricing and service areas locked) | `/admin/inbox` |
+| admin | Operations, full panel | `/admin` |
+
+- `src/data/accounts.ts` (accounts, permissions), `permissions.ts` (`can`, route guard), `session.ts` (`signIn`, `signOut`, `switchAccount`, `lastAccountId`).
+- The guard runs in `src/components/RouteGuard.tsx` (mounted by `PhoneFrame`): signed out goes to `/sign-in` (`/welcome` stays public for the onboarding story and the tour); signed in, only that role's app.
+- Account switcher and sign-out confirmation are global sheets (`openSwitcher()`, `confirmSignOut()` from `src/data/ui.ts`). Switching shows a short transition (`SwitchTransition`).
+- Cross-role moments live in `src/data/moments.ts` and `src/data/chatStore.ts` (completed visit, vaccine record, homework, coordinator reply, storm mode). Each is covered by tests in `moments.test.ts`.
+- Text size is applied app-wide by `src/components/ScaledText.tsx`; screens import `Text` from there instead of `react-native`. Language lives in `src/data/i18n.ts` (English strings are the keys).
+- `resetDemo()` also signs everyone out and restores moments, chat and profile data.
+
+## Ops, Care Pro day, customer depth, clock and scenarios
+
+- **One schedule** (`src/data/schedule.ts`): every visit for every role (Care Pro routes, trainer and vet days, the admin calendar and dispatch board, the customer's visit list). `reassign()` moves a visit between Pros or days, checks the Pro can do the service (conflict otherwise) and sends the household one notification. Customer reschedule/skip are `requestChange()` and stay "pending confirmation".
+- **Admin pages**: `/admin/customers` (+ `[householdId]`), `/admin/schedule` (drag on web, Reassign sheet everywhere), `/admin/staff` (+ `[id]`), `/admin/areas` (ZIP grid, Add to coverage), `/admin/pricing` (draft only: `pricingDraft.ts` never touches `src/pricing`), `/admin/reports` (computed, labelled Demo data), `/admin/farewell` (case checklist shown on the owner's farewell screen).
+- **Care Pro day** (`proOps.ts`): supplies, start route (customers told), quick messages (post to the household chat as the Pro ID), directions (`directions.ts`, no maps API), offline queue and sync (toggle in the presenter panel / floating menu), end-of-day summary, weekly badges, demo earnings (`payouts.ts`, "not agreed terms").
+- **Customer depth**: `/visits`, `/wellness` (weekly check-in, no medical advice), pet weight chart and birthday/adoption card (`petFacts.ts`), one "Ask the account owner" sheet for every blocked action (creates a notification for the owner), emergency help sheet (not an emergency service).
+- **Demo clock** (`clockStore.ts`, `demoClock.ts`): starts 8:30 AM. Advance runs the world forward through the same stores. Three scenarios (`scenarios.ts`) switch accounts and use the clock.
+- **Polish**: skeleton loaders, error and empty states with a presenter toggle (`demoState.ts`), `Button` without an action shows a "Coming in the MVP" toast, paw-mark icon and splash.
+- **Audit**: `node scripts/audit-buttons.js` taps every control as every role and lists any that do nothing (needs puppeteer-core and Chrome).
+
+## Motion, dark mode and interaction layer (batch 7)
+- Tokens: `src/theme/tokens.ts` (light + dark pairs, tested), `motion.ts`, `elevation.ts`. On web colours are CSS variables, so Light / Dark / System (Profile, Pro Me, admin sidebar) switches instantly. On native the choice applies the next time the app opens.
+- Shared motion components live in `src/components/motion/` (AnimatedPressable, SwipeRow, PullToRefresh, CollapsingBar, FlipCard, PhotoViewer, HoldToConfirm, ProgressRing, CountUp, ScrollScale, QuietMotion …). Every one has a reduce-motion path. Farewell screens are wrapped in `QuietMotion`: no bounce, no haptics.
+- Customer: Home time tint + collapsing header + long-press pet menu; Visits swipe rows (skip / reschedule) + pull to refresh + photo viewer; Notifications swipe (mark read / dismiss) + earlier stack; Passport stamp flip; Services carousel scale; web hover tilt on service cards.
+- Care Pro: route progress ring, Earlier/Later reorder buttons (`reorderStop` in schedule.ts), hold-to-check-in (Enter key or screen-reader action confirms at once), spring checklist ticks, quick-message bubble, counted-up end-of-day numbers.
+- Admin: ⌘K / Ctrl+K command palette (permission aware), collapsible sidebar, schedule drag with lifted shadow and Undo toast, charts that grow in with tap-for-value tips.
+- Known limits: native haptics, gestures, blur and the theme-restart behaviour need a real phone; card-to-detail "shared element" transitions are not built (stack screens keep the standard slide); chart tooltips are tap/click, not hover.

@@ -28,6 +28,8 @@ import {
   visitDays,
   optionLabels,
   MAX_OPTION,
+  nextVisit,
+  WEEKDAYS,
 } from './services';
 
 describe('fromPrice', () => {
@@ -200,5 +202,36 @@ describe('visitDays', () => {
   });
   it('has a label for each option', () => {
     for (const id of ['yard', 'litter', 'groom', 'vet', 'train'] as const) expect(optionLabels(id)).toHaveLength(MAX_OPTION[id]);
+  });
+});
+
+describe('preferred weekday', () => {
+  const dow = (d: number) => new Date(2026, 11, d).getDay();
+  it('puts weekly visits on the chosen weekday and keeps the visit count', () => {
+    for (let p = 0; p < 7; p++) {
+      expect(visitDays('yard', 1, 2026, 12, p).every((d) => dow(d) === p)).toBe(true);
+      expect(visitDays('yard', 1, 2026, 12, p)).toHaveLength(4);
+      expect(visitDays('yard', 3, 2026, 12, p)).toHaveLength(12);
+      expect(visitDays('litter', 2, 2026, 12, p).every((d) => dow(d) === p)).toBe(true);
+      expect(visitDays('litter', 3, 2026, 12, p)).toHaveLength(8);
+      expect(visitDays('litter', 1, 2026, 12, p)).toHaveLength(2);
+    }
+  });
+  it('never changes the default schedule or non-weekly services', () => {
+    expect(visitDays('yard', 1)).toEqual(visitDays('yard', 1, 2026, 12, undefined));
+    expect(visitDays('groom', 1, 2026, 12, 2)).toEqual(visitDays('groom', 1));
+    expect(visitDays('vet', 1, 2026, 12, 2)).toEqual([12]);
+  });
+  it('does not touch the price', () => {
+    const base = { dogs: 1, cats: 1, yard: 1, litter: 2, groom: 1, vet: true, train: true } as const;
+    expect(quotePlan({ ...base, preferredDays: { yard: 5, litter: 0 } }).total).toBe(quotePlan(base).total);
+  });
+  it('finds the next visit from the demo date', () => {
+    expect(nextVisit('litter', 2)?.label).toBe('Thu, Dec 3');
+    expect(nextVisit('yard', 1, 5)?.label).toBe('Fri, Dec 4');
+    expect(nextVisit('yard', 1, 1)?.label).toBe('Mon, Nov 30');
+    expect(nextVisit('yard', 0)).toBeNull();
+    const tue = nextVisit('litter', 2, 2)!;
+    expect(WEEKDAYS[new Date(2026, tue.month - 1, tue.day).getDay()]).toBe('Tuesday');
   });
 });
