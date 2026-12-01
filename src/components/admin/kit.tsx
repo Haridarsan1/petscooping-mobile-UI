@@ -27,7 +27,7 @@ export function Pill({ text, tone = 'grey' }: { text: string; tone?: keyof typeo
   const [bg, fg] = TONES[tone];
   return (
     <View style={[s.pill, { backgroundColor: bg }]}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: fg }}>{text}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: fg }}>{text}</Text>
     </View>
   );
 }

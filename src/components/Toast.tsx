@@ -30,7 +30,7 @@ export function Toast({ id, message, actionLabel, onAction, onDismiss, durationM
   return (
     <Animated.View
       key={id}
-      entering={FadeInDown.duration(250)}
+      entering={FadeInDown.springify().damping(10).stiffness(170)}
       exiting={FadeOutDown.duration(200)}
       style={[styles.wrap, shadows.bar, { bottom }]}
       accessibilityRole="alert"
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  msg: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff', paddingVertical: 8 },
+  msg: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff', paddingVertical: 8 },
   action: { minHeight: 44, minWidth: 64, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
-  actionTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.pink },
+  actionTxt: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.pink },
 });

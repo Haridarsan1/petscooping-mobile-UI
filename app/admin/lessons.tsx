@@ -110,9 +110,9 @@ export default function AdminLessons() {
                 <OverlayPreview kind={cur} />
               </View>
               <View style={{ padding: 14, gap: 6 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 10.5, letterSpacing: 1, color: colors.coral }}>STEP {sel + 1} OF 4</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, color: colors.coral }}>STEP {sel + 1} OF 4</Text>
                 <Text style={{ fontFamily: fonts.heading, fontSize: 14, lineHeight: 18, color: colors.charcoal }}>{studio.titles[sel]}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text2 }}>{studio.captions[sel]}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17, color: colors.text2 }}>{studio.captions[sel]}</Text>
               </View>
             </View>
           </View>
@@ -184,7 +184,7 @@ function OverlayPreview({ kind }: { kind: Overlay }) {
       <View style={{ position: 'absolute', left: 8, right: 8, bottom: 10, flexDirection: 'row', gap: 5 }}>
         {['Sits', '“Yes!”', 'Treat'].map((l, i) => (
           <View key={l} style={{ flex: 1, alignItems: 'center', borderRadius: 999, paddingVertical: 6, backgroundColor: i === lit ? colors.coralFill : colors.overlay }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 10.5, color: i === lit ? '#fff' : colors.charcoal }}>{l}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: i === lit ? '#fff' : colors.charcoal }}>{l}</Text>
           </View>
         ))}
       </View>

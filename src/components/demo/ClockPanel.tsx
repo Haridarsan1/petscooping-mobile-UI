@@ -22,8 +22,8 @@ export function ClockPanel() {
         <Text style={s.next}>{info.next ? `Next: ${info.next.label}` : 'End of the demo day'}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}><Button label="Advance" height={44} fontSize={14} disabled={info.finished} onPress={advanceDay} /></View>
-        <View style={{ flex: 1 }}><Button label="Reset day" variant="outline" height={44} fontSize={14} onPress={resetDemoAndGo} /></View>
+        <View style={{ flex: 1 }}><Button label="Advance" height={44} fontSize={15} disabled={info.finished} onPress={advanceDay} /></View>
+        <View style={{ flex: 1 }}><Button label="Reset day" variant="outline" height={44} fontSize={15} onPress={resetDemoAndGo} /></View>
       </View>
       <Text style={s.label}>Scenarios</Text>
       {scenarioList.map((sc) => (
@@ -32,7 +32,7 @@ export function ClockPanel() {
             <Text style={s.scName}>{sc.name}</Text>
             <Text style={s.scBlurb}>{sc.blurb}</Text>
           </View>
-          <Button label={active === sc.id ? 'Restart' : 'Start'} variant="dark" height={44} fontSize={13} accessibilityLabel={`Start scenario: ${sc.name}`} onPress={() => startScenario(sc.id)} />
+          <Button label={active === sc.id ? 'Restart' : 'Start'} variant="dark" height={44} fontSize={14} accessibilityLabel={`Start scenario: ${sc.name}`} onPress={() => startScenario(sc.id)} />
         </View>
       ))}
     </View>
@@ -41,10 +41,10 @@ export function ClockPanel() {
 
 const s = StyleSheet.create({
   clock: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 12, gap: 2 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   time: { fontFamily: fonts.heading, fontSize: 24, color: colors.charcoal },
-  next: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 },
+  next: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   sc: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 10 },
-  scName: { fontFamily: fonts.bodyXBold, fontSize: 13.5, color: colors.charcoal },
-  scBlurb: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.text3 },
+  scName: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
+  scBlurb: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 16, color: colors.text3 },
 });

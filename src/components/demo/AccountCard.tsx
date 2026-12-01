@@ -20,14 +20,14 @@ export function AccountCard({ compact = false, onSwitch }: { compact?: boolean; 
           {account ? <RoleBadge account={account} /> : null}
         </View>
       </View>
-      <Button label="Switch account" variant="outline" height={44} fontSize={14} onPress={() => { onSwitch?.(); openSwitcher(); }} />
+      <Button label="Switch account" variant="outline" height={44} fontSize={15} onPress={() => { onSwitch?.(); openSwitcher(); }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 12, gap: 10 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
-  name: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
+  name: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   none: { borderRadius: 22, backgroundColor: colors.border },
 });

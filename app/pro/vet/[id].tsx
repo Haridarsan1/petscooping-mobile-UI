@@ -14,6 +14,7 @@ import { VET_NOTE } from '../../../src/data/servicesContent';
 import { useCan } from '../../../src/data/session';
 import { useTopPad } from '../../../src/nav';
 import { colors, fonts, type } from '../../../src/theme';
+import { Chip } from '../../../src/components/Chip';
 
 /** Independent licensed vet: add visit notes and a vaccine record (given today) to the pet. */
 export default function VetVisitScreen() {
@@ -61,9 +62,7 @@ export default function VetVisitScreen() {
           {VACCINE_OPTIONS.map((v) => {
             const on = v === vaccine;
             return (
-              <Pressable key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={v} onPress={() => setVaccine(v)} style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? '#fff' : colors.charcoal }}>{v}</Text>
-              </Pressable>
+              <Chip key={v} square label={v} selected={on} onPress={() => setVaccine(v)} />
             );
           })}
         </View>

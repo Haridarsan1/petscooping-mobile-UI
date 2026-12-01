@@ -11,6 +11,7 @@ import { Button } from '../src/components/Button';
 import { Chip } from '../src/components/Chip';
 import { Text } from '../src/components/ScaledText';
 import { Switch } from '../src/components/Switch';
+import { playSfx } from '../src/data/sound';
 import { ThemeChoice } from '../src/components/ThemeChoice';
 import { askOwner } from '../src/data/accounts';
 import { NOTIF_PREFS } from '../src/data/appContent';
@@ -175,6 +176,16 @@ export default function Profile() {
           </View>
           <Text style={[styles.label, { marginTop: 6 }]}>{t('Appearance')}</Text>
           <ThemeChoice />
+          <Text style={[styles.label, { marginTop: 6 }]}>{t('Pip, the paw mascot')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Chip label={t('On')} selected={settings.pip} onPress={() => updateSettings({ pip: true })} square />
+            <Chip label={t('Off')} selected={!settings.pip} onPress={() => updateSettings({ pip: false })} square />
+          </View>
+          <Text style={[styles.label, { marginTop: 6 }]}>{t('Sound effects')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Chip label={t('On')} selected={settings.sound} onPress={() => { updateSettings({ sound: true }); playSfx('correct'); }} square />
+            <Chip label={t('Off')} selected={!settings.sound} onPress={() => updateSettings({ sound: false })} square />
+          </View>
           <Text style={[styles.label, { marginTop: 6 }]}>{t('Reduce motion')}</Text>
           <View style={styles.chips}>
             <Chip label={t('Follow my device')} selected={settings.motion === 'system'} onPress={() => updateSettings({ motion: 'system' })} square />

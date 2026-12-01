@@ -26,7 +26,7 @@ function Tip({ x, y, text, width }: { x: number; y: number; text: string; width:
   return (
     <G pointerEvents="none">
       <Rect x={tx} y={Math.max(2, y - 28)} width={w} height={22} rx={8} fill={colors.inverse} />
-      <SvgText x={tx + w / 2} y={Math.max(2, y - 28) + 15} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={11} fill="#fff">{text}</SvgText>
+      <SvgText x={tx + w / 2} y={Math.max(2, y - 28) + 15} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={12} fill="#fff">{text}</SvgText>
     </G>
   );
 }
@@ -49,8 +49,8 @@ export function BarChart({ data, width = 320, height = 150, color = colors.coral
         return (
           <G key={d.label}>
             <Bar x={x} base={plot + 6} h={bh} w={bw * 0.64} color={color} grow={grow} onPress={() => setTip(tip === i ? null : i)} />
-            <SvgText x={x + bw * 0.32} y={plot - bh} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={11} fill={colors.charcoal}>{d.value}</SvgText>
-            <SvgText x={x + bw * 0.32} y={height - 8} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={10} fill={colors.text3}>{d.label}</SvgText>
+            <SvgText x={x + bw * 0.32} y={plot - bh} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={12} fill={colors.charcoal}>{d.value}</SvgText>
+            <SvgText x={x + bw * 0.32} y={height - 8} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={12} fill={colors.text3}>{d.label}</SvgText>
           </G>
         );
       })}
@@ -81,7 +81,7 @@ export function LineChart({ data, width = 320, height = 150, color = colors.sage
       {data.map((d, i) => (
         <G key={d.label}>
           <ACircle cx={16 + i * step} cy={y(d.value)} r={tip === i ? 7 : 4.5} fill={color} animatedProps={dot} onPress={() => setTip(tip === i ? null : i)} />
-          <SvgText x={16 + i * step} y={height - 8} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={10} fill={colors.text3}>{d.label}</SvgText>
+          <SvgText x={16 + i * step} y={height - 8} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={12} fill={colors.text3}>{d.label}</SvgText>
         </G>
       ))}
       {tip !== null ? <Tip x={16 + tip * step} y={y(data[tip].value)} text={`${data[tip].label}: ${data[tip].value}`} width={width} /> : null}

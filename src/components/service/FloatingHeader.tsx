@@ -6,7 +6,7 @@ import { BackButton } from '../BackButton';
 import { ChevronRight } from '../Icons';
 import { PawBurst } from '../PawBurst';
 import { go } from '../../nav';
-import { colors, fonts, shadows } from '../../theme';
+import { chunky, colors, fonts } from '../../theme';
 import { styles } from './styles';
 
 type Props = {
@@ -32,8 +32,8 @@ export function FloatingHeader({ top, calm, headBg, pillStyle, showPill, planTot
       <BackButton fallback="/services" translucent label="Back to Services" style={{ position: 'absolute', left: 16, top: y }} />
       {showPill ? (
         <Animated.View style={[{ position: 'absolute', right: 16, top: y }, pillStyle]}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Your plan, ${planTotal} dollars per month. Opens your plan.`} onPress={() => go('/plan')} style={[styles.pill, shadows.chip]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>Your plan · ${planShown}/mo</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Your plan, ${planTotal} dollars per month. Opens your plan.`} onPress={() => go('/plan')} style={[styles.pill, chunky]}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>Your plan · ${planShown}/mo</Text>
             <ChevronRight size={14} color="#fff" strokeWidth={2.4} />
           </Pressable>
           <PawBurst active={burst} count={10} spread={46} />

@@ -27,13 +27,16 @@ export const fonts = {
 } as const;
 
 export const type = {
-  h1: { fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal },
-  h2: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
-  display: { fontFamily: fonts.heading, fontSize: 26, color: colors.charcoal },
-  body: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 },
-  bodyStrong: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
-  caption: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
+  display: { fontFamily: fonts.headingBold, fontSize: 40, color: colors.charcoal },
+  h1: { fontFamily: fonts.headingBold, fontSize: 32, color: colors.charcoal },
+  h2: { fontFamily: fonts.heading, fontSize: 24, color: colors.charcoal },
+  h3: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
+  body: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text2 },
+  bodyStrong: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
+  caption: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
+  /** big numerals: rings, prices, counts, stats (Unbounded 700) */
+  bigNum: { fontFamily: fonts.headingBold, fontSize: 40, color: colors.charcoal },
 } as const;
 
 export const radius = { sm: 11, md: 14, lg: 18, xl: 22, sheet: 28, pill: 999 } as const;
@@ -58,3 +61,11 @@ export const shadows = {
   card: shadow(10, 25, 0.1, 3),
   bar: shadow(30, 60, 0.4, 12),
 } as const;
+
+/** Chunky card edge: a thick border with a darker bottom lip. Spread or list it in a card style. */
+export const chunky = {
+  borderWidth: 2,
+  borderColor: colors.border,
+  borderBottomWidth: 5,
+  borderBottomColor: colors.lip,
+} as ViewStyle;

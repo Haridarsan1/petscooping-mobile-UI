@@ -6,6 +6,8 @@ import Animated, { Easing, FadeInDown, ZoomIn, runOnJS, useAnimatedStyle, useSha
 import { Image } from 'expo-image';
 import { Button } from '../Button';
 import { PawBurst } from '../PawBurst';
+import { FeedbackBanner } from '../juicy/FeedbackBanner';
+import { Pip } from '../pip/Pip';
 import { LessonContent } from '../../data/careContent';
 import { petImages } from '../../data/images';
 import { colors, fonts } from '../../theme';
@@ -39,6 +41,7 @@ export function LessonQuiz({ top, lesson, q, answer, correct, burst, reduce, onA
   };
 
   return (
+    <>
     <View style={[styles.quizWrap, { top: top + 66 }]}>
       <Text style={styles.eyebrow}>Quick check · {q + 1} of {lesson.quiz.length}</Text>
       <View style={{ flex: 1 }}>
@@ -62,29 +65,26 @@ export function LessonQuiz({ top, lesson, q, answer, correct, burst, reduce, onA
                 style={[styles.option, { backgroundColor: bg, borderColor: bd }]}
               >
                 <View style={[styles.letter, { backgroundColor: answered && isRight ? colors.sage : colors.card }]}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: answered && isRight ? '#fff' : colors.text2 }}>{i === 0 ? 'A' : 'B'}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: answered && isRight ? '#fff' : colors.text2 }}>{i === 0 ? 'A' : 'B'}</Text>
                 </View>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>{t}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>{t}</Text>
               </Pressable>
             );
           })}
-          {answered ? (
-            <Animated.View entering={FadeInDown.duration(350)} style={[styles.feedback, { backgroundColor: correct ? colors.sageLight : colors.goldTint }]} accessibilityLiveRegion="polite">
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: correct ? colors.sageDark : colors.goldDark }}>{correct ? 'Spot on!' : 'Close! Here’s the trick'}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: correct ? colors.sageDark : colors.goldDark }}>{quiz.why}</Text>
-            </Animated.View>
-          ) : null}
+          {answered ? <View style={{ height: 200 }} /> : null}
           </ScrollView>
           <PawBurst active={burst} count={12} spread={70} top="40%" />
         </Animated.View>
       </View>
-      <Button
-        label={q === lesson.quiz.length - 1 ? 'Start practice' : 'Next question'}
-        disabled={!answered}
-        onPress={next}
-        style={!answered ? { backgroundColor: colors.border } : null}
-        textStyle={!answered ? { color: colors.text3 } : null}
-      />
+      {answered ? null : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pip state="think" size={44} />
+          <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 }}>Pick the best answer.</Text>
+        </View>
+      )}
     </View>
+    {/* rendered outside the padded quiz wrapper so it spans the whole screen width and sits above the safe area */}
+    {answered ? <FeedbackBanner correct={correct} explanation={quiz.why} continueLabel={q === lesson.quiz.length - 1 ? 'Start practice' : 'Next question'} onContinue={next} /> : null}
+    </>
   );
 }

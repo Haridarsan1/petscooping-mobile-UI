@@ -5,7 +5,7 @@ import { usePathname } from 'expo-router';
 import { Button } from '../Button';
 import { goNextStop, resetDemoAndGo, startTour } from '../../data/demoActions';
 import { notesFor } from '../../data/presenterNotes';
-import { colors, fonts, radius, shadows } from '../../theme';
+import { chunky, colors, fonts, radius } from '../../theme';
 import { AccountCard } from './AccountCard';
 import { OfflineToggle } from './OfflineToggle';
 import { ClockPanel } from './ClockPanel';
@@ -19,7 +19,7 @@ export function PresenterPanel() {
   const note = notesFor(pathname);
   return (
     <View style={styles.wrap} accessibilityRole="complementary" accessibilityLabel="Presenter panel">
-      <ScrollView contentContainerStyle={[styles.card, shadows.card]} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.card, chunky]} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 2 }}>
           <Text style={styles.eyebrow}>PawKeep · Demo</Text>
           <Text style={styles.small}>Demonstration pricing and data. Nothing here is a real booking or payment.</Text>
@@ -49,9 +49,9 @@ export function PresenterPanel() {
           </View>
         ) : null}
         <View style={{ gap: 8 }}>
-          <Button label="Next stop" height={48} fontSize={15} onPress={() => goNextStop(pathname)} />
-          <Button label="Take the tour" variant="dark" height={48} fontSize={15} onPress={startTour} />
-          <Button label="Reset demo" variant="outline" height={48} fontSize={15} onPress={resetDemoAndGo} />
+          <Button label="Next stop" height={48} fontSize={16} onPress={() => goNextStop(pathname)} />
+          <Button label="Take the tour" variant="dark" height={48} fontSize={16} onPress={startTour} />
+          <Button label="Reset demo" variant="outline" height={48} fontSize={16} onPress={resetDemoAndGo} />
         </View>
       </ScrollView>
     </View>
@@ -62,13 +62,13 @@ const styles = StyleSheet.create({
   wrap: { width: PANEL_WIDTH, alignSelf: 'stretch', justifyContent: 'center', paddingVertical: 24, paddingRight: 24, maxHeight: '100%' },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 20, gap: 18 },
   eyebrow: { fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal },
-  small: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17, color: colors.text3 },
+  small: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text3 },
   rule: { height: 1, backgroundColor: colors.border },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   screen: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
-  bullet: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.text2 },
+  bullet: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.text2 },
   try: { backgroundColor: colors.goldTint, borderRadius: radius.lg, padding: 12, gap: 4 },
-  tryLabel: { fontFamily: fonts.bodyXBold, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase', color: colors.goldDark },
-  tryTxt: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19, color: colors.goldDark },
+  tryLabel: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.goldDark },
+  tryTxt: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.goldDark },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.sage, marginTop: 7 },
 });

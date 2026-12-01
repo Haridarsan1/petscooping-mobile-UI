@@ -5,6 +5,7 @@ import { Text } from '../ScaledText';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { Button } from '../Button';
+import { Pip } from '../pip/Pip';
 import { ChevronLeft } from '../Icons';
 import { LessonContent } from '../../data/careContent';
 import { petImages } from '../../data/images';
@@ -12,6 +13,7 @@ import { colors, fonts, type } from '../../theme';
 import { Demo0, Demo1, Demo2, Demo3, GlowDot, HeartGlyph } from './LessonDemos';
 import { styles } from './styles';
 import { useTourTarget } from '../demo/useTourTarget';
+import { Badge } from '../Badge';
 
 /** The four animated "learn" steps: looping demo, step copy and the previous / next footer. */
 export function LearnPhase({ top, demoH, lesson, step, setStep, onQuickCheck }: {
@@ -23,23 +25,23 @@ export function LearnPhase({ top, demoH, lesson, step, setStep, onQuickCheck }: 
     <>
       <View {...tourDemo} style={[styles.demo, { top: top + 60, height: demoH }]}>
         <Image source={petImages[lesson.petImage ?? 'bella']} style={[StyleSheet.absoluteFill, { opacity: 0.92 }]} contentFit="cover" accessibilityLabel={`${lesson.petName} used to demonstrate the lesson`} />
-        <View style={styles.live}>
-          <GlowDot />
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, letterSpacing: 0.7, color: '#fff' }}>LOOPING DEMO · CAPTIONS ON</Text>
-        </View>
+        <Badge label="Looping demo" tone="dark" small icon={<GlowDot />} style={styles.live} />
         {step === 0 && <Demo0 caption={cur.caption} />}
         {step === 1 && <Demo1 caption={cur.caption} />}
         {step === 2 && <Demo2 />}
         {step === 3 && <Demo3 />}
       </View>
       <ScrollView style={[styles.copyBox, { top: top + 60 + demoH + 20, bottom: 100 }]} contentContainerStyle={{ gap: 10 }} showsVerticalScrollIndicator={false}>
-        <Animated.View key={step} entering={FadeInDown.duration(400)} style={{ gap: 10 }}>
+        <Animated.View key={step} entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 10 }}>
           <Text style={styles.eyebrow}>Step {step + 1} of 4</Text>
           <Text accessibilityRole="header" style={[type.h1, { lineHeight: 28 }]}>{cur.title}</Text>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text2 }}>{cur.body}</Text>
-          <View style={styles.comfort}>
-            <HeartGlyph color="#4E6651" size={18} />
-            <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19.5, color: colors.sageDark }}>{cur.comfort}</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2 }}>{cur.body}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+            <Pip state={step === 3 ? 'proud' : 'idle'} size={52} />
+            <View style={[styles.comfort, { flex: 1, borderRadius: 18, borderBottomLeftRadius: 6 }]}>
+              <HeartGlyph color="#4E6651" size={18} />
+              <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21, color: colors.sageDark }}>{cur.comfort}</Text>
+            </View>
           </View>
         </Animated.View>
       </ScrollView>

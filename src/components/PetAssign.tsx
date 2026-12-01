@@ -8,6 +8,7 @@ import { CheckIcon } from './Icons';
 import { petImages } from '../data/images';
 import type { Pet } from '../data/types';
 import { colors, fonts } from '../theme';
+import { Chip } from './Chip';
 
 type Props = {
   /** pets that are eligible for the service */
@@ -24,21 +25,7 @@ export function PetAssign({ pets, excluded, onToggle, serviceName }: Props) {
       {pets.map((p) => {
         const on = !excluded.includes(p.id);
         return (
-          <Pressable
-            key={p.id}
-            accessibilityRole="switch"
-            accessibilityLabel={`${p.name} for ${serviceName}`}
-            accessibilityState={{ checked: on }}
-            onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
-              onToggle(p);
-            }}
-            style={[styles.pet, { borderColor: on ? colors.charcoal : colors.border, opacity: on ? 1 : 0.55 }]}
-          >
-            <Image source={petImages[p.image]} style={{ width: 32, height: 32, borderRadius: 16 }} accessibilityLabel="" />
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{p.name}</Text>
-            <View style={[styles.check, { backgroundColor: on ? colors.inverse : colors.surface }]}>{on ? <CheckIcon size={10} color="#fff" strokeWidth={3.4} /> : null}</View>
-          </Pressable>
+          <Chip key={p.id} role="switch" label={p.name} selected={on} onPress={() => { Haptics.selectionAsync().catch(() => {}); onToggle(p); }} left={<Image source={petImages[p.image]} style={{ width: 28, height: 28, borderRadius: 14 }} accessibilityLabel="" />} style={{ opacity: on ? 1 : 0.7 }} />
         );
       })}
     </View>

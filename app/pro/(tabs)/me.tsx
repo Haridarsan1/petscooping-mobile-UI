@@ -8,9 +8,9 @@ import { proStore } from '../../../src/data/proStore';
 import { useApi } from '../../../src/data/useApi';
 import { Avatar, RoleBadge } from '../../../src/components/Avatar';
 import { ThemeChoice } from '../../../src/components/ThemeChoice';
-import { RingStamp, StampInner } from '../../../src/components/RingStamp';
+import { BadgeStamps } from '../../../src/components/pro/BadgeStamps';
 import { PAYOUT_NOTE, earnings } from '../../../src/data/payouts';
-import { badges, useProOps } from '../../../src/data/proOps';
+import { useProOps } from '../../../src/data/proOps';
 import { useSchedule } from '../../../src/data/schedule';
 import { withAccountKey } from '../../../src/components/withAccountKey';
 import { VET_NOTE } from '../../../src/data/servicesContent';
@@ -28,9 +28,8 @@ function ProMe() {
   const { accessLog } = proStore.use();
   useSchedule();
   useProOps();
-  if (!data || !me) return <ScreenSkeleton />;
+  if (!data || !me) return <ScreenSkeleton variant="pro" />;
   const pay = earnings(me.id);
-  const bs = badges(me.id);
   const isPro = me.role === 'pro';
   return (
     <View style={styles.root}>
@@ -59,17 +58,8 @@ function ProMe() {
         </View>
         <View style={styles.card}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>This week’s recognition</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-            {bs.map((b, i) => (
-              <View key={b.id} accessible accessibilityLabel={`${b.title}: ${b.earned ? 'earned' : `${b.count} of ${b.goal}`}. ${b.sub}`} style={{ width: 96, alignItems: 'center', gap: 4 }}>
-                <RingStamp size={84} color={STAMP_COLORS[i % 3]} rot={[-6, 5, -3][i % 3]} delay={150 + i * 150} earned={b.earned} borderWidth={3}>
-                  <StampInner size={68} color={STAMP_COLORS[i % 3]} earned={b.earned} title={b.title.split(' ').slice(0, 2).join(' ').toUpperCase()} sub={b.earned ? 'THIS WEEK' : `${b.count}/${b.goal}`} titleSize={9} subSize={8} />
-                </RingStamp>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.text2, textAlign: 'center' }}>{b.sub}</Text>
-              </View>
-            ))}
-          </View>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Computed from demo data. Rest days never count against you.</Text>
+          <BadgeStamps proId={me.id} />
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo data. Rest days never count against you.</Text>
         </View>
         {isPro ? (
           <View style={styles.card}>
@@ -101,7 +91,6 @@ function ProMe() {
   );
 }
 
-const STAMP_COLORS = [colors.coral, colors.sageDark, colors.goldDark];
 const money = (n: number) => '$' + String(n);
 
 const styles = StyleSheet.create({

@@ -11,8 +11,8 @@ export function OfflineToggle() {
   return (
     <View style={s.row}>
       <View style={{ flex: 1, gap: 1 }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Pro app offline</Text>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{offline ? `${queue.length} ${queue.length === 1 ? 'update' : 'updates'} waiting to sync` : 'Visits, photos and messages queue while offline'}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Pro app offline</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{offline ? `${queue.length} ${queue.length === 1 ? 'update' : 'updates'} waiting to sync` : 'Visits, photos and messages queue while offline'}</Text>
       </View>
       <Switch value={offline} onValueChange={setOffline} accessibilityLabel="Pro app offline mode" />
     </View>

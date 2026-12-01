@@ -25,7 +25,7 @@ export function IncludedSection({ svc, calm, cardBg }: { svc: ServiceContent; ca
           <View style={[styles.card, { gap: 10 }]}>
             {svc.notIncluded.map((t) => (
               <View key={t} style={styles.li}>
-                <View style={[styles.liDot, { backgroundColor: colors.surface }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, lineHeight: 15 }}>–</Text></View>
+                <View style={[styles.liDot, { backgroundColor: colors.surface }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3, lineHeight: 15 }}>–</Text></View>
                 <Text style={[styles.liTxt, { color: colors.text2 }]}>{t}</Text>
               </View>
             ))}

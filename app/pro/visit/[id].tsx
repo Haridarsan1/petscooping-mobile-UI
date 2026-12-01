@@ -24,6 +24,8 @@ import { petImages } from '../../../src/data/images';
 import { go, replace, useTopPad } from '../../../src/nav';
 import { colors, fonts, radius, type } from '../../../src/theme';
 import { useReduceMotion } from '../../../src/theme/useReduceMotion';
+import { Badge } from '../../../src/components/Badge';
+import { Chip } from '../../../src/components/Chip';
 
 type Phase = 'arrive' | 'onsite' | 'finished';
 
@@ -92,12 +94,12 @@ export default function StaffVisit() {
         <Animated.View entering={reduce ? undefined : ZoomIn.duration(600)} style={styles.bigCheck}>
           <CheckIcon size={44} color="#fff" strokeWidth={2.6} />
         </Animated.View>
-        <Animated.Text entering={reduce ? undefined : FadeInDown.duration(500).delay(200)} accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 24, color: '#fff' }}>Visit complete</Animated.Text>
-        <Animated.Text entering={reduce ? undefined : FadeInDown.duration(500).delay(300)} style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.textOnDark2, textAlign: 'center' }}>
+        <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)} accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 24, color: '#fff' }}>Visit complete</Animated.Text>
+        <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.textOnDark2, textAlign: 'center' }}>
           Photos and notes sent to the {stop.household} household. Access notes are hidden again.
         </Animated.Text>
         {following ? (
-          <Animated.View entering={reduce ? undefined : FadeInDown.duration(500).delay(400)} style={styles.nextBox}>
+          <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(400)} style={styles.nextBox}>
             <View style={{ gap: 2 }}>
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.pink }}>Next · {following.time}</Text>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{following.service} · {following.who.split(' · ')[0]}</Text>
@@ -134,9 +136,7 @@ export default function StaffVisit() {
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Quick message to the household</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {QUICK_MESSAGES.map((m) => (
-              <Pressable key={m.key} accessibilityRole="button" accessibilityLabel={`Send: ${m.label}`} onPress={() => { const r = sendQuick(proId, stop.id, m.key); setSentMsg(r === 'queued' ? `Queued: “${m.label}”. It sends when you’re back online.` : `Sent: “${m.label}”`); }} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{m.label}</Text>
-              </Pressable>
+              <Chip key={m.key} label={m.label} onPress={() => { const r = sendQuick(proId, stop.id, m.key); setSentMsg(r === 'queued' ? `Queued: “${m.label}”. It sends when you’re back online.` : `Sent: “${m.label}”`); }} />
             ))}
           </View>
           {sentMsg ? (
@@ -158,9 +158,7 @@ export default function StaffVisit() {
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{stop.petLine}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {stop.petTags.map((t) => (
-                <View key={t.label} style={{ borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: t.tone === 'gold' ? colors.goldTint : colors.sageLight }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: t.tone === 'gold' ? colors.goldDark : colors.sageDark }}>{t.label}</Text>
-                </View>
+                <Badge key={t.label} label={t.label} tone={t.tone === 'gold' ? 'gold' : 'sage'} small />
               ))}
             </View>
           </View>
@@ -183,13 +181,13 @@ export default function StaffVisit() {
             <View style={{ gap: 6 }}>
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{stop.accessLabel}</Text>
               <Unlock code={stop.accessCode} reduce={reduce} />
-              <Animated.Text entering={reduce ? undefined : FadeInDown.duration(500).delay(300)} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 }}>{stop.accessNote}</Animated.Text>
+              <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 }}>{stop.accessNote}</Animated.Text>
             </View>
           )}
         </View>
 
         {open ? (
-          <Animated.View entering={reduce ? undefined : FadeInDown.duration(500)} style={{ gap: 8 }}>
+          <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 8 }}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal, paddingHorizontal: 4, paddingTop: 4 }}>Visit checklist · {doneCount} of {stop.tasks.length}</Text>
             {stop.tasks.map((t) => {
               const on = !!done[t.id];
@@ -218,15 +216,7 @@ export default function StaffVisit() {
               {ISSUE_OPTIONS.map((l) => {
                 const on = issue === l;
                 return (
-                  <Pressable
-                    key={l}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                    onPress={() => pickIssue(l)}
-                    style={[styles.issue, { borderColor: on ? colors.coral : colors.borderStrong, backgroundColor: on ? colors.pinkTint : colors.card }]}
-                  >
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.coralPressed : colors.text2 }}>{l}</Text>
-                  </Pressable>
+                  <Chip key={l} label={l} selected={on} onPress={() => pickIssue(l)} />
                 );
               })}
             </View>

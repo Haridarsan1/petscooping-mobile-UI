@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Pip } from '../src/components/pip/Pip';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
 import { Text } from '../src/components/ScaledText';
@@ -49,10 +50,10 @@ function Copy({ eyebrow, title, body }: { eyebrow: string; title: string; body: 
   const { height } = useWindowDimensions();
   const compact = height < 700;
   return (
-    <Animated.View entering={FadeInDown.duration(600).delay(150)} style={[styles.copy, compact ? { paddingTop: 16, gap: 8 } : null]}>
+    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(150)} style={[styles.copy, compact ? { paddingTop: 16, gap: 8 } : null]}>
       <Text style={styles.eyebrow}>{eyebrow}</Text>
       <Text accessibilityRole="header" style={[styles.h1, compact ? { fontSize: 22, lineHeight: 27 } : null]}>{title}</Text>
-      <Text style={[styles.p, compact ? { fontSize: 14, lineHeight: 20 } : null]}>{body}</Text>
+      <Text style={[styles.p, compact ? { fontSize: 15, lineHeight: 20 } : null]}>{body}</Text>
     </Animated.View>
   );
 }
@@ -66,7 +67,7 @@ function TimelineCard() {
   const fill = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   const labels = ['New pet', 'Adult', 'Senior', 'Farewell'];
   return (
-    <Animated.View entering={FadeInDown.duration(600).delay(300)} style={styles.timeline}>
+    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={styles.timeline}>
       <View style={styles.track}>
         <Animated.View style={[styles.trackFill, fill]} />
       </View>
@@ -74,7 +75,7 @@ function TimelineCard() {
         {labels.map((l, i) => (
           <Animated.Text
             key={l}
-            entering={FadeInDown.duration(500).delay(700 + i * 500)}
+            entering={FadeInDown.springify().damping(10).stiffness(170).delay(700 + i * 500)}
             style={[styles.stageLbl, i === 3 ? { color: colors.text3 } : null]}
           >
             {l}
@@ -131,8 +132,9 @@ export default function Welcome() {
           <Hero img="bella" alt="Golden retriever puppy running across a sunny lawn">
             <View style={[styles.logo, { top: 56 }]}>
               <PawIcon size={20} />
-              <Text style={{ fontFamily: fonts.heading, fontSize: 15, color: colors.charcoal }}>PawKeep</Text>
+              <Text style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>PawKeep</Text>
             </View>
+            <View style={{ position: 'absolute', right: 16, bottom: 16 }}><Pip state="wave" size={84} /></View>
           </Hero>
           <Copy eyebrow="One subscription · One caring team" title="Everything your pet needs." body="Yard care, litter care, grooming, home vet visits and training, coordinated by one team you can actually reach." />
         </View>
@@ -146,11 +148,11 @@ export default function Welcome() {
       {step === 2 && (
         <View style={styles.fill}>
           <Hero img="rosie" alt="Corgi puppy looking up attentively">
-            <Animated.View entering={FadeInDown.duration(600).delay(350)} style={styles.lessonChip}>
+            <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(350)} style={styles.lessonChip}>
               <PulsePlay />
               <View style={{ gap: 2 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.charcoal }}>Teach “Sit”</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Animated lesson · 3 min</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Teach “Sit”</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Animated lesson · 3 min</Text>
               </View>
             </Animated.View>
           </Hero>
@@ -160,7 +162,7 @@ export default function Welcome() {
 
       {step === 3 && (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: top + 20, paddingHorizontal: 28, paddingBottom: 32, gap: 20 }}>
-          <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 20 }}>
+          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 20 }}>
             <View style={styles.pinBox}><PinIcon /></View>
             <Text accessibilityRole="header" style={[styles.h1, { fontSize: 26, lineHeight: 31 }]}>Do we care for pets near you?</Text>
             <Text style={styles.p}>Enter your ZIP code to check coverage.</Text>
@@ -175,29 +177,29 @@ export default function Welcome() {
                   maxLength={5}
                   style={styles.zip}
                 />
-                <Button label="Check" variant="dark" height={56} fontSize={15} radius={16} onPress={async () => setCoverage(await api.checkCoverage(zip))} />
+                <Button label="Check" variant="dark" height={56} fontSize={16} radius={16} onPress={async () => setCoverage(await api.checkCoverage(zip))} />
               </View>
               <Text style={styles.hint}>Try 78704, 80202 or 98101. Coverage shown is demonstration data.</Text>
             </View>
             {coverage?.covered && (
-              <Animated.View entering={FadeInDown.duration(450)} style={{ gap: 16 }}>
+              <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 16 }}>
                 <View style={styles.okCard} accessibilityLiveRegion="polite">
                   <View style={styles.okDot}><CheckIcon size={18} color="#fff" /></View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Great news, we’re in {coverage.city}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>All six services available in your area.</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>Great news, we’re in {coverage.city}</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>All six services available in your area.</Text>
                   </View>
                 </View>
                 <Button label="Tell us about your pet" onPress={() => setStep(4)} />
               </Animated.View>
             )}
             {coverage && !coverage.covered && (
-              <Animated.View entering={FadeInDown.duration(450)} style={styles.noCard} accessibilityLiveRegion="polite">
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>We’re not in your area yet</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text3 }}>
+              <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.noCard} accessibilityLiveRegion="polite">
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>We’re not in your area yet</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text3 }}>
                   Join the waitlist and we’ll tell you the day we arrive. Meanwhile, every training lesson is free to explore.
                 </Text>
-                <Button label="Join the waitlist" variant="outline" height={48} fontSize={15} />
+                <Button label="Join the waitlist" variant="outline" height={48} fontSize={16} />
               </Animated.View>
             )}
           </Animated.View>
@@ -238,7 +240,7 @@ export default function Welcome() {
             <Image source={petImages[previewImg]} style={{ width: 56, height: 56, borderRadius: 16 }} accessibilityLabel="" />
             <View style={{ gap: 2 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: '#fff' }}>{displayName}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>
                 {kind === 'dog' ? 'Dog' : 'Cat'} · {STAGES.find(([id]) => id === stage)?.[1]}
               </Text>
             </View>
@@ -254,21 +256,21 @@ export default function Welcome() {
           <View style={styles.avatarBox}>
             <Image source={petImages[previewImg]} style={styles.avatar} accessibilityLabel="" />
           </View>
-          <Animated.Text entering={FadeInDown.duration(500).delay(200)} accessibilityRole="header" style={[styles.h1, { fontSize: 22, textAlign: 'center', lineHeight: 28 }]}>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} accessibilityRole="header" style={[styles.h1, { fontSize: 22, textAlign: 'center', lineHeight: 28 }]}>
             {displayName}’s starter plan is ready
           </Animated.Text>
           {plan.map((p, i) => (
-            <Animated.View key={p.title} entering={FadeInDown.duration(500).delay(400 + i * 200)} style={styles.planItem}>
+            <Animated.View key={p.title} entering={FadeInDown.springify().damping(10).stiffness(170).delay(400 + i * 200)} style={styles.planItem}>
               <View style={styles.planCheck}><CheckIcon size={16} color={colors.sageDark} /></View>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{p.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{p.note}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{p.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{p.note}</Text>
               </View>
             </Animated.View>
           ))}
-          <Animated.View entering={FadeInDown.duration(500).delay(1100)} style={styles.stampCard}>
+          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(1100)} style={styles.stampCard}>
             <StampBadge text="HELLO" delay={1300} />
-            <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.goldDark }}>
+            <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.goldDark }}>
               First passport stamp earned: welcome to PawKeep, {displayName}.
             </Text>
           </Animated.View>
@@ -286,10 +288,10 @@ export default function Welcome() {
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-            <Button label="Skip" variant="ghost" fontSize={15} onPress={() => setStep(3)} />
+            <Button label="Skip" variant="ghost" fontSize={16} onPress={() => setStep(3)} />
             <Button label={step === 2 ? 'Get started' : 'Next'} flex onPress={() => setStep(step + 1)} />
           </View>
-          <Button label="Take the tour" variant="outline" height={48} fontSize={14} onPress={startTour} />
+          <Button label="Take the tour" variant="outline" height={48} fontSize={15} onPress={startTour} />
         </View>
       )}
     </KeyboardAvoidingView>
@@ -302,19 +304,19 @@ const styles = StyleSheet.create({
   hero: { height: 470, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden' },
   logo: { position: 'absolute', left: 20, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.overlay, borderRadius: 999, paddingVertical: 8, paddingLeft: 10, paddingRight: 14 },
   copy: { paddingHorizontal: 28, paddingTop: 28, gap: 12 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.coral },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.coral },
   h1: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 33, color: colors.charcoal },
-  p: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text3 },
+  p: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text3 },
   timeline: { position: 'absolute', left: 20, right: 20, bottom: 20, backgroundColor: colors.overlay, borderRadius: 20, padding: 16 },
   track: { height: 4, backgroundColor: colors.border, borderRadius: 4, marginHorizontal: 8, marginTop: 6, marginBottom: 14 },
   trackFill: { height: 4, backgroundColor: colors.coralFill, borderRadius: 4 },
-  stageLbl: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 12, color: colors.charcoal },
+  stageLbl: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 13, color: colors.charcoal },
   lessonChip: { position: 'absolute', left: 20, bottom: 20, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.overlay, borderRadius: 18, paddingVertical: 12, paddingLeft: 12, paddingRight: 16 },
   playBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   storyNav: { position: 'absolute', left: 28, right: 28, bottom: 24, gap: 12 },
   pinBox: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
-  hint: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
+  hint: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 },
   zip: { flex: 1, minWidth: 0, height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 1.4, color: colors.charcoal },
   okCard: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.sageLight, borderRadius: 18, padding: 16 },
   okDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
@@ -325,7 +327,7 @@ const styles = StyleSheet.create({
   speciesImg: { width: 84, height: 84, borderRadius: 42 },
   nameInput: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
   preview: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inverse, borderRadius: 22, padding: 14 },
-  passportTag: { position: 'absolute', right: 14, top: 14, fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.pink },
+  passportTag: { position: 'absolute', right: 14, top: 14, fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.pink },
   avatarBox: { alignSelf: 'center', width: 120, height: 120, marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 60, borderWidth: 3, borderStyle: 'dashed', borderColor: colors.pink },
   avatar: { width: 100, height: 100, borderRadius: 50 },
   planItem: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },

@@ -20,6 +20,7 @@ import Animated, {
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
+import { Celebration } from '../src/components/juicy/Celebration';
 import { BackButton } from '../src/components/BackButton';
 import { Button } from '../src/components/Button';
 import { AppleIcon, CheckIcon, ChevronRight, PinIcon } from '../src/components/Icons';
@@ -34,6 +35,8 @@ import { go, useTopPad } from '../src/nav';
 import { colors, fonts, radius, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 import { useTourTarget } from '../src/components/demo/useTourTarget';
+import { Badge } from '../src/components/Badge';
+import { Chip } from '../src/components/Chip';
 
 const BAR_LABELS = ['Address', 'Access', 'Visit', 'Pay'];
 
@@ -58,11 +61,12 @@ export default function Checkout() {
   const [wallet, setWallet] = useState<'closed' | 'idle' | 'busy'>('closed');
   const tourFooter = useTourTarget('checkout-footer');
   const [pending, setPending] = useState<string | null>(null);
+  const [party, setParty] = useState(true);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
 
   useEffect(() => {
-    if (picked) return setSugg([]);
+    if (picked) return;
     let live = true;
     api.searchAddresses(addr).then((r) => live && setSugg(r));
     return () => { live = false; };
@@ -86,9 +90,10 @@ export default function Checkout() {
   if (pending !== null) {
     return (
       <Animated.View entering={FadeIn.duration(400)} style={[styles.root, { paddingTop: top + 48, paddingHorizontal: 24, paddingBottom: 32, alignItems: 'center', gap: 16 }]}>
+        <Celebration visible={party} tone="sky" title="Request received!" stamp="First visit · pending" subtitle="Payment stays pending until your care team confirms." onContinue={() => setParty(false)} />
         <View style={styles.sandBox}><Sand reduce={reduce} /></View>
         <Text accessibilityRole="header" style={[type.h1, { fontSize: 24 }]}>Request received</Text>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
           We’ll text you once your payment is approved and Bella’s first visit is confirmed.
         </Text>
         <View style={styles.pendingCard}>
@@ -109,7 +114,7 @@ export default function Checkout() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton onPress={() => (step > 0 ? go2(step - 1) : go('/plan'))} fallback="/plan" />
           <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.heading, fontSize: 19, color: colors.charcoal }}>Checkout</Text>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>Step {step + 1} of 4</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 }}>Step {step + 1} of 4</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {BAR_LABELS.map((l, i) => (
@@ -133,8 +138,8 @@ export default function Checkout() {
                 placeholderTextColor="#8A858C"
                 style={styles.input}
               />
-              {sugg.length > 0 && (
-                <Animated.View entering={FadeInDown.duration(250)} style={styles.suggBox}>
+              {!picked && sugg.length > 0 && (
+                <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.suggBox}>
                   {sugg.map((g) => (
                     <Pressable
                       key={g.line1}
@@ -145,8 +150,8 @@ export default function Checkout() {
                     >
                       <PinIcon size={16} />
                       <View style={{ gap: 1 }}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{g.line1}</Text>
-                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{g.line2}</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{g.line1}</Text>
+                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{g.line2}</Text>
                       </View>
                     </Pressable>
                   ))}
@@ -173,15 +178,15 @@ export default function Checkout() {
                   <Rect x={5} y={11} width={14} height={9} rx={2} />
                   <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </Svg>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.sageDark }}>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.sageDark }}>
                   Encrypted. Your Care Pro sees it only during the visit, and every view is logged.
                 </Text>
               </View>
               <Text style={styles.label}>Notes for your Care Pro</Text>
-              <TextInput accessibilityLabel="Notes for your Care Pro" value="Side gate latch sticks, push firmly" editable={false} style={[styles.input, { height: 52, fontFamily: fonts.bodyMedium, fontSize: 15 }]} />
+              <TextInput accessibilityLabel="Notes for your Care Pro" value="Side gate latch sticks, push firmly" editable={false} style={[styles.input, { height: 52, fontFamily: fonts.bodyMedium, fontSize: 16 }]} />
               <Toggle label="Pets stay inside during yard visits" value={inside} onChange={setInside} />
               <Toggle label="Text me when my Care Pro is on the way" value={sms} onChange={setSms} />
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Text updates need your OK; reply STOP any time.</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Text updates need your OK; reply STOP any time.</Text>
             </>
           )}
 
@@ -200,7 +205,7 @@ export default function Checkout() {
                       onPress={() => { setDayId(d.id); Haptics.selectionAsync().catch(() => {}); }}
                       style={[styles.dayBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, transform: [{ translateY: on ? -3 : 0 }] }]}
                     >
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: on ? '#fff' : colors.charcoal }}>{d.dow}</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? '#fff' : colors.charcoal }}>{d.dow}</Text>
                       <Text style={{ fontFamily: fonts.heading, fontSize: 20, color: on ? '#fff' : colors.charcoal }}>{d.num}</Text>
                     </Pressable>
                   );
@@ -219,8 +224,8 @@ export default function Checkout() {
                       onPress={() => setWinId(w.id)}
                       style={[styles.winBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card }]}
                     >
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: on ? '#fff' : colors.charcoal }}>{w.label}</Text>
-                      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: on ? '#fff' : colors.charcoal, opacity: 0.8 }}>{w.time}</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: on ? '#fff' : colors.charcoal }}>{w.label}</Text>
+                      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: on ? '#fff' : colors.charcoal, opacity: 0.8 }}>{w.time}</Text>
                     </Pressable>
                   );
                 })}
@@ -228,8 +233,8 @@ export default function Checkout() {
               <View style={styles.visitCard}>
                 <Image source={petImages.bella} style={{ width: 46, height: 46, borderRadius: 14 }} accessibilityLabel="" />
                 <View style={{ gap: 2, flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>First yard visit for Bella</Text>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{visitSummary}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>First yard visit for Bella</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{visitSummary}</Text>
                 </View>
               </View>
             </>
@@ -241,8 +246,8 @@ export default function Checkout() {
               <View style={styles.reviewBox}>
                 {quote.lines.map((l) => (
                   <View key={l.key} style={styles.reviewLine}>
-                    <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.charcoal }}>{l.name} · {l.detail.toLowerCase()}</Text>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>${l.amount}</Text>
+                    <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.charcoal }}>{l.name} · {l.detail.toLowerCase()}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>${l.amount}</Text>
                   </View>
                 ))}
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 14, paddingBottom: 10 }}>
@@ -250,7 +255,7 @@ export default function Checkout() {
                   <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>${quote.total}</Text>
                 </View>
               </View>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>
                 {DEMO_PRICING_NOTE} Billing terms, timing and cancellation policy come from PawKeep’s approved service agreement. You can cancel online at any time from Manage plan.
               </Text>
               <Pressable
@@ -263,7 +268,7 @@ export default function Checkout() {
                 <View style={[styles.check, { borderColor: agreed ? colors.sage : colors.borderStrong, backgroundColor: agreed ? colors.sage : colors.card }]}>
                   {agreed ? <CheckIcon size={14} color="#fff" strokeWidth={3.4} /> : null}
                 </View>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.charcoal }}>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.charcoal }}>
                   I agree to the service terms and privacy policy, and to automatic monthly renewal until I cancel.
                 </Text>
               </Pressable>
@@ -291,27 +296,25 @@ export default function Checkout() {
           <Animated.View entering={SlideInDown.duration(450)} style={styles.wallet}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Wallet · demo</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Cancel" disabled={wallet === 'busy'} onPress={() => setWallet('closed')} style={styles.cancel}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Cancel</Text>
-              </Pressable>
+              <Chip label="Cancel" onPress={() => { if (wallet !== 'busy') setWallet('closed'); }} style={{ opacity: wallet === 'busy' ? 0.5 : 1 }} />
             </View>
             <View style={styles.cardRow}>
               <View style={{ width: 48, height: 32, borderRadius: 6, backgroundColor: colors.inverse }} />
               <View>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Card ending 4242</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Test card for demo</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Card ending 4242</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Test card for demo</Text>
               </View>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>Pay PawKeep</Text>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>${quote.total} / month</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3 }}>Pay PawKeep</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>${quote.total} / month</Text>
             </View>
             {wallet === 'idle' ? (
-              <Button label="Confirm with side button" variant="dark" height={56} radius={16} fontSize={15} left={<NudgeArrow reduce={reduce} />} onPress={confirmPay} />
+              <Button label="Confirm with side button" variant="dark" height={56} radius={16} fontSize={16} left={<NudgeArrow reduce={reduce} />} onPress={confirmPay} />
             ) : (
               <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }} accessibilityLiveRegion="polite">
                 <Spinner reduce={reduce} />
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Sending to PawKeep…</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Sending to PawKeep…</Text>
               </View>
             )}
           </Animated.View>
@@ -324,8 +327,8 @@ export default function Checkout() {
 function Row({ label, value, valueColor, border }: { label: string; value: string; valueColor?: string; border?: boolean }) {
   return (
     <View style={[{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, gap: 12 }, border ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null]}>
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.charcoal }}>{label}</Text>
-      <Text style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts.bodyXBold, fontSize: 14, color: valueColor ?? colors.charcoal }}>{value}</Text>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.charcoal }}>{label}</Text>
+      <Text style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts.bodyXBold, fontSize: 15, color: valueColor ?? colors.charcoal }}>{value}</Text>
     </View>
   );
 }
@@ -333,7 +336,7 @@ function Row({ label, value, valueColor, border }: { label: string; value: strin
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
     <View style={styles.toggle}>
-      <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.charcoal }}>{label}</Text>
+      <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>{label}</Text>
       <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
@@ -350,7 +353,7 @@ function MapPreview({ reduce }: { reduce: boolean }) {
   const pin = useAnimatedStyle(() => ({ opacity: Math.min(1, drop.value * 1.6), transform: [{ translateY: -40 * (1 - drop.value) }] }));
   const rip = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - ripple.value), transform: [{ scale: 0.4 + 2.2 * ripple.value }] }));
   return (
-    <Animated.View entering={FadeInDown.duration(400)} style={styles.map} accessibilityLabel="Map preview of your address, in PawKeep coverage" accessible>
+    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.map} accessibilityLabel="Map preview of your address, in PawKeep coverage" accessible>
       <Svg viewBox="0 0 350 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
         <G stroke="#FFFFFF" strokeWidth={12} fill="none" strokeLinecap="round">
           <Path d="M-10 50H360" />
@@ -367,9 +370,7 @@ function MapPreview({ reduce }: { reduce: boolean }) {
           <Circle cx={12} cy={10} r={2.6} fill="#fff" />
         </Svg>
       </Animated.View>
-      <View style={styles.coverage}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.sageDark }}>In PawKeep coverage · Austin, TX (demo)</Text>
-      </View>
+      <Badge label="In coverage · Austin, TX (demo)" tone="sage" style={styles.coverage} />
     </Animated.View>
   );
 }
@@ -417,13 +418,13 @@ function NudgeArrow({ reduce }: { reduce: boolean }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { position: 'absolute', left: 20, right: 20, gap: 12, zIndex: 2 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
   suggBox: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden' },
   sugg: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
   map: { height: 150, borderRadius: 20, backgroundColor: '#EEEAE3', overflow: 'hidden' },
   ripple: { position: 'absolute', left: 165, top: 62, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.coralFill },
-  coverage: { position: 'absolute', left: 12, bottom: 10, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  coverage: { position: 'absolute', left: 12, bottom: 10 },
   secure: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.sageLight, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: colors.card, borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, minHeight: 56 },
   dayBtn: { width: 60, height: 76, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },

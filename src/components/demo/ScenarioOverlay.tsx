@@ -19,7 +19,7 @@ export function ScenarioOverlay() {
   const Wrap = reduce ? View : Animated.View;
   return (
     <View pointerEvents="box-none" style={s.root}>
-      <Wrap {...(reduce ? {} : { entering: FadeInUp.duration(250) })} key={step} style={[s.card, shadows.bar]} accessibilityLiveRegion="polite">
+      <Wrap {...(reduce ? {} : { entering: FadeInUp.springify().damping(10).stiffness(170) })} key={step} style={[s.card, shadows.bar]} accessibilityLiveRegion="polite">
         <Text style={s.count}>{sc.name} · step {step + 1} of {sc.steps.length}</Text>
         <Text accessibilityRole="header" style={s.title}>{cur.title}</Text>
         <Text style={s.body}>{cur.body}</Text>
@@ -37,11 +37,11 @@ export function ScenarioOverlay() {
 const s = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, zIndex: 950, justifyContent: 'flex-end' },
   card: { marginHorizontal: 10, marginBottom: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 4, borderWidth: 1.5, borderColor: colors.charcoal },
-  count: { fontFamily: fonts.bodyXBold, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.coral },
-  title: { fontFamily: fonts.heading, fontSize: 15, lineHeight: 20, color: colors.charcoal },
-  body: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text2 },
+  count: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.coral },
+  title: { fontFamily: fonts.heading, fontSize: 16, lineHeight: 20, color: colors.charcoal },
+  body: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 18, color: colors.text2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   btn: { minHeight: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   outline: { borderWidth: 1.5, borderColor: colors.borderStrong },
-  txt: { fontFamily: fonts.bodyXBold, fontSize: 14 },
+  txt: { fontFamily: fonts.bodyXBold, fontSize: 15 },
 });

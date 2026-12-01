@@ -25,7 +25,7 @@ export function LessonHeader({ top, lesson, phase, prog, reduce }: { top: number
     <View style={[styles.header, { top }]}>
       <BackButton variant="close" label="Close lesson" fallback="/care" />
       <View style={{ flex: 1, gap: 6 }}>
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>
           {lesson.pathLabel} · lesson {lesson.lessonNo} of {lesson.lessonTotal} · {phaseName}
         </Text>
         <View style={styles.progTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: prog }}>
@@ -34,7 +34,7 @@ export function LessonHeader({ top, lesson, phase, prog, reduce }: { top: number
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <HeartGlyph />
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>{learnPct}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>{learnPct}</Text>
       </View>
     </View>
   );

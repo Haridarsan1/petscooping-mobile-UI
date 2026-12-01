@@ -16,8 +16,16 @@ describe('theme tokens', () => {
     ['text2', 'cream', 'secondary text on page'], ['text2', 'card', 'secondary text on card'],
     ['text3', 'cream', 'tertiary text on page'], ['text3', 'card', 'tertiary text on card'],
     ['coral', 'cream', 'coral text on page'], ['coral', 'card', 'coral text on card'],
+    ['leafInk', 'leafTint', 'leaf ink on tint'], ['sunnyInk', 'sunnyTint', 'sunny ink on tint'], ['skyInk', 'skyTint', 'sky ink on tint'], ['purpleInk', 'purpleTint', 'purple ink on tint'],
     ['sageDark', 'sageLight', 'sage text on tint'], ['goldDark', 'goldTint', 'gold text on tint'], ['coralPressed', 'pinkTint', 'coral text on tint'],
   ];
+  it.each(['leaf', 'sky', 'purple'] as const)('white text on %s fill meets AA in both modes', (k) => {
+    expect(contrast('#FFFFFF', LIGHT[k])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#FFFFFF', DARK[k])).toBeGreaterThanOrEqual(4.5);
+  });
+  it('dark ink on the sunny fill meets AA', () => {
+    expect(contrast('#232326', LIGHT.sunny)).toBeGreaterThanOrEqual(4.5);
+  });
   for (const [mode, map] of [['light', LIGHT], ['dark', DARK]] as const) {
     it.each(pairs)(`${mode}: %s on %s meets AA (4.5:1) — %s`, (fg, bg) => {
       expect(contrast((map as Record<string, string>)[fg], (map as Record<string, string>)[bg])).toBeGreaterThanOrEqual(4.5);

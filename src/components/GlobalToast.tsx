@@ -15,13 +15,13 @@ function ToastRow({ id, message, action }: { id: number; message: string; action
     return () => clearTimeout(t);
   }, [id, action]);
   return (
-    <Animated.View entering={reduce ? undefined : FadeInDown.duration(220)} exiting={reduce ? undefined : FadeOut.duration(160)} layout={reduce ? undefined : LinearTransition}>
+    <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)} exiting={reduce ? undefined : FadeOut.duration(160)} layout={reduce ? undefined : LinearTransition}>
       <SwipeDismiss onDismiss={() => dismissToast(id)}>
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.toast}>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff', flexShrink: 1 }}>{message}</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff', flexShrink: 1 }}>{message}</Text>
           {action ? (
             <Pressable accessibilityRole="button" accessibilityLabel={action.label} onPress={() => { dismissToast(id); action.onPress(); }} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingLeft: 6 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>{action.label}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.pink }}>{action.label}</Text>
             </Pressable>
           ) : null}
         </View>

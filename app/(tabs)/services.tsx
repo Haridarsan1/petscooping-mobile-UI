@@ -33,20 +33,25 @@ import { recommend } from '../../src/data/recommendations';
 import { BOOKABLE_SERVICES, HOW_IT_WORKS, NEXT_VISIT, serviceById } from '../../src/data/servicesContent';
 import { Household } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
-import { DEMO_PRICING_NOTE, PlanInput, quotePlan } from '../../src/pricing';
+import { PlanInput, quotePlan } from '../../src/pricing';
 import { useT } from '../../src/data/i18n';
 import { openAskOwner } from '../../src/data/ui';
 import { SENIOR_GROOM_NOTE } from '../../src/data/servicesContent';
 import { useCan, useHouseholdId } from '../../src/data/session';
 import { PRESETS, fromPrice, isInPlan, matchesPreset, presetInput, quotePreset } from '../../src/pricing/services';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
+import { Badge } from '../../src/components/Badge';
+import { AvailabilityBadge } from '../../src/components/AvailabilityBadge';
+import { EmptyState } from '../../src/components/EmptyState';
+import { useScreenState } from '../../src/data/demoState';
 
 type Filter = 'all' | string;
 
+let toastCounter = 0;
 export default withAccountKey(ServicesHub);
 
 function ServicesHub() {
@@ -91,14 +96,13 @@ function ServicesHub() {
     },
     [howSeen, viewH, howY],
   );
-  useEffect(() => {
-    if (!howSeen && howY < viewH) setHowSeen(true);
-  }, [howSeen, howY, viewH]);
 
   // property inquiry sheet
   const [inquiry, setInquiry] = useState(false);
+  const mode = useScreenState();
 
-  if (!household) return <ScreenSkeleton />;
+  if (!household || mode === 'loading') return <ScreenSkeleton variant="services" />;
+  if (mode === 'empty') return <View style={styles.root}><View style={{ paddingTop: top + 40 }}><EmptyState title="No services to show" body="Your Care Coordinator can help you pick." action="Chat with us" onAction={() => go('/chat')} /></View></View>;
   const pets = filter === 'all' ? household.pets : household.pets.filter((p) => p.id === filter);
   const recs = recommend(pets, plan);
   const cardW = Math.min(300, winW - 56);
@@ -114,7 +118,7 @@ function ServicesHub() {
     const input = presetInput(id, counts);
     setPlan({ yard: input.yard, litter: input.litter, groom: input.groom, vet: input.vet, train: input.train });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    setToast({ id: Date.now(), message: 'Plan updated' });
+    setToast({ id: ++toastCounter, message: 'Plan updated' });
   };
   const undo = () => {
     if (undoRef.current) {
@@ -131,15 +135,15 @@ function ServicesHub() {
       {/* sticky header with live plan pill */}
       <View style={[styles.header, { paddingTop: top }]}>
         <Text accessibilityRole="header" style={type.h1}>{t('Services')}</Text>
-        <Animated.View ref={tourPlan.ref as never} collapsable={false} style={pillStyle}>
+        <Animated.View {...(tourPlan as object)} style={pillStyle}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Your plan, ${quote.total} dollars per month, ${quote.serviceCount} ${quote.serviceCount === 1 ? 'service' : 'services'}. Demonstration pricing. Opens your plan.`}
             onPress={() => go('/plan')}
-            style={[styles.pill, shadows.chip]}
+            style={[styles.pill, chunky]}
           >
             <View style={styles.pillDot} />
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>
               {winW < 360 ? t('Plan') : t('Your plan')} · ${shown}/mo
             </Text>
             <ChevronRight size={14} color="#fff" strokeWidth={2.4} />
@@ -185,28 +189,25 @@ function ServicesHub() {
             {recs.map((r, i) => {
               const s = serviceById(r.serviceId)!;
               return (
-                <Animated.View key={r.id} entering={reduce ? undefined : FadeInRight.duration(450).delay(60 + i * 70)}>
+                <Animated.View key={r.id} entering={reduce ? undefined : FadeInRight.springify().damping(10).stiffness(170).delay(60 + i * 35)}>
                   <ScrollScale scrollX={recX} index={i} step={cardW + 12}>
                   <PressScale
                     accessibilityRole="link"
                     accessibilityLabel={`Recommended for ${r.petName}: ${s.name}. ${r.why}. From $${fromPrice(r.serviceId)} per month, demonstration pricing.${r.inPlan ? ' Already in your plan.' : ''}`}
                     onPress={() => go(`/services/${r.serviceId}`)}
-                    style={[styles.rec, shadows.chip, { width: cardW }]}
+                    style={[styles.rec, chunky, { width: cardW }]}
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <Image source={petImages[r.petImage]} style={{ width: 36, height: 36, borderRadius: 18 }} accessibilityLabel="" />
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>For {r.petName}</Text>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{s.name}</Text>
+                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>For {r.petName}</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{s.name}</Text>
                       </View>
-                      <View style={[styles.tag, { backgroundColor: s.tint.bg }]}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: s.tint.ink }}>{r.inPlan ? t('In your plan') : t('Idea')}</Text>
-                      </View>
+                      <Badge small label={r.inPlan ? t('In your plan') : t('Idea')} custom={{ bg: s.tint.bg, ink: s.tint.ink }} />
                     </View>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>{r.why}</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{r.why}</Text>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>from ${fromPrice(r.serviceId)}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>/mo</Text></Text>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>{t('View service')}</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>from ${fromPrice(r.serviceId)}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>/mo</Text></Text>
                     </View>
                   </PressScale>
                   </ScrollScale>
@@ -219,7 +220,8 @@ function ServicesHub() {
         {/* service cards */}
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
           <Text accessibilityRole="header" style={styles.h2}>{t('Our services')}</Text>
-          <Text style={styles.caption}>{t('“From” prices are for one pet on the lowest option. Demonstration pricing.')}</Text>
+          <Text style={styles.caption}>{t('From prices, one pet. Demonstration pricing.')}</Text>
+          <AvailabilityBadge />
           {BOOKABLE_SERVICES.map((s, i) => {
             const e = eligibility(s.id, s.name, pets);
             return (
@@ -242,31 +244,26 @@ function ServicesHub() {
         <View style={{ gap: 10 }}>
           <View style={styles.sectionHead}>
             <Text accessibilityRole="header" style={styles.h2}>Start from a preset</Text>
-            <Text style={styles.caption}>Combinations of the prices above. Demonstration pricing.</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={176} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
             {PRESETS.map((pr, i) => {
               const q = quotePreset(pr.id, counts);
               const current = matchesPreset(plan, pr.id);
               return (
-                <Animated.View key={pr.id} entering={reduce ? undefined : FadeInRight.duration(450).delay(60 + i * 70)}>
+                <Animated.View key={pr.id} entering={reduce ? undefined : FadeInRight.springify().damping(10).stiffness(170).delay(60 + i * 35)}>
                   <PressScale
                     accessibilityRole="button"
                     accessibilityState={{ selected: current }}
                     accessibilityLabel={`${pr.name} preset. ${pr.blurb} ${q.total} dollars per month, demonstration pricing.${current ? ' Current plan.' : ' Tap to use this preset.'}`}
                     onPress={() => applyPreset(pr.id)}
-                    style={[styles.preset, shadows.chip, current ? { borderColor: colors.charcoal } : null]}
+                    style={[styles.preset, chunky, current ? { borderColor: colors.charcoal } : null]}
                   >
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{pr.name}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17, color: colors.text3, minHeight: 51 }}>{pr.blurb}</Text>
-                    <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal }}>${q.total}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>/mo</Text></Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{pr.name}</Text>
+                    <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal }}>${q.total}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>/mo</Text></Text>
                     {current ? (
-                      <View style={[styles.tag, { backgroundColor: colors.sageLight, alignSelf: 'flex-start', flexDirection: 'row', gap: 4, alignItems: 'center' }]}>
-                        <CheckIcon size={12} color={colors.sageDark} strokeWidth={3.2} />
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.sageDark }}>Current</Text>
-                      </View>
+                      <Badge small label="Current" tone="sage" icon={<CheckIcon size={12} color={colors.sageDark} strokeWidth={3.2} />} />
                     ) : (
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>Use preset</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>Use preset</Text>
                     )}
                   </PressScale>
                 </Animated.View>
@@ -277,11 +274,10 @@ function ServicesHub() {
 
         {/* find my plan */}
         <View style={{ paddingHorizontal: 20 }}>
-          <PressScale accessibilityRole="link" accessibilityLabel="Find my plan. Answer a few questions and we suggest a plan." onPress={() => go('/services/quiz')} style={[styles.quiz, shadows.card]}>
+          <PressScale accessibilityRole="link" accessibilityLabel="Find my plan, 4 quick questions" onPress={() => go('/services/quiz')} style={[styles.quiz, chunky]}>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.pink }}>Not sure where to start?</Text>
               <Text style={{ fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: '#fff' }}>Find my plan</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.textOnDark2 }}>Four quick questions, then a plan you can adjust.</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.textOnDark2 }}>4 quick questions</Text>
             </View>
             <View style={styles.quizGo}><ChevronRight size={20} color="#fff" strokeWidth={2.4} /></View>
           </PressScale>
@@ -292,14 +288,13 @@ function ServicesHub() {
           <Text accessibilityRole="header" style={styles.h2}>How it works</Text>
           <View style={styles.how}>
             {HOW_IT_WORKS.map((st, i) => (
-              <View key={st.title} style={{ minHeight: 60 }}>
-                {howSeen || reduce ? (
-                  <Animated.View entering={reduce ? undefined : FadeInLeft.duration(450).delay(i * 220)} style={styles.howRow}>
+              <View key={st.title} style={{ minHeight: 48 }}>
+                {howSeen || howY < viewH || reduce ? (
+                  <Animated.View entering={reduce ? undefined : FadeInLeft.springify().damping(10).stiffness(170).delay(i * 220)} style={styles.howRow}>
                     {i < HOW_IT_WORKS.length - 1 ? <View style={styles.howLine} /> : null}
-                    <View style={styles.howNum}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{i + 1}</Text></View>
+                    <View style={styles.howNum}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{i + 1}</Text></View>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{st.title}</Text>
-                      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 }}>{st.body}</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{st.title}</Text>
                     </View>
                   </Animated.View>
                 ) : null}
@@ -313,8 +308,8 @@ function ServicesHub() {
           <Text accessibilityRole="header" style={styles.h2}>Care for every stage</Text>
           <ServiceCard service={farewell} calm onPress={() => go('/services/farewell')} index={0} />
           <View style={{ gap: 10 }}>
-            <Button label="Learn about farewell care" variant="outline" height={48} fontSize={14} onPress={() => go('/pets/pepper/farewell')} />
-            <Button label="Talk to your Care Coordinator" variant="light" height={48} fontSize={14} onPress={() => go('/chat')} />
+            <Button label="Learn about farewell care" variant="outline" height={48} fontSize={15} onPress={() => go('/pets/pepper/farewell')} />
+            <Button label="Talk to your Care Coordinator" variant="light" height={48} fontSize={15} onPress={() => go('/chat')} />
           </View>
         </View>
 
@@ -322,14 +317,11 @@ function ServicesHub() {
         <View style={{ paddingHorizontal: 20 }}>
           <View style={styles.hoa}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.goldDark }}>Property manager or HOA?</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.goldDark }}>
-              Tell us about your community and our team will get in touch.
-            </Text>
-            <Button label="Send an inquiry" variant="dark" height={48} fontSize={14} style={{ alignSelf: 'flex-start' }} onPress={() => setInquiry(true)} />
+            <Button label="Send an inquiry" variant="dark" height={48} fontSize={15} style={{ alignSelf: 'flex-start' }} onPress={() => setInquiry(true)} />
           </View>
         </View>
 
-        <Text style={[styles.caption, { paddingHorizontal: 20 }]}>{DEMO_PRICING_NOTE} Clinical vet care is provided by independent licensed veterinarians.</Text>
+        <Text style={[styles.caption, { paddingHorizontal: 20 }]}>Vet care is provided by independent licensed vets.</Text>
       </ScrollView>
 
       <Toast id={toast?.id ?? 0} message={toast ? `${toast.message} · $${quote.total}/mo` : null} actionLabel="Undo" onAction={undo} onDismiss={hideToast} />
@@ -344,12 +336,14 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (wasVisible !== visible) {
+    setWasVisible(visible);
     if (!visible) {
       setSent(false);
       setErrors({});
     }
-  }, [visible]);
+  }
 
   const submit = async () => {
     const e: Record<string, string> = {};
@@ -367,7 +361,7 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
 
   const field = (key: keyof typeof form, label: string, extra?: object) => (
     <View style={{ gap: 4 }}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         value={form[key]}
@@ -375,7 +369,7 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
         style={[styles.input, errors[key] ? { borderColor: colors.coral } : null]}
         {...extra}
       />
-      {errors[key] ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.coralPressed }}>{errors[key]}</Text> : null}
+      {errors[key] ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.coralPressed }}>{errors[key]}</Text> : null}
     </View>
   );
 
@@ -383,10 +377,10 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
     <BottomSheet visible={visible} onClose={onClose} title={sent ? 'Thank you' : 'Property inquiry'}>
       {sent ? (
         <Animated.View entering={FadeIn.duration(400)} style={{ gap: 12 }}>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text2 }} accessibilityLiveRegion="polite">
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2 }} accessibilityLiveRegion="polite">
             We’ll be in touch.
           </Text>
-          <Button label="Done" variant="dark" height={52} fontSize={15} onPress={onClose} />
+          <Button label="Done" variant="dark" height={52} fontSize={16} onPress={onClose} />
         </Animated.View>
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 440 }} contentContainerStyle={{ gap: 12 }}>
@@ -394,7 +388,7 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
           {field('units', 'Number of units', { keyboardType: 'number-pad' })}
           {field('zip', 'ZIP code', { keyboardType: 'number-pad', maxLength: 5 })}
           {field('contact', 'Email or phone', { autoCapitalize: 'none' })}
-          <Button label={busy ? 'Sending…' : 'Send inquiry'} height={52} fontSize={15} disabled={busy} onPress={submit} />
+          <Button label={busy ? 'Sending…' : 'Send inquiry'} height={52} fontSize={16} disabled={busy} onPress={submit} />
         </ScrollView>
       )}
     </BottomSheet>
@@ -403,13 +397,13 @@ function InquirySheet({ visible, onClose }: { visible: boolean; onClose: () => v
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  header: { paddingHorizontal: 20, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: colors.cream, zIndex: 5 },
+  header: { paddingHorizontal: 20, paddingBottom: 10, flexDirection: 'row', flexWrap: 'wrap', rowGap: 6, alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: colors.cream, zIndex: 5 },
   pill: { minHeight: 44, borderRadius: 999, paddingHorizontal: 14, backgroundColor: colors.inverse, flexDirection: 'row', alignItems: 'center', gap: 8 },
   pillDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.pink },
   chips: { paddingHorizontal: 20, gap: 8, paddingTop: 4 },
   sectionHead: { paddingHorizontal: 20, gap: 2 },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
-  caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 },
+  caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   rec: { minHeight: 190, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
   tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   preset: { width: 164, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 8, borderWidth: 1.5, borderColor: 'transparent' },

@@ -15,8 +15,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 function Caption({ text }: { text: string }) {
   if (!text) return null;
   return (
-    <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.caption}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{text}</Text>
+    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={styles.caption}>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{text}</Text>
     </Animated.View>
   );
 }
@@ -92,7 +92,7 @@ export function Demo2() {
       <View style={styles.litRow}>
         {labels.map((l, i) => (
           <View key={l} style={[styles.lit, { backgroundColor: i === lit ? colors.coralFill : colors.overlay, transform: [{ scale: i === lit ? 1.06 : 1 }] }]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: i === lit ? '#fff' : colors.charcoal }}>{l}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: i === lit ? '#fff' : colors.charcoal }}>{l}</Text>
           </View>
         ))}
       </View>
@@ -103,11 +103,11 @@ export function Demo2() {
 export function Demo3() {
   const stats = [['2 min', 'per session'], ['3×', 'a day'], ['End', 'on a win']];
   return (
-    <Animated.View entering={FadeInDown.duration(500).delay(200)} style={styles.stats}>
+    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={styles.stats}>
       {stats.map(([a, b]) => (
         <View key={a} style={styles.stat}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.charcoal }}>{a}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text3 }}>{b}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{b}</Text>
         </View>
       ))}
     </Animated.View>

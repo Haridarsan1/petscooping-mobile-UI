@@ -1,9 +1,11 @@
 import { CountUp } from '../motion/CountUp';
+import { BadgeStamps } from './BadgeStamps';
 import React, { useEffect } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Button } from '../Button';
+import { Chip } from '../Chip';
 import { Text } from '../ScaledText';
 import { directionsUrl } from '../../data/directions';
 import { directoryFor } from '../../data/households';
@@ -37,7 +39,7 @@ export function DayStart({ kind, proId, onStart, label }: { kind: Kind; proId: s
         );
       })}
       <Button label={label} height={52} fontSize={15} disabled={!ready} onPress={onStart} />
-      {!ready ? <Text style={s.sub}>Tick the required supplies to start. Customers are told you are on the way soon.</Text> : null}
+      {!ready ? <Text style={s.sub}>Tick the required supplies to start.</Text> : null}
     </View>
   );
 }
@@ -55,8 +57,9 @@ export function DaySummary({ proId, unit = 'visits' }: { proId: string; unit?: s
         <Stat v={d.issues} l="issues raised" />
         <Stat v={d.thanks} l="thank-yous" />
       </View>
-      {d.reactionLabels.length ? <Text style={s.sub}>Thank-yous from customers: {d.reactionLabels.join(', ')}.</Text> : null}
-      <Text style={s.sub}>{d.tomorrow ? `Tomorrow’s first stop: ${dateLabel(d.tomorrow.date)} · ${d.tomorrow.time} · ${d.tomorrow.who}.` : 'No visits yet for tomorrow.'}</Text>
+      <BadgeStamps proId={proId} />
+      {d.reactionLabels.length ? <Text style={s.sub}>Thank-yous: {d.reactionLabels.join(', ')}</Text> : null}
+      <Text style={s.sub}>{d.tomorrow ? `Tomorrow: ${dateLabel(d.tomorrow.date)} · ${d.tomorrow.time} · ${d.tomorrow.who}` : 'Nothing booked for tomorrow yet.'}</Text>
     </View>
   );
 }
@@ -71,9 +74,7 @@ export function DirectionsButton({ household, compact }: { household: string; co
     else Linking.openURL(url).catch(() => {});
   };
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={`Directions to ${address}`} onPress={open} style={[s.dir, compact ? { minHeight: 44 } : null]}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Directions</Text>
-    </Pressable>
+    <Chip label="Directions" onPress={open} style={{ alignSelf: 'stretch' }} />
   );
 }
 
@@ -106,7 +107,7 @@ function Stat({ v, l }: { v: string | number; l: string }) {
   return (
     <View accessible accessibilityLabel={`${l}: ${v}`} style={s.stat}>
       <CountUp value={Number(String(v).split('/')[0])} suffix={String(v).includes('/') ? `/${String(v).split('/')[1]}` : ''} style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal }} />
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.text3 }}>{l}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{l}</Text>
     </View>
   );
 }
@@ -119,7 +120,7 @@ const s = StyleSheet.create({
   weather: { backgroundColor: colors.goldTint, borderRadius: 14, padding: 12 },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
   box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  stat: { minWidth: 72, flexGrow: 1, backgroundColor: colors.surface, borderRadius: 14, padding: 10, gap: 2 },
+  stat: { minWidth: 72, flexBasis: '45%', flexGrow: 1, backgroundColor: colors.surface, borderRadius: 14, padding: 10, gap: 2 },
   dir: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   banner: { minHeight: 34, backgroundColor: colors.inverse, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 12 },
   bannerTxt: { fontFamily: fonts.bodyXBold, fontSize: 12.5, color: '#fff' },

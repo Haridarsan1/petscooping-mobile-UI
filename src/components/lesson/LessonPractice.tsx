@@ -11,6 +11,7 @@ import { LessonContent } from '../../data/careContent';
 import { colors, fonts } from '../../theme';
 import { useLoop } from '../../theme/useLoop';
 import { styles } from './styles';
+import { Badge } from '../Badge';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const HOLD_MS = 750;
@@ -28,7 +29,7 @@ export function LessonPractice({ top, lesson, reps, setReps, reduce, onHelp, onF
   const [plus, setPlus] = useState(false);
   const h = useSharedValue(0);
   const repsRef = useRef(reps);
-  repsRef.current = reps;
+  useEffect(() => { repsRef.current = reps; }, [reps]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -74,8 +75,8 @@ export function LessonPractice({ top, lesson, reps, setReps, reduce, onHelp, onF
     : {};
 
   return (
-    <Animated.View entering={FadeInDown.duration(500)} style={[styles.practice, { top: top + 66 }]}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Goal: {lesson.goalReps} {noun}s · session 1 of 3 today</Text>
+    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.practice, { top: top + 66 }]}>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Goal: {lesson.goalReps} {noun}s</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {Array.from({ length: lesson.goalReps }, (_, i) => (
           <View key={i} style={{ width: 34, height: 8, borderRadius: 8, backgroundColor: i < reps ? colors.sage : colors.border }} />
@@ -99,21 +100,21 @@ export function LessonPractice({ top, lesson, reps, setReps, reduce, onHelp, onF
           style={[styles.holdBtn, { transform: [{ scale: holding ? 0.94 : 1 }] }]}
         >
           <Animated.Text key={reps} entering={reduce ? undefined : ZoomIn.duration(400)} style={{ fontFamily: fonts.heading, fontSize: 58, color: colors.charcoal }}>{reps}</Animated.Text>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>{holding ? 'Keep holding…' : `Hold ${cue}`}</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 }}>{holding ? 'Keep holding…' : `Hold ${cue}`}</Text>
         </Pressable>
         {plus ? (
-          <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOutUp.duration(300)} style={styles.plus}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>+1 {noun}</Text>
+          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} exiting={FadeOutUp.duration(300)} style={styles.plus}>
+            <Badge label={`+1 ${noun}`} tone="dark" />
           </Animated.View>
         ) : null}
         <PawBurst active={burst} count={12} spread={70} />
       </View>
-      <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2, textAlign: 'center', maxWidth: 300 }}>
-        {goal ? `Goal reached! Finish now while ${lesson.petName} is still keen.` : `Breathe with the circle. Press and hold the button ${cue}.`}
+      <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2, textAlign: 'center', maxWidth: 300 }}>
+        {goal ? `Goal reached! Finish while ${lesson.petName} is keen.` : ''}
       </Text>
       <View style={{ width: '100%', flexDirection: 'row', gap: 10, marginTop: 'auto' }}>
-        <Button label="It’s not working" variant="light" flex height={52} fontSize={15} onPress={onHelp} />
-        <Button label="Finish session" flex height={52} fontSize={15} onPress={onFinish} />
+        <Button label="It’s not working" variant="light" flex height={52} fontSize={16} onPress={onHelp} />
+        <Button label="Finish session" flex height={52} fontSize={16} onPress={onFinish} />
       </View>
     </Animated.View>
   );

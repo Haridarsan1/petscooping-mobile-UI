@@ -10,7 +10,7 @@ import { colors, fonts, radius, type } from '../../../src/theme';
 export default function ProSchedule() {
   const top = useTopPad();
   const data = useApi(() => api.getRoute(), []);
-  if (!data) return <ScreenSkeleton />;
+  if (!data) return <ScreenSkeleton variant="pro" />;
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 16, paddingBottom: 24, gap: 12 }}>

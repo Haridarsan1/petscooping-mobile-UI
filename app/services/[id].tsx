@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { HeroEnter } from '../../src/components/motion/HeroEnter';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { LayoutChangeEvent, View } from 'react-native';
 import { Text } from '../../src/components/ScaledText';
@@ -53,7 +54,7 @@ export default function ServiceDetailRoute() {
     );
   }
   if (!household) return <ScreenSkeleton variant="detail" />;
-  return <Detail key={svc.id} svcId={svc.id} pets={household.pets} top={top} />;
+  return <HeroEnter><Detail key={svc.id} svcId={svc.id} pets={household.pets} top={top} /></HeroEnter>;
 }
 
 function Detail({ svcId, pets, top }: { svcId: string; pets: Pet[]; top: number }) {
@@ -183,26 +184,26 @@ function Detail({ svcId, pets, top }: { svcId: string; pets: Pet[]; top: number 
           {/* title */}
           <Animated.View entering={reduce ? undefined : FadeInDown.duration(calm ? 900 : 500)} style={{ gap: 6 }}>
             <Text accessibilityRole="header" style={[type.h1, { fontSize: 26, lineHeight: 32 }]}>{svc.name}</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.text2 }}>{svc.promise}</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 22, color: colors.text2 }}>{svc.promise}</Text>
             {bookable ? <AvailabilityBadge /> : null}
             {bookable ? <Text style={styles.caption}>{DEMO_PRICING_NOTE}</Text> : null}
           </Animated.View>
 
           {svc.vetNote ? (
             <View style={[styles.note, { backgroundColor: colors.sageLight }]} accessibilityRole="text">
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 19, color: colors.sageDark }}>{VET_NOTE}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19, color: colors.sageDark }}>{VET_NOTE}</Text>
             </View>
           ) : null}
 
           {svc.id === 'groom' && pets.some((p) => p.stage === 'senior') ? (
             <View style={[styles.note, { backgroundColor: colors.pinkTint }]}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 19, color: colors.coralPressed }}>{SENIOR_GROOM_NOTE}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19, color: colors.coralPressed }}>{SENIOR_GROOM_NOTE}</Text>
             </View>
           ) : null}
 
           {!elig.isEligibleForAny && elig.reason ? (
             <View style={[styles.note, { backgroundColor: colors.goldTint }]} accessibilityLiveRegion="polite">
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 19, color: colors.goldDark }}>{elig.reason}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19, color: colors.goldDark }}>{elig.reason}</Text>
             </View>
           ) : null}
 

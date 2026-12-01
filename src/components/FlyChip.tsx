@@ -35,5 +35,5 @@ export function FlyChip({ label, from, to, onDone }: Props) {
 
 const styles = StyleSheet.create({
   chip: { position: 'absolute', left: 0, top: 0, zIndex: 60, backgroundColor: colors.coralFill, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-  txt: { fontFamily: fonts.bodyXBold, fontSize: 12.5, color: '#fff' },
+  txt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' },
 });

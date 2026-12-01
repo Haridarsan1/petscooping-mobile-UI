@@ -19,7 +19,7 @@ export function ThemeChoice() {
         onChange={(v) => updateSettings({ theme: v })}
         options={[['light', t('Light')], ['dark', t('Dark')], ['system', t('System')]]}
       />
-      {Platform.OS !== 'web' ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{t('Applies the next time you open the app.')}</Text> : null}
+      {Platform.OS !== 'web' ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{t('Applies the next time you open the app.')}</Text> : null}
     </View>
   );
 }

@@ -19,6 +19,7 @@ import { DEMO_PRICING_NOTE, quotePlan } from '../../src/pricing';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { Badge } from '../../src/components/Badge';
 
 type SheetKind = 'pause' | 'vac' | 'cancel' | null;
 const PAUSE_END: Record<number, number> = { 1: 7, 2: 14, 4: 28 };
@@ -80,39 +81,35 @@ export default function ManagePlan() {
         </View>
 
         {banner ? (
-          <Animated.View entering={FadeInUp.duration(400)} style={styles.banner}>
+          <Animated.View entering={FadeInUp.springify().damping(10).stiffness(170)} style={styles.banner}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{banner[0]}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.textOnDark2 }}>{banner[1]}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{banner[0]}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{banner[1]}</Text>
             </View>
-            <Pressable accessibilityRole="button" onPress={() => { setPaused(null); setVacSet(null); }} style={styles.bannerBtn}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{banner[2]}</Text>
-            </Pressable>
+            <Chip label={banner[2]} onPress={() => { setPaused(null); setVacSet(null); }} />
           </Animated.View>
         ) : null}
 
-        <Animated.View entering={FadeInDown.duration(500)} style={styles.summary}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.summary}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>
                 Rivera household · {petCount} {petCount === 1 ? 'pet' : 'pets'}
               </Text>
               <Text style={{ fontFamily: fonts.heading, fontSize: 26, color: colors.charcoal }}>
                 ${quote.total}
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}> / month</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text3 }}> / month</Text>
               </Text>
             </View>
-            <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: status[1] }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: status[2] }}>{status[0]}</Text>
-            </View>
+            <Badge label={status[0]} custom={{ bg: status[1], ink: status[2] }} />
           </View>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{services} · demo pricing</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{services} · demo pricing</Text>
           <Pressable accessibilityRole="link" onPress={() => go('/services')} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>Change services</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.coral }}>Change services</Text>
           </Pressable>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(500).delay(80)} style={{ flexDirection: 'row', gap: 10 }}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(80)} style={{ flexDirection: 'row', gap: 10 }}>
           <Tile label="Pause" bg={colors.goldTint} fg={colors.goldDark} onPress={() => setSheet('pause')}>
             <Svg width={22} height={22} viewBox="0 0 24 24" fill={colors.goldDark}>
               <Rect x={6} y={5} width={4} height={14} rx={1.5} />
@@ -138,28 +135,21 @@ export default function ManagePlan() {
           const held = inPause(v) || inVac(v) || cancelled;
           const off = skip || held;
           return (
-            <Animated.View key={v.id} entering={FadeInDown.duration(450).delay(120 + i * 60)} style={[styles.visit, { backgroundColor: off ? colors.surface : colors.card }]}>
+            <Animated.View key={v.id} entering={FadeInDown.springify().damping(10).stiffness(170).delay(120 + i * 35)} style={[styles.visit, { backgroundColor: off ? colors.surface : colors.card }]}>
               <Image source={petImages[v.image]} style={{ width: 44, height: 44, borderRadius: 14 }} accessibilityLabel="" />
               <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, textDecorationLine: off ? 'line-through' : 'none', color: off ? colors.text3 : colors.charcoal }}>{v.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>{v.when}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, textDecorationLine: off ? 'line-through' : 'none', color: off ? colors.text3 : colors.charcoal }}>{v.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{v.when}</Text>
               </View>
               {held ? (
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>{cancelled ? 'Cancelled' : inPause(v) ? 'Paused' : 'Vacation'}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>{cancelled ? 'Cancelled' : inPause(v) ? 'Paused' : 'Vacation'}</Text>
               ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${skip ? 'Undo skip' : 'Skip'}: ${v.title}, ${v.when}`}
-                  onPress={() => setSkipped({ ...skipped, [v.id]: !skip })}
-                  style={[styles.skipBtn, { borderColor: skip ? colors.charcoal : colors.borderStrong, backgroundColor: skip ? colors.inverse : colors.card }]}
-                >
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: skip ? '#fff' : colors.charcoal }}>{skip ? 'Undo' : 'Skip'}</Text>
-                </Pressable>
+                <Chip label={skip ? 'Undo' : 'Skip'} selected={skip} onPress={() => setSkipped({ ...skipped, [v.id]: !skip })} />
               )}
             </Animated.View>
           );
         })}
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>
           {DEMO_PRICING_NOTE} How skips, pauses and cancellations affect billing is set by PawKeep’s approved service agreement. Everything here can be done online, any time.
         </Text>
       </ScrollView>
@@ -167,21 +157,21 @@ export default function ManagePlan() {
       <BottomSheet visible={sheet !== null} onClose={() => setSheet(null)} title={sheet ? (cancelled && sheet === 'cancel' ? 'Cancel plan' : SHEET_TITLE[sheet]) : undefined}>
         {sheet === 'pause' && (
           <View style={{ gap: 14 }}>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>All visits stop, then restart automatically. Lessons and chat stay on.</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text2 }}>All visits stop, then restart automatically. Lessons and chat stay on.</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {[1, 2, 4].map((w) => (
                 <Chip key={w} square flex height={46} label={`${w} ${w === 1 ? 'week' : 'weeks'}`} selected={weeks === w} onPress={() => setWeeks(w)} />
               ))}
             </View>
             <PauseBar weeks={weeks} reduce={reduce} />
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Resumes {RESUME[weeks]}</Text>
-            <Button label="Pause plan" variant="dark" height={54} fontSize={15} onPress={() => { setPaused(weeks); setVacSet(null); setSheet(null); }} />
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Resumes {RESUME[weeks]}</Text>
+            <Button label="Pause plan" variant="dark" height={54} fontSize={16} onPress={() => { setPaused(weeks); setVacSet(null); setSheet(null); }} />
           </View>
         )}
 
         {sheet === 'vac' && (
           <View style={{ gap: 10 }}>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }} accessibilityLiveRegion="polite">
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text2 }} accessibilityLiveRegion="polite">
               {range ? `Dec ${range[0]} – Dec ${range[1]}: visits in this range are skipped.` : a ? 'Now tap your return date.' : 'Tap the day you leave.'}
             </Text>
             <View style={styles.calGrid}>
@@ -203,7 +193,7 @@ export default function ManagePlan() {
                     onPress={() => pickDay(d)}
                     style={[styles.calCell, { borderRadius: edge ? 22 : 10, backgroundColor: edge ? colors.sage : inR ? '#D3E3D5' : 'transparent' }]}
                   >
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: edge ? '#fff' : colors.charcoal }}>{d}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: edge ? '#fff' : colors.charcoal }}>{d}</Text>
                   </Pressable>
                 );
               })}
@@ -212,7 +202,7 @@ export default function ManagePlan() {
               label="Set vacation mode"
               variant="dark"
               height={54}
-              fontSize={15}
+              fontSize={16}
               disabled={!range}
               onPress={() => { if (range) { setVacSet(range); setPaused(null); setSheet(null); } }}
             />
@@ -221,20 +211,18 @@ export default function ManagePlan() {
 
         {sheet === 'cancel' && !cancelled && (
           <View style={{ gap: 12 }}>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>We’re sorry to see you go. What’s the main reason? (optional)</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text2 }}>We’re sorry to see you go. What’s the main reason? (optional)</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {REASONS.map((r) => (
                 <Chip key={r} label={r} height={44} selected={reason === r} onPress={() => setReason(r)} />
               ))}
             </View>
             <View style={styles.pauseOffer}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.goldDark }}>Need a break instead?</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.goldDark }}>Pause for up to 4 weeks and keep your pets’ lessons, passports and history.</Text>
-              <Pressable accessibilityRole="button" onPress={() => setSheet('pause')} style={styles.pauseInstead}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>Pause instead</Text>
-              </Pressable>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.goldDark }}>Need a break instead?</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.goldDark }}>Pause for up to 4 weeks and keep your pets’ lessons, passports and history.</Text>
+              <Chip label="Pause instead" onPress={() => setSheet('pause')} style={{ alignSelf: 'flex-start' }} />
             </View>
-            <Button label="Cancel my plan" variant="outline" height={54} fontSize={15} onPress={() => { setCancelled(true); setPaused(null); setVacSet(null); }} />
+            <Button label="Cancel my plan" variant="outline" height={54} fontSize={16} onPress={() => { setCancelled(true); setPaused(null); setVacSet(null); }} />
           </View>
         )}
 
@@ -244,10 +232,10 @@ export default function ManagePlan() {
               <CheckIcon size={30} color={colors.sageDark} strokeWidth={2.6} />
             </Animated.View>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Cancellation requested</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19.5, color: colors.text2, textAlign: 'center' }}>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.text2, textAlign: 'center' }}>
               No phone call needed. We’ll email your confirmation and final dates. Your pets’ passports and records stay available to download.
             </Text>
-            <Button label="Done" variant="dark" height={48} fontSize={14} onPress={() => setSheet(null)} />
+            <Button label="Done" variant="dark" height={48} fontSize={15} onPress={() => setSheet(null)} />
           </View>
         )}
       </BottomSheet>
@@ -259,7 +247,7 @@ function Tile({ children, label, bg, fg, onPress }: { children: React.ReactNode;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.tile, { backgroundColor: bg }]}>
       {children}
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: fg }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: fg }}>{label}</Text>
     </Pressable>
   );
 }
@@ -277,7 +265,7 @@ function PauseBar({ weeks, reduce }: { weeks: number; reduce: boolean }) {
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {['Nov 30', 'Dec 14', 'Dec 28'].map((d) => (
-          <Text key={d} style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.text3 }}>{d}</Text>
+          <Text key={d} style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{d}</Text>
         ))}
       </View>
     </View>
@@ -293,7 +281,7 @@ const styles = StyleSheet.create({
   visit: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
   skipBtn: { minHeight: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  calHead: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3, paddingBottom: 4 },
+  calHead: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingBottom: 4 },
   calCell: { width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   pauseOffer: { backgroundColor: colors.goldTint, borderRadius: 16, padding: 14, gap: 8 },
   pauseInstead: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: colors.goldDark, justifyContent: 'center' },

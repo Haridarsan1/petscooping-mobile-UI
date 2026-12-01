@@ -23,11 +23,14 @@ import { VISIT_REACTIONS, VisitDef } from '../../src/data/appContent';
 import { api } from '../../src/data/api';
 import { useApi } from '../../src/data/useApi';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { isVisitDone } from '../../src/data/moments';
 import { Image } from 'expo-image';
+import { questEvent } from '../../src/data/quests';
+import { HeroEnter } from '../../src/components/motion/HeroEnter';
+import { Celebration } from '../../src/components/juicy/Celebration';
 import { PhotoViewer, ViewerPhoto } from '../../src/components/motion/PhotoViewer';
 import { petImages, serviceImages } from '../../src/data/images';
 import { thankPro } from '../../src/data/proOps';
@@ -70,7 +73,7 @@ export default function VisitRoute() {
       </View>
     );
   }
-  return <Visit visit={visit} top={top} />;
+  return <HeroEnter><Visit visit={visit} top={top} /></HeroEnter>;
 }
 
 function Visit({ visit, top }: { visit: VisitDef; top: number }) {
@@ -89,6 +92,8 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
   const reactions = VISIT_REACTIONS(visit.petName);
   const cur = reactions.find((r) => r.id === react);
   const complete = stage === 4;
+  const [partyReport, setPartyReport] = useState(false);
+  useEffect(() => { questEvent('report'); }, []);
 
   return (
     <View style={styles.root}>
@@ -101,12 +106,12 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
             <View style={{ gap: 4, flex: 1 }}>
               <Text style={styles.eyebrow}>{visit.service}</Text>
               <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.h1, { fontSize: 24 }]}>{headline}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{subline}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3 }}>{subline}</Text>
             </View>
             <Beat reduce={reduce} />
           </View>
 
-          <View {...tourSteps} style={[styles.steps, shadows.chip]}>
+          <View {...tourSteps} style={[styles.steps, chunky]}>
             {visit.steps.map((s, i) => {
               const done = i < stage;
               const now = i === stage;
@@ -123,8 +128,8 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
                     {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: done ? colors.sage : colors.border }} /> : null}
                   </View>
                   <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 14 }}>
-                    <Text style={{ fontFamily: now ? fonts.bodyXBold : fonts.bodySemi, fontSize: 15, color: i <= stage ? colors.charcoal : colors.text3 }}>{s.name}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{i <= stage ? s.time : ''}</Text>
+                    <Text style={{ fontFamily: now ? fonts.bodyXBold : fonts.bodySemi, fontSize: 16, color: i <= stage ? colors.charcoal : colors.text3 }}>{s.name}</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{i <= stage ? s.time : ''}</Text>
                   </View>
                 </View>
               );
@@ -134,8 +139,8 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
           <View style={styles.pro}>
             <View style={styles.proAvatar}><Text style={{ fontFamily: fonts.bodyXBold, color: colors.coralPressed }}>CP</Text></View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Your Care Pro</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{visit.gateNote}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Your Care Pro</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{visit.gateNote}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Message your Care Pro" onPress={() => go('/chat')} style={styles.msgBtn}>
               <ChatIcon size={18} />
@@ -164,10 +169,11 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
             />
           ) : null}
 
-          {stage < 4 ? <Button label="Demo: simulate next update" variant="outline" height={52} fontSize={14} style={{ borderStyle: 'dashed', borderColor: colors.borderStrong }} textStyle={{ color: colors.text2 }} onPress={() => setStage(Math.min(4, stage + 1))} /> : null}
-          <Button label="See it on the lock screen" variant="dark" height={48} fontSize={14} onPress={() => go('/demo/lock-screen')} />
+          {stage < 4 ? <Button label="Demo: simulate next update" variant="outline" height={52} fontSize={15} style={{ borderStyle: 'dashed', borderColor: colors.borderStrong }} textStyle={{ color: colors.text2 }} onPress={() => { const n = Math.min(4, stage + 1); setStage(n); if (n === 4) setPartyReport(true); }} /> : null}
+          <Button label="See it on the lock screen" variant="dark" height={48} fontSize={15} onPress={() => go('/demo/lock-screen')} />
         </View>
       </ScrollView>
+      <Celebration visible={partyReport} tone="leaf" title="Report arrived!" subtitle={`${visit.petName}’s visit report and photos are ready.`} onContinue={() => setPartyReport(false)} />
       {viewer !== null ? <PhotoViewer photos={samplePhotos(visit)} start={viewer} onClose={() => setViewer(null)} /> : null}
     </View>
   );
@@ -242,13 +248,13 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
   const selected = reactions.find((a) => a.id === cur);
 
   return (
-    <Animated.View entering={reduce ? undefined : FadeInDown.duration(700)} style={[styles.report, shadows.card]}>
+    <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)} style={[styles.report, chunky]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ gap: 2 }}>
           <Text style={styles.eyebrow}>Report card</Text>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 19, color: colors.charcoal }}>{r.title}</Text>
         </View>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>{r.minutes}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 }}>{r.minutes}</Text>
       </View>
 
       <View style={{ height: 170, borderRadius: 20, overflow: 'hidden' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
@@ -258,7 +264,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
               <Image source={samplePhotos(visit)[i % samplePhotos(visit).length].source} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
               <LinearGradient colors={['rgba(35,35,38,0)', 'rgba(35,35,38,.55)']} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
               <View style={{ flex: 1, justifyContent: 'flex-end', padding: 12, paddingBottom: 30 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{label}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{label}</Text>
               </View>
             </Pressable>
           ))}
@@ -278,25 +284,25 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
             <View style={[styles.badgeIcon, { backgroundColor: b.color }]}>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><Path d={b.path} /></Svg>
             </View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, textAlign: 'center', lineHeight: 15, color: colors.charcoal }}>{b.label}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, textAlign: 'center', lineHeight: 15, color: colors.charcoal }}>{b.label}</Text>
           </Animated.View>
         ))}
       </View>
 
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>{r.summary}</Text>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{r.summary}</Text>
 
       <View style={styles.ringNote}>
         <Svg width={34} height={34} viewBox="0 0 36 36">
           <Circle cx={18} cy={18} r={14} fill="none" stroke="#D3E3D5" strokeWidth={5} />
           <AnimatedCircle cx={18} cy={18} r={14} fill="none" stroke={colors.sage} strokeWidth={5} strokeLinecap="round" strokeDasharray="88" animatedProps={ring} rotation={-90} origin="18, 18" />
         </Svg>
-        <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sageDark }}>
+        <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>
           Care ring nearly closed: <Text style={{ fontFamily: fonts.bodyXBold }}>95%</Text> for today
         </Text>
       </View>
 
       <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Send your Care Pro a thank-you</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Send your Care Pro a thank-you</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {reactions.map((a) => {
             const on = react === a.id;
@@ -310,14 +316,14 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
                 style={[styles.react, { borderColor: on ? a.color : colors.border, backgroundColor: on ? colors.card : colors.cream, transform: [{ scale: on ? 1.05 : 1 }] }]}
               >
                 <Svg width={24} height={24} viewBox="0 0 24 24" fill={on ? a.color : 'none'} stroke={on ? a.color : colors.text2} strokeWidth={1.8} strokeLinejoin="round"><Path d={a.path} /></Svg>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.charcoal }}>{a.label}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{a.label}</Text>
               </Pressable>
             );
           })}
           {flyer > 0 && selected && !reduce ? <Floaters key={flyer} path={selected.path} color={selected.color} /> : null}
         </View>
         {selected ? (
-          <Animated.Text entering={FadeInDown.duration(400)} accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sageDark }}>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>
             {selected.thanks}
           </Animated.Text>
         ) : null}
@@ -355,7 +361,7 @@ function Floater({ i, path, color }: { i: number; path: string; color: string })
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   sheet: { marginTop: -28, backgroundColor: colors.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 22, paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
-  eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
+  eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
   steps: { backgroundColor: colors.card, borderRadius: radius.xl, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 2 },
   stepDot: { width: 18, height: 18, borderRadius: 9 },
   pro: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },

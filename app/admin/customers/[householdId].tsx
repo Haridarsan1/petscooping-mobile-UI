@@ -113,7 +113,7 @@ export default function AdminCustomer() {
           <Panel title="Chat">
             {hasChat ? thread.slice(-5).map((m) => (
               <View key={m.id} style={{ gap: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3 }}>{m.from === 'me' ? 'Customer' : (m.by ?? CHAT_ROLES[m.from as ChatRole].label)} · {m.time}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{m.from === 'me' ? 'Customer' : (m.by ?? CHAT_ROLES[m.from as ChatRole].label)} · {m.time}</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.charcoal }}>{m.text}</Text>
               </View>
             )) : <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>This example household has no chat in the demo.</Text>}
@@ -146,7 +146,7 @@ export default function AdminCustomer() {
           <Panel title="Timeline">
             {timelineFor(key).slice(0, 14).map((t) => (
               <View key={t.id} style={{ gap: 1, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3 }}>{t.at} · {t.actor}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{t.at} · {t.actor}</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19, color: colors.charcoal }}>{t.text}</Text>
               </View>
             ))}

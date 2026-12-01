@@ -11,6 +11,9 @@ import { withAccountKey } from '../../../src/components/withAccountKey';
 import { TrainerToday, VetToday } from '../../../src/components/pro/RoleDays';
 import { useAccount } from '../../../src/data/session';
 import { reorderStop, useSchedule } from '../../../src/data/schedule';
+import { Celebration } from '../../../src/components/juicy/Celebration';
+import { PullToRefresh } from '../../../src/components/motion/PullToRefresh';
+import { pushToast } from '../../../src/data/ui';
 import { ProgressRing } from '../../../src/components/motion/ProgressRing';
 import { announce } from '../../../src/a11y';
 import { startDay } from '../../../src/data/proOps';
@@ -23,6 +26,9 @@ import { go, useTopPad } from '../../../src/nav';
 import { colors, fonts, radius } from '../../../src/theme';
 import { useLoop } from '../../../src/theme/useLoop';
 import { useReduceMotion } from '../../../src/theme/useReduceMotion';
+import { Badge } from '../../../src/components/Badge';
+import { EmptyState } from '../../../src/components/EmptyState';
+import { useScreenState } from '../../../src/data/demoState';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PINS: [number, number][] = [[30, 40], [80, 92], [200, 66], [290, 40], [330, 92]];
@@ -47,7 +53,10 @@ function StaffToday() {
   const dash = useAnimatedProps(() => ({ strokeDashoffset: -24 * march.value }));
   const beat = useLoop(1400, 0);
   const beatStyle = useAnimatedStyle(() => ({ opacity: 0.7 * (1 - beat.value), transform: [{ scale: 1 + beat.value }] }));
-  if (!data) return <ScreenSkeleton />;
+  const [dayDone, setDayDone] = React.useState(false);
+  const mode = useScreenState();
+  if (!data || mode === 'loading') return <ScreenSkeleton variant="pro" />;
+  if (mode === 'empty' || data.stops.length === 0) return <View style={[styles.root, { paddingTop: top + 40, paddingHorizontal: 20 }]}><EmptyState title="No visits today" body="Enjoy the quiet. New visits appear here." action="See schedule" onAction={() => go('/pro/schedule')} /></View>;
 
   const completed = { ...pc, ...Object.fromEntries(sched.visits.filter((v) => v.status === 'done').map((v) => [v.id, true])) };
   const status = stopStatuses(completed, data.stops);
@@ -57,18 +66,18 @@ function StaffToday() {
 
   return (
     <View style={styles.root}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+      <PullToRefresh onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Route is up to date'); r(); }, 900))} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={[styles.head, { paddingTop: top + 4 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 15, color: '#fff' }}>PawKeep</Text>
-              <View style={styles.pro}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: '#fff' }}>PRO</Text></View>
+              <View style={styles.pro}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>PRO</Text></View>
             </View>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Fri, Nov 27</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <View style={{ backgroundColor: colors.card, borderRadius: 999 }}>
-              <ProgressRing value={data.stops.length - remaining} total={data.stops.length} size={84} stroke={9} />
+              <ProgressRing value={data.stops.length - remaining} total={data.stops.length} size={108} stroke={13} />
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{data.stops.length} visits today</Text>
@@ -97,14 +106,14 @@ function StaffToday() {
                   return (
                     <G key={i}>
                       <Circle cx={x} cy={y} r={11} fill={fill} />
-                      <SvgText x={x} y={y + 4} fontFamily={fonts.bodyXBold} fontSize={11} textAnchor="middle" fill={st === 'up' ? colors.charcoal : '#fff'}>{i + 1}</SvgText>
+                      <SvgText x={x} y={y + 4} fontFamily={fonts.bodyXBold} fontSize={12} textAnchor="middle" fill={st === 'up' ? colors.charcoal : '#fff'}>{i + 1}</SvgText>
                     </G>
                   );
                 })}
               </G>
             </Svg>
           </View>
-          <View accessibilityRole="text" style={[styles.start, { backgroundColor: onRoute ? colors.sage : colors.text2 }]}>
+          <View accessibilityRole="text" style={[styles.start, { backgroundColor: onRoute ? colors.sageDark : '#525058' }]}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{onRoute ? 'On route · customers notified' : 'Not started · see start of day below'}</Text>
           </View>
         </View>
@@ -117,7 +126,7 @@ function StaffToday() {
             return (
               <Animated.View
                 key={s.id}
-                entering={reduce ? undefined : FadeInDown.duration(500).delay(100 + i * 80)}
+                entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(100 + i * 35)}
                 style={[styles.card, { borderColor: isNext ? colors.charcoal : 'transparent', opacity: st === 'done' ? 0.7 : 1 }]}
                 accessible={!isNext}
                 accessibilityLabel={`${s.time} ${s.service}. ${s.who}. ${st === 'done' ? 'Completed' : isNext ? `Next, ${s.eta}` : 'Upcoming'}`}
@@ -139,15 +148,9 @@ function StaffToday() {
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  <View style={[styles.chip, { backgroundColor: st === 'done' ? colors.sageLight : isNext ? colors.pinkTint : colors.surface }]}>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: st === 'done' ? colors.sageDark : isNext ? colors.coralPressed : colors.text2 }}>
-                      {st === 'done' ? 'Completed' : isNext ? `Next · ${s.eta}` : 'Upcoming'}
-                    </Text>
-                  </View>
+                  <Badge label={st === 'done' ? 'Completed' : isNext ? `Next · ${s.eta}` : 'Upcoming'} tone={st === 'done' ? 'sage' : isNext ? 'coral' : 'neutral'} small />
                   {s.flags.map((f) => (
-                    <View key={f} style={[styles.chip, { backgroundColor: colors.goldTint }]}>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>{f}</Text>
-                    </View>
+                    <Badge key={f} label={f} tone="gold" small />
                   ))}
                 </View>
                 <DirectionsButton household={s.household} />
@@ -186,7 +189,8 @@ function StaffToday() {
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark, textAlign: 'center', paddingVertical: 12 }}>All visits done. Thank you for today.</Text>
           ) : null}
         </View>
-      </ScrollView>
+      </PullToRefresh>
+      <Celebration visible={remaining === 0 && !dayDone && data.stops.length > 0} tone="leaf" mascot={false} title="Route complete" subtitle="Thank you for today." number={data.stops.length} unit="visits done" onContinue={() => setDayDone(true)} />
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { Account, Role } from '../data/accounts';
 import { petImages } from '../data/images';
 import { colors, fonts } from '../theme';
 import { Text } from './ScaledText';
+import { Badge, BadgeTone } from './Badge';
 
 /** Pet photo or initials for a demo account. Decorative: the name is always next to it. */
 export function Avatar({ account, size = 40 }: { account: Account; size?: number }) {
@@ -19,23 +20,11 @@ export function Avatar({ account, size = 40 }: { account: Account; size?: number
   );
 }
 
-const ROLE_COLORS: Record<Role, [string, string]> = {
-  owner: [colors.sageLight, colors.sageDark],
-  member: [colors.surface, colors.text2],
-  pro: [colors.pinkTint, colors.coralPressed],
-  trainer: [colors.goldTint, colors.goldDark],
-  vet: [colors.sageLight, colors.sageDark],
-  coordinator: [colors.sageLight, colors.sageDark],
-  admin: [colors.inverse, '#fff'],
+const ROLE_TONE: Record<Role, BadgeTone> = {
+  owner: 'sage', member: 'neutral', pro: 'coral', trainer: 'gold', vet: 'sky', coordinator: 'leaf', admin: 'dark',
 };
-
 export function RoleBadge({ account }: { account: Account }) {
-  const [bg, fg] = ROLE_COLORS[account.role];
-  return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: fg }}>{account.roleLabel}</Text>
-    </View>
-  );
+  return <Badge small label={account.roleLabel} tone={ROLE_TONE[account.role]} />;
 }
 
 const styles = StyleSheet.create({

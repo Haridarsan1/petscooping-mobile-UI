@@ -9,7 +9,7 @@ import { Avatar, RoleBadge } from './Avatar';
 import { ThemeChoice } from './ThemeChoice';
 import { can } from '../data/permissions';
 import { useAccount } from '../data/session';
-import { confirmSignOut, openSwitcher } from '../data/ui';
+import { confirmSignOut, openSwitcher, pushToast } from '../data/ui';
 import { go } from '../nav';
 import { colors, fonts, type } from '../theme';
 
@@ -49,7 +49,7 @@ export function AdminShell({ active, children, overlay }: { active: string; chil
     <View accessibilityRole="navigation" style={wide ? [styles.side, slim ? { width: 76, paddingHorizontal: 10 } : null] : styles.strip}>
       <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 }, wide ? { paddingHorizontal: 10, paddingBottom: 22 } : { paddingRight: 8 }]}>
         <Text style={{ fontFamily: fonts.heading, fontSize: 17, color: '#fff' }}>{slim ? 'PK' : 'PawKeep'}</Text>
-        {slim ? null : <View style={styles.tag}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: '#fff' }}>ADMIN</Text></View>}
+        {slim ? null : <View style={styles.tag}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>ADMIN</Text></View>}
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Search (Command K)" onPress={() => setPalette(true)} style={[styles.item, { backgroundColor: 'rgba(255,255,255,.08)', gap: 8 }, wide ? { marginBottom: 6 } : null, slim ? { justifyContent: 'center', paddingHorizontal: 0 } : null]}>
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{slim ? '⌕' : 'Search'}</Text>
@@ -64,15 +64,15 @@ export function AdminShell({ active, children, overlay }: { active: string; chil
           <Pressable
             key={n.id}
             accessibilityRole="link"
-            accessibilityState={{ selected: on, disabled: !enabled }}
+            accessibilityState={{ selected: on }}
             accessibilityHint={locked ? 'Locked for your role' : enabled ? undefined : 'Not part of this demo'}
-            disabled={!enabled}
-            onPress={() => n.href && go(n.href)}
+            disabled={!n.href}
+            onPress={() => (enabled && n.href ? go(n.href) : pushToast(`${n.label} is locked for your role. Ask an admin to open it.`))}
             accessibilityLabel={n.label}
             style={[styles.item, wide ? { justifyContent: slim ? 'center' : 'space-between' } : null, slim ? { paddingHorizontal: 0 } : null, on ? { backgroundColor: 'rgba(255,255,255,.1)' } : null, !enabled ? { opacity: 0.55 } : null]}
           >
             <Text style={{ fontFamily: on ? fonts.bodyXBold : fonts.bodyBold, fontSize: slim ? 16 : 14, color: on ? '#fff' : colors.textOnDark2 }}>{slim ? n.label.charAt(0) : n.label}</Text>
-            {slim ? null : locked ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.textOnDark2 }}>Locked</Text> : n.badge ? (
+            {slim ? null : locked ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.textOnDark2 }}>Locked</Text> : n.badge ? (
               <View style={{ backgroundColor: n.badge.bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 8 }}>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>{n.badge.n}</Text>
               </View>

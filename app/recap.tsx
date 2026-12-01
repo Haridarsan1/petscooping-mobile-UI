@@ -61,37 +61,37 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
           <Animated.View entering={ZoomIn.duration(800)}>
             <Image source={petImages[recap.petName.toLowerCase() as 'bella']} style={{ width: 150, height: 150, borderRadius: 75, borderWidth: 6, borderColor: 'rgba(255,255,255,.25)' }} accessibilityLabel="" />
           </Animated.View>
-          <Animated.Text entering={FadeInDown.duration(600).delay(400)} style={{ fontFamily: fonts.heading, fontSize: 34, lineHeight: 37, color: fg }}>{recap.petName}’s {recap.month}</Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(600).delay(700)} style={{ fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 26, color: fg, opacity: 0.9 }}>What a month for a 9-month-old. Let’s look back.</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(400)} style={{ fontFamily: fonts.heading, fontSize: 34, lineHeight: 37, color: fg }}>{recap.petName}’s {recap.month}</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(700)} style={{ fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 26, color: fg, opacity: 0.9 }}>What a month for a 9-month-old. Let’s look back.</Animated.Text>
         </View>
       )}
       {slide === 1 && (
         <View style={[styles.slide, { top: 190, gap: 10 }]} pointerEvents="none">
-          <Animated.Text entering={FadeInDown.duration(500)} style={[styles.lead, { color: fg }]}>Your care team visited</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.lead, { color: fg }]}>Your care team visited</Animated.Text>
           <Animated.Text entering={ZoomIn.duration(800).delay(200)} style={[styles.big, { color: fg, fontSize: 120, lineHeight: 120 }]}>{recap.visits}</Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(500).delay(500)} style={[styles.lead, { color: fg }]}>times</Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(500).delay(800)} style={[styles.small, { color: fg }]}>{recap.visitBreakdown}</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={[styles.lead, { color: fg }]}>times</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(800)} style={[styles.small, { color: fg }]}>{recap.visitBreakdown}</Animated.Text>
         </View>
       )}
       {slide === 2 && (
         <View style={[styles.slide, { top: 190, gap: 10 }]} pointerEvents="none">
-          <Animated.Text entering={FadeInDown.duration(500)} style={[styles.lead, { color: fg }]}>You practised together for</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.lead, { color: fg }]}>You practised together for</Animated.Text>
           <Animated.Text entering={ZoomIn.duration(800).delay(200)} style={[styles.big, { color: fg, fontSize: 110, lineHeight: 110 }]}>{recap.minutes}</Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(500).delay(500)} style={[styles.lead, { color: fg }]}>minutes</Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(500).delay(800)} style={[styles.small, { color: fg, opacity: 0.9 }]}>Across {recap.lessons} lessons. Top skill: {recap.topSkill}.</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={[styles.lead, { color: fg }]}>minutes</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(800)} style={[styles.small, { color: fg, opacity: 0.9 }]}>Across {recap.lessons} lessons. Top skill: {recap.topSkill}.</Animated.Text>
         </View>
       )}
       {slide === 3 && (
         <View style={[styles.slide, { top: 180, gap: 18 }]} pointerEvents="none">
-          <Animated.Text entering={FadeInDown.duration(500)} style={[styles.lead, { color: fg }]}>{recap.newStamps.length} new passport stamps</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.lead, { color: fg }]}>{recap.newStamps.length} new passport stamps</Animated.Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {recap.newStamps.map((st, i) => (
               <RingStamp key={st.color} size={92} color={st.color} rot={st.rot} delay={300 + i * 500} filled="transparent">
-                <Text style={{ fontFamily: fonts.heading, fontSize: 11, textAlign: 'center', color: st.color }}>{st.label[0]}{'\n'}{st.label[1]}</Text>
+                <Text style={{ fontFamily: fonts.heading, fontSize: 12, textAlign: 'center', color: st.color }}>{st.label[0]}{'\n'}{st.label[1]}</Text>
               </RingStamp>
             ))}
           </View>
-          <Animated.Text entering={FadeInDown.duration(500).delay(1800)} style={[styles.small, { color: fg }]}>{recap.next}</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(1800)} style={[styles.small, { color: fg }]}>{recap.next}</Animated.Text>
         </View>
       )}
       {slide === 4 && (
@@ -99,10 +99,10 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
           <Animated.View entering={ZoomIn.duration(800)} style={styles.shareCard}>
             <Image source={petImages[recap.petName.toLowerCase() as 'bella']} style={{ width: '100%', height: 150, borderRadius: 18 }} contentFit="cover" accessibilityLabel="" />
             <Text style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{recap.petName} · {recap.month}</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>{recap.visits} visits · {recap.minutes} min practice · 3 stamps</Text>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.coral }}>PawKeep</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>{recap.visits} visits · {recap.minutes} min practice · 3 stamps</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.coral }}>PawKeep</Text>
           </Animated.View>
-          <Animated.View entering={FadeInDown.duration(500).delay(600)} style={{ zIndex: 2 }}>
+          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(600)} style={{ zIndex: 2 }}>
             <Button label={`Share ${recap.petName}’s card`} variant="light" height={54} fontSize={16} style={{ backgroundColor: colors.card, borderWidth: 0, paddingHorizontal: 28 }} onPress={shared} />
           </Animated.View>
         </View>
@@ -144,6 +144,6 @@ const styles = StyleSheet.create({
   slide: { position: 'absolute', left: 28, right: 28 },
   lead: { fontFamily: fonts.bodyXBold, fontSize: 18 },
   big: { fontFamily: fonts.headingBold },
-  small: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23 },
+  small: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23 },
   shareCard: { width: 250, backgroundColor: colors.cream, borderRadius: 26, padding: 14, gap: 10, transform: [{ rotate: '-3deg' }] },
 });

@@ -52,7 +52,7 @@ export function MonthDots({ year = 2026, month = 12, marks, today, animateKey }:
               {d ? (
                 <>
                   <View style={[styles.num, d === today ? { backgroundColor: colors.inverse } : null]}>
-                    <Text style={{ fontFamily: m.length ? fonts.bodyXBold : fonts.bodyMedium, fontSize: 13, color: d === today ? '#fff' : m.length ? colors.charcoal : colors.text3 }}>{d}</Text>
+                    <Text style={{ fontFamily: m.length ? fonts.bodyXBold : fonts.bodyMedium, fontSize: 14, color: d === today ? '#fff' : m.length ? colors.charcoal : colors.text3 }}>{d}</Text>
                   </View>
                   <View style={styles.dots}>
                     {m.slice(0, 3).map((x, k) => (
@@ -71,9 +71,9 @@ export function MonthDots({ year = 2026, month = 12, marks, today, animateKey }:
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8 },
-  title: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  dow: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.text3, paddingBottom: 4 },
+  dow: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingBottom: 4 },
   cell: { width: `${100 / 7}%`, height: 42, alignItems: 'center', gap: 1 },
   num: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: 2, height: 6, alignItems: 'center' },

@@ -60,7 +60,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
 const styles = StyleSheet.create({
   wrap: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
   head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 8 },
-  q: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, lineHeight: 21, color: colors.charcoal },
+  q: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 16, lineHeight: 21, color: colors.charcoal },
   measure: { position: 'absolute', left: 0, right: 0, top: 0, paddingBottom: 16 },
-  a: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 },
+  a: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 },
 });

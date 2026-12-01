@@ -8,7 +8,6 @@ export function useCountUp(target: number, duration = 550): number {
   const from = useRef(target);
   useEffect(() => {
     if (reduce) {
-      setShown(target);
       from.current = target;
       return;
     }
@@ -26,5 +25,5 @@ export function useCountUp(target: number, duration = 550): number {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [target, duration, reduce]);
-  return shown;
+  return reduce ? target : shown;
 }

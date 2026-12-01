@@ -42,7 +42,7 @@ function TimelineStep({ i, last, seen, calm, reduce, title, body, color }: {
             entering={reduce ? undefined : calm ? FadeIn.duration(900).delay(delay) : ZoomIn.duration(380).delay(delay)}
             style={[styles.tlNode, { backgroundColor: color }]}
           >
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>{i + 1}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{i + 1}</Text>
           </Animated.View>
         ) : (
           <View style={[styles.tlNode, { backgroundColor: colors.border }]} />
@@ -50,8 +50,8 @@ function TimelineStep({ i, last, seen, calm, reduce, title, body, color }: {
         {!last ? <Animated.View style={[styles.tlLine, { backgroundColor: colors.borderStrong }, lineStyle]} /> : null}
       </View>
       <Animated.View entering={seen && !reduce ? FadeInDown.duration(calm ? 900 : 380).delay(delay + 80) : undefined} style={{ flex: 1, gap: 2, paddingBottom: last ? 10 : 18, opacity: seen ? 1 : 0.35 }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{title}</Text>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 }}>{body}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 }}>{body}</Text>
       </Animated.View>
     </View>
   );

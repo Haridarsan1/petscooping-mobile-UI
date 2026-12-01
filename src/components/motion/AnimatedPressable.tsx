@@ -22,7 +22,7 @@ export type AnimatedPressableProps = Omit<PressableProps, 'style'> & {
  * visible keyboard focus ring (global CSS). With reduce motion there is no scale and no haptic.
  */
 export const AnimatedPressable = React.forwardRef<React.ElementRef<typeof Pressable>, AnimatedPressableProps>(function AnimatedPressable(
-  { style, scaleTo = 0.97, haptic = 'none', onPressIn, onPressOut, onPress, onHoverIn, onHoverOut, disabled, tilt, ...rest },
+  { style, scaleTo = 0.94, haptic = 'none', onPressIn, onPressOut, onPress, onHoverIn, onHoverOut, disabled, tilt, ...rest },
   ref,
 ) {
   const quiet = useQuiet();

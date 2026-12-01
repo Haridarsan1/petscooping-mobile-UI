@@ -13,7 +13,7 @@ import { SERVICE_COLOR } from '../../src/data/servicesContent';
 import { DEMO_PRICING_NOTE, quotePlan } from '../../src/pricing';
 import { PET_COUNTS, QuizAnswers, buildPlanFromAnswers } from '../../src/pricing/quiz';
 import { go, back, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
@@ -64,7 +64,7 @@ export default function FindMyPlan() {
       <View style={[styles.header, { paddingTop: top }]}>
         <BackButton label={step === 0 ? 'Back to Services' : 'Previous question'} onPress={prev} fallback="/services" />
         <View style={{ flex: 1, gap: 6 }}>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>
             {done ? 'Your suggested plan' : `Question ${step + 1} of ${total}`}
           </Text>
           <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: Math.min(step, total) }}>
@@ -77,7 +77,7 @@ export default function FindMyPlan() {
         {!done ? (
           <Animated.View key={step} entering={enter} style={{ gap: 14 }}>
             <Text accessibilityRole="header" style={[type.h1, { lineHeight: 28 }]}>{q.title}</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text3 }}>{q.sub}</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text3 }}>{q.sub}</Text>
             <View style={{ gap: 12, marginTop: 6 }}>
               {options.map((o, i) => (
                 <OptionCard key={String(o.value)} q={q} option={o} selected={answers[q.key] === o.value} index={i} reduce={reduce} onPress={() => choose(o.value)} />
@@ -94,17 +94,17 @@ export default function FindMyPlan() {
 
 function OptionCard({ q, option, selected, index, reduce, onPress }: { q: QuizQuestion; option: QuizQuestion['options'][number]; selected: boolean; index: number; reduce: boolean; onPress: () => void }) {
   return (
-    <Animated.View entering={reduce ? undefined : FadeInDown.duration(380).delay(80 + index * 70)}>
+    <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(80 + index * 35)}>
       <PressScale
         accessibilityRole="radio"
         accessibilityState={{ selected }}
         accessibilityLabel={`${option.label}. ${option.hint}`}
         onPress={onPress}
-        style={[styles.option, shadows.chip, { borderColor: selected ? colors.charcoal : 'transparent' }]}
+        style={[styles.option, chunky, { borderColor: selected ? colors.charcoal : 'transparent' }]}
       >
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal }}>{option.label}</Text>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text3 }}>{option.hint}</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text3 }}>{option.hint}</Text>
         </View>
         <View style={[styles.radio, { backgroundColor: selected ? colors.inverse : colors.surface }]}>
           {selected ? <CheckIcon size={14} color="#fff" strokeWidth={3.2} /> : null}
@@ -130,33 +130,33 @@ function Result({ answers, onAdjust, reduce }: { answers: QuizAnswers; onAdjust:
   return (
     <Animated.View entering={reduce ? undefined : FadeIn.duration(400)} style={{ gap: 16 }}>
       <Text accessibilityRole="header" style={[type.h1, { lineHeight: 28 }]}>Here’s a plan to start from</Text>
-      <View style={[styles.result, shadows.card]}>
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textOnDark2 }}>
+      <View style={[styles.result, chunky]}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>
           {quote.serviceCount} {quote.serviceCount === 1 ? 'service' : 'services'} · per month
         </Text>
         <Text accessibilityLabel={`${quote.total} dollars per month, demonstration pricing`} style={{ fontFamily: fonts.heading, fontSize: 38, color: '#fff' }}>${shown}</Text>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.textOnDark2 }}>Demonstration pricing</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Demonstration pricing</Text>
       </View>
 
       <View style={styles.lines}>
         {quote.lines.map((l, i) => (
-          <Animated.View key={l.key} entering={reduce ? undefined : FadeInDown.duration(350).delay(120 + i * 60)} style={styles.line}>
+          <Animated.View key={l.key} entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(120 + i * 35)} style={styles.line}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colorFor(l.key) }} />
             <View style={{ flex: 1, gap: 1 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{l.name}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{l.detail}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{l.name}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{l.detail}</Text>
             </View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>${l.amount}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>${l.amount}</Text>
           </Animated.View>
         ))}
-        {quote.lines.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3, paddingVertical: 12 }}>No services match those answers yet.</Text> : null}
+        {quote.lines.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3, paddingVertical: 12 }}>No services match those answers yet.</Text> : null}
       </View>
 
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>
         {DEMO_PRICING_NOTE} Clinical vet care is provided by independent licensed veterinarians.
       </Text>
       <Button label="Use this plan" height={54} disabled={quote.total === 0} onPress={use} />
-      <Button label="Adjust my answers" variant="outline" height={52} fontSize={15} onPress={onAdjust} />
+      <Button label="Adjust my answers" variant="outline" height={52} fontSize={16} onPress={onAdjust} />
     </Animated.View>
   );
 }

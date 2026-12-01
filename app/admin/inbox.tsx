@@ -80,7 +80,7 @@ export default function AdminInbox() {
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{householdLabel(h)} · {ownerName(h)}</Text>
                     <Text numberOfLines={2} style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.text3 }}>{last.text}</Text>
                   </View>
-                  {unread[h] > 0 ? <View style={styles.dot}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: '#fff' }}>{unread[h]}</Text></View> : null}
+                  {unread[h] > 0 ? <View style={styles.dot}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>{unread[h]}</Text></View> : null}
                 </Pressable>
               );
             })}
@@ -93,7 +93,7 @@ export default function AdminInbox() {
               const role = mine ? null : CHAT_ROLES[m.from as ChatRole];
               return (
                 <View key={m.id} style={{ alignItems: mine ? 'flex-start' : 'flex-end' }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3, paddingBottom: 2 }}>{mine ? `${ownerName(sel)} (customer)` : (m.by ?? role!.label)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingBottom: 2 }}>{mine ? `${ownerName(sel)} (customer)` : (m.by ?? role!.label)}</Text>
                   <View style={[styles.bubble, mine ? { backgroundColor: colors.surface } : { backgroundColor: role!.bg }]}>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.charcoal }}>{m.text}</Text>
                   </View>

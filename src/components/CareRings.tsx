@@ -71,6 +71,7 @@ export function CareRings({ learn, care, play, image, accessibilityLabel, burstK
 
   useEffect(() => {
     if (burstKey === 0) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the paw burst is a timed reaction to a new burstKey
     setBurst(true);
     if (!reduce) bump.value = withSequence(withTiming(1.18, { duration: 200 }), withTiming(1, { duration: 300 }));
     const t = setTimeout(() => setBurst(false), 950);

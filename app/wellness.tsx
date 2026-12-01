@@ -36,40 +36,40 @@ export default function Wellness() {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {pet.image ? <Image source={petImages[pet.image]} style={{ width: 56, height: 56, borderRadius: 18 }} accessibilityLabel="" /> : null}
-          <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: colors.text2 }}>How is {pet.name} this week? Pick whatever fits best. There are no wrong answers.</Text>
+          <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: colors.text2 }}>How is {pet.name} this week? Pick whatever fits best. There are no wrong answers.</Text>
         </View>
 
         {done ? (
           <View style={[s.card, { backgroundColor: colors.sageLight }]} accessibilityLiveRegion="polite">
             <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.sageDark }}>Thank you</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.sageDark }}>Your answers are on {pet.name}’s timeline, and your Care Coordinator can see them.</Text>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, lineHeight: 20, color: colors.sageDark }}>{WORRY_NOTE}</Text>
-            <Button label="Message the care team" variant="dark" height={48} fontSize={14} onPress={() => go('/chat')} />
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.sageDark }}>Your answers are on {pet.name}’s timeline, and your Care Coordinator can see them.</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: colors.sageDark }}>{WORRY_NOTE}</Text>
+            <Button label="Message the care team" variant="dark" height={48} fontSize={15} onPress={() => go('/chat')} />
             {senior ? (
               <Pressable accessibilityRole="link" accessibilityLabel="When you’re ready, we’re here. Learn about farewell care." onPress={() => go('/pets/pepper/farewell')} style={s.quiet}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.sageDark }}>When you’re ready, we’re here.</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>When you’re ready, we’re here.</Text>
               </Pressable>
             ) : null}
-            <Button label="Back to Home" variant="ghost" height={44} fontSize={14} onPress={() => go('/')} />
+            <Button label="Back to Home" variant="ghost" height={44} fontSize={15} onPress={() => go('/')} />
           </View>
         ) : (
           <>
             {QUESTIONS.map((q) => (
               <View key={q.id} style={s.card}>
-                <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{q.title}</Text>
+                <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{q.title}</Text>
                 <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
                   {q.options.map((o, i) => {
                     const on = answers[q.id] === i;
                     return (
                       <Pressable key={o} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${q.title}: ${o}`} onPress={() => setAnswers({ ...answers, [q.id]: i })} style={[s.opt, on ? { backgroundColor: colors.inverse, borderColor: colors.charcoal } : null]}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14.5, color: on ? '#fff' : colors.charcoal }}>{o}</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: on ? '#fff' : colors.charcoal }}>{o}</Text>
                       </Pressable>
                     );
                   })}
                 </View>
               </View>
             ))}
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 }}>{WORRY_NOTE}</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>{WORRY_NOTE}</Text>
             <Button label="Share with the care team" height={54} disabled={!complete || !can} onPress={() => { submitCheckin(hh, pet.id, pet.name, answers as Record<QId, number>); setDone(true); }} />
           </>
         )}

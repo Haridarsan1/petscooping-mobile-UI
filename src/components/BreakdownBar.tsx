@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  legendTxt: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text2 },
+  legendTxt: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 },
 });

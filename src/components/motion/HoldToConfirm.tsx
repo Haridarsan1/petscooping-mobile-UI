@@ -68,8 +68,8 @@ export function HoldToConfirm({ label, holdLabel = 'Keep holding…', onConfirm,
     >
       <View style={s.ringWrap}>
         <Svg width={52} height={52} viewBox="0 0 52 52">
-          <Circle cx={26} cy={26} r={R} stroke="rgba(255,255,255,.35)" strokeWidth={4} fill="none" />
-          <AnimatedCircle cx={26} cy={26} r={R} stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray={C} animatedProps={props} rotation={-90} origin="26, 26" />
+          <Circle cx={26} cy={26} r={R} stroke="rgba(255,255,255,.35)" strokeWidth={6} fill="none" />
+          <AnimatedCircle cx={26} cy={26} r={R} stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray={C} animatedProps={props} rotation={-90} origin="26, 26" />
         </Svg>
       </View>
       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: '#fff', flex: 1 }}>{holding ? holdLabel : label}</Text>
@@ -78,6 +78,6 @@ export function HoldToConfirm({ label, holdLabel = 'Keep holding…', onConfirm,
 }
 
 const s = StyleSheet.create({
-  btn: { minHeight: 64, borderRadius: 20, backgroundColor: colors.coralFill, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10 },
+  btn: { minHeight: 68, borderRadius: 18, backgroundColor: colors.coralFill, borderBottomWidth: 5, borderBottomColor: colors.coralLip, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10 },
   ringWrap: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
 });

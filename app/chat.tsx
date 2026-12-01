@@ -6,6 +6,11 @@ import Animated, { FadeInDown, FadeInLeft, FadeInRight, useAnimatedStyle } from 
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { BackButton } from '../src/components/BackButton';
+import { Badge } from '../src/components/Badge';
+import { Chip } from '../src/components/Chip';
+import { EmptyState } from '../src/components/EmptyState';
+import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
+import { useScreenState } from '../src/data/demoState';
 import { PlayIcon } from '../src/components/Icons';
 import { CHAT_QUICK, CHAT_QUICK_LEE, CHAT_ROLES, CHAT_SLOTS, ChatMsg, ChatRole } from '../src/data/appContent';
 import { appendReply, markChatRead, sendFromCustomer, useChat } from '../src/data/chatStore';
@@ -44,6 +49,7 @@ function Thread({ top }: { top: number }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const busy = !!typing;
+  const mode = useScreenState();
 
   const reply = (userText: string, who: ChatRole, replyMsg: { text: string; kind?: ChatMsg['kind'] }, key?: string) => {
     if (busy) return;
@@ -65,6 +71,8 @@ function Thread({ top }: { top: number }) {
 
   const canSend = draft.trim().length > 0;
 
+  if (mode === 'loading') return <ScreenSkeleton variant="chat" />;
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
       <View style={[styles.header, { paddingTop: top }]}>
@@ -72,7 +80,7 @@ function Thread({ top }: { top: number }) {
         <View style={{ flexDirection: 'row' }}>
           {(['cc', 'trainer', 'vet'] as ChatRole[]).map((r, i) => (
             <View key={r} style={[styles.headAv, { backgroundColor: CHAT_ROLES[r].bg, marginLeft: i ? -10 : 0 }]} accessibilityLabel={CHAT_ROLES[r].label}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: CHAT_ROLES[r].fg }}>{CHAT_ROLES[r].initials}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: CHAT_ROLES[r].fg }}>{CHAT_ROLES[r].initials}</Text>
             </View>
           ))}
         </View>
@@ -80,7 +88,7 @@ function Thread({ top }: { top: number }) {
           <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Your care team</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <OnlineDot reduce={reduce} />
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.sageDark }}>Coordinator online · replies in minutes</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sageDark }}>Coordinator online</Text>
           </View>
         </View>
       </View>
@@ -92,77 +100,67 @@ function Thread({ top }: { top: number }) {
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: !reduce })}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.today}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>Today</Text></View>
-        {msgs.map((m) => {
+        <Badge label="Today" small style={{ alignSelf: 'center' }} />
+        {mode === 'empty' ? <EmptyState title="Say hello" body="Your care team usually replies in minutes." /> : null}
+        {(mode === 'empty' ? [] : msgs).map((m) => {
           const mine = m.from === 'me';
           const role = mine ? null : CHAT_ROLES[m.from as ChatRole];
           return (
             <Animated.View
               key={m.id}
-              entering={reduce ? undefined : mine ? FadeInRight.duration(350) : FadeInLeft.duration(350)}
+              entering={reduce ? undefined : mine ? FadeInRight.springify().damping(10).stiffness(170) : FadeInLeft.springify().damping(10).stiffness(170)}
               style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', justifyContent: mine ? 'flex-end' : 'flex-start' }}
             >
-              {role ? <View style={[styles.av, { backgroundColor: role.bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: role.fg }}>{role.initials}</Text></View> : null}
+              {role ? <View style={[styles.av, { backgroundColor: role.bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: role.fg }}>{role.initials}</Text></View> : null}
               <View style={{ gap: 4, maxWidth: '76%' }}>
-                {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.text3, paddingLeft: 4 }}>{m.by ?? role.label}</Text> : null}
+                {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingLeft: 4 }}>{m.by ?? role.label}</Text> : null}
                 <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: mine ? '#fff' : colors.charcoal }}>{m.text}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 22, color: mine ? '#fff' : colors.charcoal }}>{m.text}</Text>
                 </View>
                 {m.kind === 'lesson' ? (
-                  <Animated.View entering={reduce ? undefined : FadeInDown.duration(400).delay(200)}>
-                    <Pressable accessibilityRole="link" accessibilityLabel={`${lessonCard.title}. Lesson, ${lessonCard.min} minutes, assigned by trainer.`} onPress={() => go(`/care/lesson/${lessonCard.slug}`)} style={styles.lesson}>
+                  <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)}>
+                    <Pressable accessibilityRole="link" accessibilityLabel={`${lessonCard.title}. Lesson, ${lessonCard.min} minutes.`} onPress={() => go(`/care/lesson/${lessonCard.slug}`)} style={styles.lesson}>
                       <Image source={petImages[lessonCard.image]} style={{ width: 52, height: 52, borderRadius: 12 }} accessibilityLabel="" />
                       <View style={{ flex: 1, gap: 1 }}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{lessonCard.title}</Text>
-                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Lesson · {lessonCard.min} min · assigned by trainer</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{lessonCard.title}</Text>
+                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Lesson · {lessonCard.min} min</Text>
                       </View>
                       <View style={styles.play}><PlayIcon size={14} /></View>
                     </Pressable>
                   </Animated.View>
                 ) : null}
                 {m.kind === 'slots' ? (
-                  <Animated.View entering={reduce ? undefined : FadeInDown.duration(400).delay(200)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                     {CHAT_SLOTS.map((l) => {
                       const on = slot === l;
                       return (
-                        <Pressable
-                          key={l}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: on }}
-                          onPress={() => {
+                        <Chip key={l} label={l} selected={on} onPress={() => {
                             if (slot || busy) return;
                             setSlot(l);
                             reply(l, 'cc', { text: `Requested ${l}. I’ll confirm once your Care Pro’s route is set; you’ll get a notification.` });
-                          }}
-                          style={[styles.slot, { borderColor: on ? colors.charcoal : colors.borderStrong, backgroundColor: on ? colors.inverse : colors.card }]}
-                        >
-                          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12.5, color: on ? '#fff' : colors.charcoal }}>{l}</Text>
-                        </Pressable>
+                          }} />
                       );
                     })}
                   </Animated.View>
                 ) : null}
                 {m.kind === 'upload' ? (
-                  <Animated.View entering={reduce ? undefined : FadeInDown.duration(400).delay(200)} style={{ gap: 4, alignItems: 'flex-start' }}>
-                    <Pressable accessibilityRole="button" onPress={() => setUploadNote(true)} style={styles.upload}>
-                      <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.goldDark} strokeWidth={2}>
+                  <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={{ gap: 4, alignItems: 'flex-start' }}>
+                    <Chip label="Add a photo for the vet" onPress={() => setUploadNote(true)} left={<Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.goldDark} strokeWidth={2}>
                         <Rect x={3} y={7} width={18} height={13} rx={3} />
                         <Circle cx={12} cy={13.5} r={3.5} />
                         <Path d="M9 7l1.5-3h3L15 7" />
-                      </Svg>
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>Add a photo for the vet</Text>
-                    </Pressable>
-                    {uploadNote ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3, paddingLeft: 4 }}>Photo upload arrives with the live app.</Text> : null}
+                      </Svg>} />
+                    {uploadNote ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, paddingLeft: 4 }}>Photo upload arrives with the live app.</Text> : null}
                   </Animated.View>
                 ) : null}
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.text3, paddingHorizontal: 4, textAlign: mine ? 'right' : 'left' }}>{m.time}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3, paddingHorizontal: 4, textAlign: mine ? 'right' : 'left' }}>{m.time}</Text>
               </View>
             </Animated.View>
           );
         })}
         {typing ? (
-          <Animated.View entering={reduce ? undefined : FadeInLeft.duration(300)} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }} accessibilityLiveRegion="polite" accessibilityLabel={`${CHAT_ROLES[typing].label} is typing`}>
-            <View style={[styles.av, { backgroundColor: CHAT_ROLES[typing].bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: CHAT_ROLES[typing].fg }}>{CHAT_ROLES[typing].initials}</Text></View>
+          <Animated.View entering={reduce ? undefined : FadeInLeft.springify().damping(10).stiffness(170)} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }} accessibilityLiveRegion="polite" accessibilityLabel={`${CHAT_ROLES[typing].label} is typing`}>
+            <View style={[styles.av, { backgroundColor: CHAT_ROLES[typing].bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: CHAT_ROLES[typing].fg }}>{CHAT_ROLES[typing].initials}</Text></View>
             <View style={[styles.theirs, { paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 5, borderRadius: 18, borderBottomLeftRadius: 6 }]}>
               {[0, 1, 2].map((i) => <TypingDot key={i} i={i} reduce={reduce} />)}
             </View>
@@ -173,9 +171,7 @@ function Thread({ top }: { top: number }) {
       <View style={styles.composer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ minHeight: 44 }}>
           {quick.filter((q) => !used[q.key]).map((q) => (
-            <Pressable key={q.key} accessibilityRole="button" disabled={busy} onPress={() => reply(q.label, q.who, { text: q.text, kind: q.kind }, q.key)} style={[styles.quick, { opacity: busy ? 0.5 : 1 }]}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{q.label}</Text>
-            </Pressable>
+            <Chip key={q.key} label={q.label} onPress={() => reply(q.label, q.who, { text: q.text, kind: q.kind }, q.key)} style={{ opacity: busy ? 0.5 : 1 }} />
           ))}
         </ScrollView>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -234,6 +230,6 @@ const styles = StyleSheet.create({
   upload: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.gold, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
   composer: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, paddingHorizontal: 12, paddingBottom: 28, gap: 10 },
   quick: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, justifyContent: 'center' },
-  input: { flex: 1, minWidth: 0, height: 48, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, paddingHorizontal: 18, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.charcoal },
+  input: { flex: 1, minWidth: 0, height: 48, borderRadius: 999, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, paddingHorizontal: 18, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
   send: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });

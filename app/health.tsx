@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { questEvent } from '../src/data/quests';
+import { announce } from '../src/a11y';
 import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
 import { Text } from '../src/components/ScaledText';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
@@ -9,6 +11,10 @@ import { BackButton } from '../src/components/BackButton';
 import { BottomSheet } from '../src/components/BottomSheet';
 import { Button } from '../src/components/Button';
 import { Switch } from '../src/components/Switch';
+import { Badge } from '../src/components/Badge';
+import { Chip } from '../src/components/Chip';
+import { EmptyState } from '../src/components/EmptyState';
+import { useScreenState } from '../src/data/demoState';
 import { api } from '../src/data/api';
 import { petImages } from '../src/data/images';
 import { useApi } from '../src/data/useApi';
@@ -37,8 +43,11 @@ export default function HealthWallet() {
   const data = useApi(() => api.getHealthWallet(), []);
   const [on, setOn] = useState<Record<string, boolean>>({ heart: true, flea: true });
   const [share, setShare] = useState(false);
+  const [given, setGiven] = useState<Record<string, boolean>>({});
   const [note, setNote] = useState<string | null>(null);
-  if (!data) return <ScreenSkeleton variant="detail" />;
+  const mode = useScreenState();
+  const narrow = useWindowDimensions().width < 360;
+  if (!data || mode === 'loading') return <ScreenSkeleton variant="health" />;
 
   return (
     <View style={styles.root}>
@@ -46,51 +55,54 @@ export default function HealthWallet() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton label="Back to Home" fallback="/" />
           <Text accessibilityRole="header" style={[type.h1, { flex: 1 }]}>Health wallet</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Emergency help" onPress={openEmergency} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.pinkTint, justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coralPressed }}>Emergency</Text>
-          </Pressable>
+          <Chip label={narrow ? 'Help' : 'Emergency'} onPress={openEmergency} />
         </View>
+        {mode === 'empty' ? (
+          <EmptyState title="No health records yet" body="Vaccines and medicine reminders show up here." action="Message your Care Coordinator" onAction={() => go('/chat')} />
+        ) : null}
+        {mode === 'empty' ? null : <>
 
-        <Animated.View entering={reduce ? undefined : FadeInDown.duration(700)} style={styles.card}>
+        <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)} style={styles.card}>
           <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
             <Image source={petImages[data.petImage]} style={{ width: 56, height: 56, borderRadius: 18 }} accessibilityLabel={data.petName} />
-            <View style={{ gap: 2 }}>
+            <View style={{ gap: 2, flex: 1, minWidth: 0 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: '#fff' }}>{data.petName}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{data.subtitle}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{data.subtitle}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {data.stats.map(([v, l]) => (
               <View key={l} style={styles.stat}>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: '#fff' }}>{v}</Text>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: colors.textOnDark2 }}>{l}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textOnDark2 }}>{l}</Text>
               </View>
             ))}
           </View>
-          <Button label="Share vaccine proof" variant="light" height={48} fontSize={15} style={{ borderWidth: 0 }} onPress={() => setShare(true)} />
+          <Button label="Share vaccine proof" variant="light" height={48} fontSize={16} style={{ borderWidth: 0 }} onPress={() => setShare(true)} />
         </Animated.View>
 
         <Text style={styles.h2}>Vaccines</Text>
         {data.vaccines.map((v, i) => (
-          <Animated.View key={v.name} entering={reduce ? undefined : FadeInDown.duration(500).delay(200 + i * 80)} style={styles.row}>
+          <Animated.View key={v.name} entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200 + i * 35)} style={styles.row}>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{v.name}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{v.note}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{v.name}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{v.note}</Text>
             </View>
-            <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: v.ok ? colors.sageLight : colors.goldTint }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: v.ok ? colors.sageDark : colors.goldDark }}>{v.status}</Text>
-            </View>
+            <Badge label={v.status} tone={v.ok ? 'sage' : 'gold'} />
           </Animated.View>
         ))}
 
         <Text style={styles.h2}>Medicine reminders</Text>
         {data.meds.map((m) => (
-          <View key={m.id} style={styles.row}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{m.name}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{m.note}</Text>
+          <View key={m.id} style={[styles.row, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{m.name}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{m.note}</Text>
+              </View>
+              <Switch value={on[m.id]} onValueChange={(v) => setOn({ ...on, [m.id]: v })} accessibilityLabel={m.aria} />
             </View>
-            <Switch value={on[m.id]} onValueChange={(v) => setOn({ ...on, [m.id]: v })} accessibilityLabel={m.aria} />
+            <Button label={given[m.id] ? 'Given' : 'Mark given'} variant={given[m.id] ? 'green' : 'outline'} height={44} fontSize={14} radius={14} disabled={!!given[m.id]} onPress={() => { setGiven({ ...given, [m.id]: true }); questEvent('medicine'); announce(`${m.name} marked as given`); }} />
           </View>
         ))}
 
@@ -99,26 +111,25 @@ export default function HealthWallet() {
           {data.records.map((r, i) => (
             <View key={r.title} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, gap: 8 }, i === 0 ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null]}>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{r.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{r.note}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{r.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{r.note}</Text>
               </View>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>PDF</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>PDF</Text>
             </View>
           ))}
         </View>
         <Pressable accessibilityRole="button" onPress={() => setNote('Uploads arrive with the live app. Nothing was saved.')} style={styles.upload}>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text2 }}>Upload a record</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.text2 }}>Upload a record</Text>
         </Pressable>
-        {note ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{note}</Text> : null}
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
-          Clinical records come from independent licensed veterinarians. Questions about Bella’s health? Message your Care Coordinator.
-        </Text>
-        <Button label="Message your Care Coordinator" variant="outline" height={48} fontSize={14} onPress={() => go('/chat')} />
+        {note ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{note}</Text> : null}
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Records come from independent licensed vets.</Text>
+        <Button label="Message your Care Coordinator" variant="outline" height={48} fontSize={15} onPress={() => go('/chat')} />
+        </>}
       </ScrollView>
 
       <BottomSheet visible={share} onClose={() => setShare(false)} title="Bella’s vaccine proof">
         <View style={{ alignItems: 'center', gap: 14 }}>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3, textAlign: 'center' }}>For daycare, boarding or a groomer. The link works for 7 days.</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3, textAlign: 'center' }}>For daycare, boarding or a groomer. The link works for 7 days.</Text>
           <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 16 }} accessible accessibilityRole="image" accessibilityLabel="Demo share code, not scannable">
             {Array.from({ length: N }, (_, r) => (
               <View key={r} style={{ flexDirection: 'row' }}>
@@ -132,8 +143,8 @@ export default function HealthWallet() {
               </View>
             ))}
           </View>
-          <Button label="Copy share link" height={52} fontSize={15} style={{ alignSelf: 'stretch' }} onPress={() => setNote('Demo only: no real link was created.')} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo code, not a working link</Text>
+          <Button label="Copy share link" height={52} fontSize={16} style={{ alignSelf: 'stretch' }} onPress={() => setNote('Demo only: no real link was created.')} />
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo code, not a working link</Text>
         </View>
       </BottomSheet>
     </View>

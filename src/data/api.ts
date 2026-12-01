@@ -1,5 +1,6 @@
 import { HouseholdId } from './accounts';
 import { colors } from '../theme';
+import { allQuestsDone } from './quests';
 import { chatStore } from './chatStore';
 import { homeworkFor, isVisitDone, momentsStore, upcomingFor, vaccinesFor } from './moments';
 import { coverageCity } from './coverage';
@@ -267,7 +268,9 @@ export const api = {
   },
 
   async getPassport(): Promise<{ stamps: StampDef[]; recap: typeof RECAP }> {
-    return wait(currentHouseholdId() === 'lee' ? { stamps: PASSPORT_STAMPS_LEE, recap: RECAP_LEE } : { stamps: PASSPORT_STAMPS, recap: RECAP });
+    const lee = currentHouseholdId() === 'lee';
+    const quest: StampDef = { id: 'quests', title: 'Quest day', date: 'Nov 27', hint: 'Daily quests', earned: allQuestsDone(), color: colors.sky, rot: 4, how: 'Finish all three daily quests in one day. Demo only, no rewards.' };
+    return wait(lee ? { stamps: [...PASSPORT_STAMPS_LEE, quest], recap: RECAP_LEE } : { stamps: [...PASSPORT_STAMPS, quest], recap: RECAP });
   },
 
   /** Property-manager inquiry. The only promise is that the team follows up; no prices or terms are given. */

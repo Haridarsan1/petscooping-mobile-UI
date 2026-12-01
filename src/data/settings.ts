@@ -7,14 +7,14 @@ import { ThemePref, applyWebTheme } from '../theme/webTheme';
  */
 export type Lang = 'en' | 'es';
 export type MotionPref = 'system' | 'reduce';
-export type Settings = { lang: Lang; textScale: number; motion: MotionPref; theme: ThemePref };
+export type Settings = { lang: Lang; textScale: number; motion: MotionPref; theme: ThemePref; /** mascot Pip (default on) */ pip: boolean; /** sound effects (default off) */ sound: boolean };
 
 export const TEXT_SCALE_MIN = 0.85;
 export const TEXT_SCALE_MAX = 1.3;
 export const clampScale = (n: number) => Math.round(Math.max(TEXT_SCALE_MIN, Math.min(TEXT_SCALE_MAX, n)) * 20) / 20;
 
 const KEY = 'pawkeep.demo.settings.v1';
-const DEFAULTS: Settings = { lang: 'en', textScale: 1, motion: 'system', theme: 'system' };
+const DEFAULTS: Settings = { lang: 'en', textScale: 1, motion: 'system', theme: 'system', pip: true, sound: false };
 
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
 const storage = (): Storage | null => {
@@ -35,6 +35,8 @@ function load(): Settings {
         textScale: typeof p.textScale === 'number' ? clampScale(p.textScale) : 1,
         motion: p.motion === 'reduce' ? 'reduce' : 'system',
         theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : 'system',
+        pip: p.pip !== false,
+        sound: p.sound === true,
       };
     }
   } catch {

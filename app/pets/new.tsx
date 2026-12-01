@@ -26,6 +26,7 @@ import { Pet, Species } from '../../src/data/types';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, type } from '../../src/theme';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { Badge } from '../../src/components/Badge';
 
 type Photo = 'rosie' | 'scout' | 'pepper';
 const ROLL: [Photo, string][] = [['rosie', 'Corgi photo'], ['scout', 'Australian shepherd photo'], ['pepper', 'Beagle photo']];
@@ -101,7 +102,7 @@ export default function AddPet() {
         <View style={styles.progress}>
           <View style={[styles.progressFill, { width: `${(step + 1) * 25}%` }]} />
         </View>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>{step + 1}/4</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 }}>{step + 1}/4</Text>
       </View>
 
       <ScrollView
@@ -121,7 +122,7 @@ export default function AddPet() {
                       <Circle cx={12} cy={13.5} r={3.5} />
                       <Path d="M9 7l1.5-3h3L15 7" />
                     </Svg>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>Add a photo</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 }}>Add a photo</Text>
                   </View>
                 )}
               </View>
@@ -178,7 +179,7 @@ export default function AddPet() {
                   <ChevronRight size={20} />
                 </Stepper>
               </View>
-              {futureDate ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.coralPressed }}>Birthday can’t be in the future.</Text> : null}
+              {futureDate ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.coralPressed }}>Birthday can’t be in the future.</Text> : null}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6 }}>
                 <Text style={styles.label}>Weight</Text>
                 <Text style={{ fontFamily: fonts.heading, fontSize: 24, color: colors.charcoal }}>{weight} lbs</Text>
@@ -197,11 +198,11 @@ export default function AddPet() {
               />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 {['Toy', 'Small', 'Medium', 'Large', 'Giant'].map((l) => (
-                  <Text key={l} style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{l}</Text>
+                  <Text key={l} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{l}</Text>
                 ))}
               </View>
               <View style={styles.stageNote}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sageDark }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>
                   {shownName.charAt(0).toUpperCase() + shownName.slice(1)} is {ageText(months)} old: we’ll start in {STAGE_LABEL[stage]} mode, with lessons to match.
                 </Text>
               </View>
@@ -211,7 +212,7 @@ export default function AddPet() {
           {step === 3 && (
             <>
               <Text accessibilityRole="header" style={type.h1}>What’s {shownName} like?</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>Pick any. Your Care Pros see these before every visit.</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3 }}>Pick any. Your Care Pros see these before every visit.</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {TRAITS.map((t) => (
                   <Chip key={t} label={t} selected={traits.includes(t)} onPress={() => toggleTrait(t)} />
@@ -279,34 +280,32 @@ function PassportDone({ pet, photo, months, weight, traits, stage, reduce, top }
   return (
     <View style={[styles.root, { paddingTop: top + 38, paddingHorizontal: 24, paddingBottom: 32, alignItems: 'center', gap: 16 }]}>
       <Animated.View style={[styles.passport, cardStyle]}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, letterSpacing: 1.5, color: colors.pink }}>PAWKEEP PET PASSPORT</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.5, color: colors.pink }}>PAWKEEP PET PASSPORT</Text>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <Image source={petImages[photo]} style={{ width: 76, height: 76, borderRadius: 20 }} accessibilityLabel="" />
           <View style={{ gap: 3, flex: 1 }}>
             <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{pet.name}</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{pet.breed} · {ageText(months)} · {weight} lbs</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{pet.breed} · {ageText(months)} · {weight} lbs</Text>
           </View>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingRight: 70 }}>
           {shown.map((t) => (
-            <View key={t} style={{ backgroundColor: 'rgba(255,255,255,.12)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: '#fff' }}>{t}</Text>
-            </View>
+            <Badge key={t} label={t} tone="light" small />
           ))}
         </View>
         <Animated.View style={[styles.stamp, stampStyle]}>
-          <Text style={{ fontFamily: fonts.headingBold, fontSize: 10, color: colors.pink }}>HELLO!</Text>
+          <Text style={{ fontFamily: fonts.headingBold, fontSize: 12, color: colors.pink }}>HELLO!</Text>
         </Animated.View>
       </Animated.View>
-      <Animated.Text entering={FadeInDown.duration(500).delay(500)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>
+      <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>
         Welcome to the family, {pet.name}
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.duration(500).delay(600)} style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
+      <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(600)} style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
         {STAGE_LABEL[stage]} lessons are unlocked, and {pet.name} has a first passport stamp. Add services for {pet.name} whenever you’re ready.
       </Animated.Text>
       <View style={{ marginTop: 'auto', width: '100%', flexDirection: 'row', gap: 10 }}>
-        <Button label="Update plan" variant="outline" flex fontSize={15} onPress={() => go('/plan')} />
-        <Button label="Go to Home" flex fontSize={15} onPress={() => go('/')} />
+        <Button label="Update plan" variant="outline" flex fontSize={16} onPress={() => go('/plan')} />
+        <Button label="Go to Home" flex fontSize={16} onPress={() => go('/')} />
       </View>
     </View>
   );
@@ -320,7 +319,7 @@ const styles = StyleSheet.create({
   photoBox: { alignSelf: 'center', width: 170, height: 170, marginVertical: 6 },
   noPhoto: { width: 170, height: 170, borderRadius: 85, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 6 },
   roll: { flex: 1, height: 100, padding: 3, borderRadius: 15, borderWidth: 3 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
   dateRow: { flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card },
   stepper: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

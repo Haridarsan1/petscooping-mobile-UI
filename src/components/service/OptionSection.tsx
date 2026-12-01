@@ -54,13 +54,13 @@ export function OptionSection({ svc, bookable, elig, labels, option, setOption, 
             ))}
           </View>
         ) : (
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 }}>
             {bookable === 'vet' ? 'One monthly price. A home exam every three months plus vet chat.' : 'One monthly price. Two 60-minute sessions a month.'}
           </Text>
         )}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }} accessibilityLiveRegion="polite" accessibilityLabel={`${price} dollars per month, demonstration pricing`}>
           <Text style={{ fontFamily: fonts.heading, fontSize: 30, color: colors.charcoal }}>${priceShown}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>/month · demonstration pricing</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>/month · demonstration pricing</Text>
         </View>
 
         {/* pets */}
@@ -80,7 +80,7 @@ export function OptionSection({ svc, bookable, elig, labels, option, setOption, 
                   style={[styles.pet, { borderColor: on ? colors.charcoal : colors.border, opacity: on ? 1 : 0.55 }]}
                 >
                   <Image source={petImages[p.image]} style={{ width: 36, height: 36, borderRadius: 18 }} accessibilityLabel="" />
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{p.name}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{p.name}</Text>
                   {perPet ? (
                     <View style={[styles.petCheck, { backgroundColor: on ? colors.inverse : colors.surface }]}>
                       {on ? <CheckIcon size={11} color="#fff" strokeWidth={3.4} /> : null}

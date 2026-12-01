@@ -48,8 +48,8 @@ function VisitBlock({ visit, onOpen }: { visit: OpsVisit; onOpen: (v: OpsVisit) 
       onPress={() => onOpen(visit)}
       style={[s.block, { borderLeftColor: color, opacity: visit.status === 'done' ? 0.6 : 1 }]}
     >
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11.5, color: colors.charcoal }}>{visit.time} · {serviceName(visit.service).split(' ')[0]}</Text>
-      <Text numberOfLines={1} style={{ fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.text2 }}>{visit.who.split(' · ')[0]}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.charcoal }}>{visit.time} · {serviceName(visit.service).split(' ')[0]}</Text>
+      <Text numberOfLines={1} style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text2 }}>{visit.who.split(' · ')[0]}</Text>
     </Pressable>
   );
 }
@@ -106,7 +106,7 @@ export function ScheduleGrid({ visits, onDrop, onOpen, onStaff }: { visits: OpsV
           <View key={st.id} style={s.row}>
             <Pressable accessibilityRole="link" accessibilityLabel={`${st.label}, ${st.role}. Open profile.`} onPress={() => onStaff(st.id)} style={s.label}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{st.label}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.text3 }}>{st.role}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{st.role}</Text>
             </Pressable>
             {WEEK_DATES.map((d) => (
               <DayCell key={`${st.id}-${d.m}-${d.d}`} staff={st} date={d} onDrop={onDrop} onOpen={onOpen} visits={visitsOnDay(visits, d).filter((v) => v.proId === st.id)} />

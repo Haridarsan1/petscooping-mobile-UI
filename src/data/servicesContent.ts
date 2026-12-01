@@ -82,7 +82,7 @@ export const SERVICES: ServiceContent[] = [
     bookable: true,
     beforeAfter: false,
     vetNote: false,
-    tint: { bg: colors.sageLight, ink: colors.sageDark },
+    tint: { bg: colors.leafTint, ink: colors.leafInk },
     steps: [
       { title: 'On the way', body: 'You get a heads-up when your Care Pro leaves for your address.' },
       { title: 'Check in', body: 'Your Care Pro checks in at the address, which unlocks your gate notes.' },
@@ -114,7 +114,7 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'A tabby cat sitting calmly on a staircase',
     bookable: true,
     vetNote: false,
-    tint: { bg: colors.goldTint, ink: colors.goldDark },
+    tint: { bg: colors.sunnyTint, ink: colors.sunnyInk },
     steps: [
       { title: 'Heads-up', body: 'You’re notified when your Care Pro is on the way.' },
       { title: 'Quiet arrival', body: 'Cats hide, so your Care Pro keeps it calm and never chases.' },
@@ -177,7 +177,7 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'A cat looking up, curious',
     bookable: true,
     vetNote: true,
-    tint: { bg: colors.sageLight, ink: colors.sageDark },
+    tint: { bg: colors.skyTint, ink: colors.skyInk },
     steps: [
       { title: 'Book the exam', body: 'We coordinate a quarterly home exam with an independent licensed veterinarian.' },
       { title: 'Prepare', body: 'We share your pet’s notes and health wallet with the veterinarian.' },
@@ -279,9 +279,16 @@ export const HOW_IT_WORKS = [
 
 /** One brand colour per bookable service, used by the plan breakdown bar and calendar dots. */
 export const SERVICE_COLOR: Record<'yard' | 'litter' | 'groom' | 'vet' | 'train', string> = {
-  yard: colors.sage,
-  litter: colors.gold,
-  groom: colors.coral,
-  vet: colors.sageDark,
-  train: colors.charcoal,
+  yard: colors.leaf,
+  litter: colors.sunny,
+  groom: '#E8829A',
+  vet: colors.sky,
+  train: colors.coralFill,
 };
+
+/** One colour per service, used on cards, visits, calendar dots and the admin schedule. */
+export const SERVICE_HUE = { yard: 'leaf', litter: 'sunny', groom: 'pink', vet: 'sky', train: 'coral' } as const;
+export type ServiceHue = (typeof SERVICE_HUE)[keyof typeof SERVICE_HUE];
+export const serviceHue = (id: string): ServiceHue | 'sage' => (SERVICE_HUE as Record<string, ServiceHue>)[id] ?? 'sage';
+/** solid colour for dots and stripes */
+export const serviceDot = (id: string): string => (SERVICE_COLOR as Record<string, string>)[id] ?? colors.sage;

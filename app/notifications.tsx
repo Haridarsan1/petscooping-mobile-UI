@@ -6,8 +6,14 @@ import Animated, { FadeInDown, FadeInUp, LinearTransition, SlideOutLeft, useAnim
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { BackButton } from '../src/components/BackButton';
+import { PullToRefresh } from '../src/components/motion/PullToRefresh';
+import { pushToast } from '../src/data/ui';
 import { SwipeRow, swipeColors } from '../src/components/motion/SwipeRow';
 import { BottomSheet } from '../src/components/BottomSheet';
+import { Badge } from '../src/components/Badge';
+import { EmptyState } from '../src/components/EmptyState';
+import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
+import { useScreenState } from '../src/data/demoState';
 import { Chip } from '../src/components/Chip';
 import { CheckIcon } from '../src/components/Icons';
 import { Switch } from '../src/components/Switch';
@@ -53,19 +59,20 @@ export default function Notifications() {
   const unread = base.filter((n) => !read[n.id]).length;
   const groups = (['Today', 'Earlier'] as const).map((g) => ({ label: g, items: visible.filter((n) => n.group === g) })).filter((g) => g.items.length);
 
+  const mode = useScreenState();
   const markAll = () => notifStore.set({ read: Object.fromEntries(all.map((n) => [n.id, true])) });
+
+  if (mode === 'loading') return <ScreenSkeleton variant="notifications" />;
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
+      <PullToRefresh onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('No new updates'); r(); }, 900))} contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton label="Back to Home" fallback="/" />
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text accessibilityRole="header" style={type.h1}>Updates</Text>
             {unread > 0 ? (
-              <View style={styles.count} accessibilityLabel={`${unread} unread`}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{unread}</Text>
-              </View>
+              <Badge label={String(unread)} tone="coral" accessibilityLabel={`${unread} unread`} />
             ) : null}
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Notification settings" onPress={() => setSettings(true)} style={styles.round}>
@@ -79,15 +86,15 @@ export default function Notifications() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, flexShrink: 1 }}>
             {([['all', 'All'], ['unread', 'Unread'], ...petChips] as [Filter, string][]).map(([id, l]) => (
-              <Chip key={id} label={l} selected={filter === id} onPress={() => setFilter(id)} style={{ paddingHorizontal: 12 }} />
+              <Chip key={id} label={l} selected={filter === id} onPress={() => setFilter(id)} />
             ))}
           </View>
           <Pressable accessibilityRole="button" onPress={markAll} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>Mark read</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>Mark read</Text>
           </Pressable>
         </View>
 
-        {groups.map((g) => (
+        {(mode === 'empty' ? [] : groups).map((g) => (
           <View key={g.label} style={{ gap: 10 }}>
             <Text style={styles.group}>{g.label}</Text>
             {(g.label === 'Earlier' && !expanded && g.items.length > 2 ? g.items.slice(0, 1) : g.items).map((n, i) => (
@@ -96,35 +103,31 @@ export default function Notifications() {
             {g.label === 'Earlier' && g.items.length > 2 ? (
               <Pressable accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={expanded ? 'Show fewer earlier updates' : `Show ${g.items.length - 1} more earlier updates`} onPress={() => setExpanded((e) => !e)} style={styles.stack}>
                 {!expanded ? <><View style={[styles.layer, { left: 12, right: 12, top: 0 }]} /><View style={[styles.layer, { left: 24, right: 24, top: 6, opacity: 0.6 }]} /></> : null}
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>{expanded ? 'Show fewer' : `+ ${g.items.length - 1} more earlier`}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>{expanded ? 'Show fewer' : `+ ${g.items.length - 1} more earlier`}</Text>
               </Pressable>
             ) : null}
           </View>
         ))}
 
-        {groups.length === 0 ? (
-          <Animated.View entering={FadeInUp.duration(400)} style={{ alignItems: 'center', gap: 8, paddingVertical: 40 }}>
-            <View style={styles.allClear}><CheckIcon size={32} color={colors.sageDark} strokeWidth={2.4} /></View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>All clear</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>We’ll let you know when something needs you.</Text>
-          </Animated.View>
+        {groups.length === 0 || mode === 'empty' ? (
+          <EmptyState title="All clear" body="We’ll tell you when something needs you." />
         ) : null}
-      </ScrollView>
+      </PullToRefresh>
 
       <BottomSheet visible={settings} onClose={() => setSettings(false)} title="What should we tell you?">
         <View style={{ backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: 14 }}>
           {NOTIF_PREFS.map(([k, label, note], i) => (
             <View key={k} style={[styles.prefRow, i < NOTIF_PREFS.length - 1 ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null]}>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{label}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{note}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{label}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{note}</Text>
               </View>
               <Switch value={prefs[k]} onValueChange={(v) => notifStore.set({ prefs: { ...prefs, [k]: v } })} accessibilityLabel={label} />
             </View>
           ))}
         </View>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
-          Text messages are sent only with your permission. Reply STOP to opt out at any time. Farewell households never receive promotions.
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>
+          Texts only with your permission. Reply STOP to opt out. No promotions in farewell mode.
         </Text>
       </BottomSheet>
     </View>
@@ -138,7 +141,7 @@ function Row({ n, i, isRead, reduce }: { n: Notif; i: number; isRead: boolean; r
   const swayStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${ring ? 10 * Math.sin(sway.value * Math.PI * 4) * (1 - sway.value) : 0}deg` }] }));
   return (
     <Animated.View
-      entering={reduce ? undefined : FadeInDown.duration(450).delay(50 + i * 60)}
+      entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(50 + i * 35)}
       exiting={reduce ? undefined : SlideOutLeft.duration(300)}
       layout={reduce ? undefined : LinearTransition.duration(300)}
     >
@@ -160,10 +163,10 @@ function Row({ n, i, isRead, reduce }: { n: Notif; i: number; isRead: boolean; r
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-            <Text style={{ flex: 1, fontFamily: fonts.bodyXBold, fontSize: 14.5, color: colors.charcoal }}>{n.title}</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{n.time}</Text>
+            <Text style={{ flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{n.title}</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{n.time}</Text>
           </View>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 }}>{n.body}</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 }}>{n.body}</Text>
         </View>
       </Pressable>
       <View style={{ alignItems: 'center', gap: 4 }}>
@@ -189,7 +192,7 @@ const styles = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   stack: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 10, paddingTop: 12 },
   layer: { position: 'absolute', height: 10, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderTopWidth: 0, borderColor: colors.border },
-  group: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3, paddingTop: 4 },
+  group: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3, paddingTop: 4 },
   item: { flexDirection: 'row', gap: 4, alignItems: 'flex-start', borderRadius: 20, paddingVertical: 8, paddingLeft: 14, paddingRight: 2, paddingTop: 14 },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   allClear: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },

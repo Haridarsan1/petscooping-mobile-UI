@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollViewProps, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { SharedValue, runOnJS, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { PawMark } from './PawMark';
 import { haptic, spring } from '../../theme/motion';
 import { useReduceMotion } from '../../theme/useReduceMotion';
@@ -13,9 +13,10 @@ const THRESHOLD = 72;
  * while refreshing. It only takes over the gesture when the list is already at the top, so normal scrolling is
  * untouched. With reduce motion the paw just appears while refreshing. `onRefresh` may be async.
  */
-export function PullToRefresh({ onRefresh, children, ...scrollProps }: ScrollViewProps & { onRefresh: () => void | Promise<void>; children: React.ReactNode }) {
+export function PullToRefresh({ onRefresh, children, scrollYValue, ...scrollProps }: ScrollViewProps & { onRefresh: () => void | Promise<void>; children: React.ReactNode; /** share the scroll offset with a collapsing header */ scrollYValue?: SharedValue<number> }) {
   const reduce = useReduceMotion();
-  const scrollY = useSharedValue(0);
+  const ownY = useSharedValue(0);
+  const scrollY = scrollYValue ?? ownY;
   const pull = useSharedValue(0);
   const spin = useSharedValue(0);
   const [busy, setBusy] = useState(false);

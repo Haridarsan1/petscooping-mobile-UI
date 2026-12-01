@@ -17,16 +17,17 @@ import { PlanDef, planDefs } from '../../src/data/planDefs';
 import { SERVICE_COLOR } from '../../src/data/servicesContent';
 import { Household, Pet } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
-import { DEMO_PRICING_NOTE, MAX_PETS_PER_SPECIES, quotePlan } from '../../src/pricing';
+import { MAX_PETS_PER_SPECIES, quotePlan } from '../../src/pricing';
 import { BookableServiceId, applyService, isEligible, optionOf, serviceAmount, visitDays } from '../../src/pricing/services';
 import { askOwner } from '../../src/data/accounts';
 import { openAskOwner } from '../../src/data/ui';
 import { useCan, useHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, shadows, type } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
+import { pushToast } from '../../src/data/ui';
 
 export default function YourPlan() {
   const top = useTopPad();
@@ -63,7 +64,7 @@ export default function YourPlan() {
     if (!canEdit) return openAskOwner('change the plan');
     const ex = excluded[d.key] ?? [];
     const next = ex.includes(pet.id) ? ex.filter((x) => x !== pet.id) : eligiblePets(d).length - ex.length <= 1 ? ex : [...ex, pet.id];
-    if (next === ex) return;
+    if (next === ex) { pushToast('At least one pet needs this service'); return; }
     assignStore.set((s) => ({ excluded: { ...s.excluded, [d.key]: next } }));
     if (sel(d) > 0) planStore.set(applyService(plan, d.key, sel(d), counts(d, next)));
   };
@@ -98,20 +99,19 @@ export default function YourPlan() {
           <BackButton label="Back to Services" fallback="/services" />
           <View style={{ flex: 1 }}>
             <Text accessibilityRole="header" style={type.h1}>Your plan</Text>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>The price updates as you choose</Text>
           </View>
         </View>
 
         {!canEdit ? (
           <View style={styles.viewOnly} accessibilityRole="text">
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>View only · {askOwner(hhId)}.</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.goldDark }}>View only · {askOwner(hhId)}.</Text>
           </View>
         ) : null}
 
-        <Animated.View entering={reduce ? undefined : FadeInDown.duration(500)} style={{ flexDirection: 'row', gap: 10 }}>
+        <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)} style={{ flexDirection: 'row', gap: 10 }}>
           {(['dogs', 'cats'] as const).map((k) => (
             <View key={k} style={styles.counter}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{k === 'dogs' ? 'Dogs' : 'Cats'}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{k === 'dogs' ? 'Dogs' : 'Cats'}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Pressable accessibilityRole="button" accessibilityLabel={k === 'dogs' ? 'Remove a dog' : 'Remove a cat'} onPress={() => counter(k, -1)} style={[styles.stepBtn, !canEdit ? { opacity: 0.45 } : null]}>
                   <Text style={styles.stepTxt}>−</Text>
@@ -126,7 +126,7 @@ export default function YourPlan() {
         </Animated.View>
 
         {/* breakdown */}
-        <Animated.View entering={reduce ? undefined : FadeInDown.duration(500).delay(80)} style={[styles.breakdown, shadows.chip]}>
+        <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(80)} style={[styles.breakdown, chunky]}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Where your month goes</Text>
             <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal }}>${shown}</Text>
@@ -136,13 +136,13 @@ export default function YourPlan() {
             {quote.lines.map((l) => (
               <View key={l.key} style={styles.itemRow}>
                 <View style={{ flex: 1, gap: 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{l.name}</Text>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{l.detail}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{l.name}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{l.detail}</Text>
                 </View>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>${l.amount}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>${l.amount}</Text>
               </View>
             ))}
-            {quote.lines.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3, paddingVertical: 8 }}>No services selected yet.</Text> : null}
+            {quote.lines.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3, paddingVertical: 8 }}>No services selected yet.</Text> : null}
           </View>
           <Text style={styles.caption}>Demonstration pricing</Text>
         </Animated.View>
@@ -153,7 +153,7 @@ export default function YourPlan() {
           const active = s > 0;
           const el = eligiblePets(d);
           return (
-            <View key={d.key} style={[styles.card, { borderColor: active ? colors.charcoal : colors.border, opacity: d.ok ? 1 : 0.55 }, active ? shadows.card : null]}>
+            <View key={d.key} style={[styles.card, { borderColor: active ? colors.charcoal : colors.border, opacity: d.ok ? 1 : 0.55 }, active ? chunky : null]}>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
                 <View style={[styles.iconBox, { backgroundColor: d.tint }]}>
                   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={d.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -162,14 +162,14 @@ export default function YourPlan() {
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                    <Pressable accessibilityRole="link" accessibilityLabel={`${d.name}, learn more`} onPress={() => go(`/services/${d.key}`)} style={{ flex: 1, minHeight: 24 }}>
+                    <Pressable accessibilityRole="link" accessibilityLabel={`${d.name}, learn more`} onPress={() => go(`/services/${d.key}`)} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{d.name}</Text>
                     </Pressable>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: active ? colors.charcoal : colors.text3 }}>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: active ? colors.charcoal : colors.text3 }}>
                       {active ? `$${serviceAmount(plan, d.key)}` : d.ok ? 'Off' : '—'}
                     </Text>
                   </View>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{d.species} · {d.desc}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{d.species}</Text>
                 </View>
               </View>
               {d.ok ? (
@@ -186,7 +186,7 @@ export default function YourPlan() {
                           onPress={() => setOption(d, i)}
                           style={[styles.segBtn, !canEdit ? { opacity: 0.6 } : null, on ? { backgroundColor: i === 0 ? colors.card : colors.inverse } : null]}
                         >
-                          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? (i === 0 ? colors.charcoal : '#fff') : colors.text2 }}>{lab}</Text>
+                          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? (i === 0 ? colors.charcoal : '#fff') : colors.text2 }}>{lab}</Text>
                         </Pressable>
                       );
                     })}
@@ -199,7 +199,7 @@ export default function YourPlan() {
                   ) : null}
                 </>
               ) : (
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{d.need}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{d.need}</Text>
               )}
             </View>
           );
@@ -213,38 +213,38 @@ export default function YourPlan() {
             {defs.filter((d) => segments.some((sg) => sg.id === d.key)).map((d) => (
               <View key={d.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVICE_COLOR[d.key] }} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text2 }}>{d.short}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 }}>{d.short}</Text>
               </View>
             ))}
           </View>
-          <Text style={styles.caption}>An example month. You choose your first visit day and arrival window at checkout.</Text>
+          <Text style={styles.caption}>Example month. Pick your first visit at checkout.</Text>
         </View>
 
-        <Text style={styles.caption}>{DEMO_PRICING_NOTE} Clinical vet care is provided by independent licensed veterinarians.</Text>
+        <Text style={styles.caption}>Vet care is provided by independent licensed vets.</Text>
       </ScrollView>
 
       <View {...tourTotal} style={[styles.bar, shadows.bar]}>
-        <View style={{ gap: 1 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textOnDark2 }}>
+        <View style={{ gap: 1, flex: 1, minWidth: 0, paddingRight: 8 }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>
             {quote.serviceCount} {quote.serviceCount === 1 ? 'service' : 'services'} · per month
           </Text>
           <Text accessibilityLabel={`${quote.total} dollars per month`} style={{ fontFamily: fonts.heading, fontSize: 26, color: '#fff' }}>${shown}</Text>
         </View>
-        <Button label="Review plan" height={52} fontSize={15} onPress={() => setSheet(true)} />
+        <Button label="Review plan" height={52} fontSize={16} onPress={() => setSheet(true)} />
       </View>
 
       <BottomSheet visible={sheet} onClose={() => setSheet(false)} title="Your monthly plan">
         <View style={styles.summary}>
           {quote.lines.length === 0 ? (
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3, paddingVertical: 14 }}>No services selected yet.</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3, paddingVertical: 14 }}>No services selected yet.</Text>
           ) : (
             quote.lines.map((l, i) => (
-              <Animated.View key={l.key} entering={reduce ? undefined : FadeInLeft.duration(400).delay(150 + i * 70)} style={styles.line}>
+              <Animated.View key={l.key} entering={reduce ? undefined : FadeInLeft.springify().damping(10).stiffness(170).delay(150 + i * 35)} style={styles.line}>
                 <View style={{ flex: 1, gap: 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{l.name}</Text>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{l.detail}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{l.name}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{l.detail}</Text>
                 </View>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>${l.amount}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>${l.amount}</Text>
               </Animated.View>
             ))
           )}
@@ -253,11 +253,11 @@ export default function YourPlan() {
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>${quote.total}</Text>
           </View>
         </View>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
-          Demonstration pricing. In the live app, your plan is confirmed only after payment is approved and your first visit is scheduled.
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>
+          Demonstration pricing. Confirmed only after payment is approved.
         </Text>
         <Button label="Continue to checkout" height={54} disabled={quote.total === 0 || !canEdit} onPress={() => { setSheet(false); go('/checkout'); }} />
-        <Button label="Back to Services" variant="ghost" height={44} fontSize={14} onPress={() => { setSheet(false); go('/services'); }} />
+        <Button label="Back to Services" variant="ghost" height={44} fontSize={15} onPress={() => { setSheet(false); go('/services'); }} />
       </BottomSheet>
     </View>
   );
@@ -271,8 +271,8 @@ const styles = StyleSheet.create({
   stepTxt: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.charcoal },
   breakdown: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14 },
   itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
-  caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
+  caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14, borderWidth: 1.5 },
   iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', gap: 6, backgroundColor: colors.surface, borderRadius: 14, padding: 4 },

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { EmptyState } from '../../src/components/EmptyState';
+import { useScreenState } from '../../src/data/demoState';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
@@ -28,7 +30,7 @@ import { RecapType, StampDef } from '../../src/data/careContent';
 import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
@@ -52,7 +54,8 @@ function Passport() {
   const float = useLoop(2400, 0);
   const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -8 * Math.sin(float.value * Math.PI) }] }));
 
-  if (!data) return <ScreenSkeleton />;
+  const mode = useScreenState();
+  if (!data || mode === 'loading') return <ScreenSkeleton variant="passport" />;
   const { stamps, recap } = data;
   const earned = stamps.filter((s) => s.earned).length;
   const picked = stamps.find((s) => s.id === pick);
@@ -65,14 +68,13 @@ function Passport() {
           <Text accessibilityRole="header" style={type.h1}>{recap.petName}’s passport</Text>
         </View>
 
-        <Animated.View entering={FadeInDown.duration(500)}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Your monthly recap: ${recap.petName}’s ${recap.month}. Play`} onPress={() => go('/recap')} style={styles.recapBtn} ref={tourRecap.ref as never} collapsable={false}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Your monthly recap: ${recap.petName}’s ${recap.month}. Play`} onPress={() => go('/recap')} style={styles.recapBtn} {...(tourRecap as object)}>
             <Image source={petImages[recap.petName.toLowerCase() as 'bella']} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(35,35,38,.45)' }]} />
             {reduce ? null : <Animated.View style={[styles.shine, shineStyle]} />}
             <View style={styles.recapRow}>
-              <View style={{ gap: 4 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.pink }}>Your monthly recap</Text>
+              <View style={{ gap: 4, flex: 1, minWidth: 0, paddingRight: 8 }}>
                 <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{recap.petName}’s {recap.month}</Text>
               </View>
               <Animated.View style={[styles.playCircle, floatStyle]}>
@@ -84,9 +86,9 @@ function Passport() {
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Stamps · {earned} of {stamps.length}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>Tap a stamp</Text>
         </View>
-        <View style={[styles.grid, shadows.chip]}>
+        {mode === 'empty' ? <EmptyState title="No stamps yet" body="Your first one is a lesson or a play ring away." action="Open Care" onAction={() => go('/care')} /> : null}
+        <View style={[styles.grid, chunky, mode === 'empty' ? { display: 'none' } : null]}>
           {stamps.map((s, i) => (
             <StampCell
               key={s.id}
@@ -104,24 +106,23 @@ function Passport() {
         </View>
 
         {picked ? (
-          <Animated.View key={picked.id} entering={FadeInDown.duration(400)} accessibilityLiveRegion="polite">
+          <Animated.View key={picked.id} entering={FadeInDown.springify().damping(10).stiffness(170)} accessibilityLiveRegion="polite">
             <Pressable accessibilityRole="button" accessibilityLabel={flip ? 'Show stamp' : 'See how it was earned'} accessibilityState={{ expanded: flip }} onPress={() => setFlip((f) => !f)}>
               <FlipCard
                 flipped={flip}
                 style={{ height: 156 }}
                 front={
                   <View style={[styles.detail, { flex: 1 }]}>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.pink }}>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.pink }}>
                       {picked.earned ? `Earned ${picked.date}` : 'Not earned yet'}
                     </Text>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{picked.title}</Text>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>Tap to see how it was earned</Text>
                   </View>
                 }
                 back={
                   <View style={[styles.detail, { flex: 1 }]}>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.pink }}>How to earn it</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19.5, color: colors.textOnDark2 }}>{picked.how}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.pink }}>How to earn it</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.textOnDark2 }}>{picked.how}</Text>
                   </View>
                 }
               />
@@ -129,9 +130,7 @@ function Passport() {
           </Animated.View>
         ) : null}
 
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
-          Stamps celebrate care milestones. They never expire and nothing is lost if you miss a day.
-        </Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Stamps never expire. Missing a day loses nothing.</Text>
       </ScrollView>
 
     </View>
@@ -149,7 +148,7 @@ function StampCell({ stamp: s, index, replay, onPress }: { stamp: StampDef; inde
       <RingStamp size={82} color={s.color ?? colors.borderStrong} rot={s.rot ?? 0} earned={s.earned} replayKey={replay} delay={replay > 0 ? 0 : 150 + index * 120}>
         <StampInner size={62} color={s.color ?? colors.text3} earned={s.earned} title={s.title} sub={s.date} />
       </RingStamp>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, lineHeight: 15, color: colors.text3, textAlign: 'center' }}>{s.hint}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 15, color: colors.text3, textAlign: 'center' }}>{s.hint}</Text>
     </Pressable>
   );
 }

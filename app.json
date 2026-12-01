@@ -18,7 +18,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#F8F5F1"
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "ios": {
       "supportsTablet": false
@@ -36,7 +37,7 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "PawKeep \u00b7 Demo",
+      "name": "PawKeep · Demo",
       "shortName": "PawKeep",
       "description": "Interactive demo of PawKeep: at-home pet care, lessons and photo reports.",
       "themeColor": "#F8F5F1",

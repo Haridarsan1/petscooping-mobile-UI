@@ -20,6 +20,8 @@ import { useAccount, useCan, useHouseholdId } from '../../src/data/session';
 import { openAskOwner, pushToast } from '../../src/data/ui';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
+import { Chip } from '../../src/components/Chip';
+import { Badge } from '../../src/components/Badge';
 
 type Sheet = { kind: 'reschedule' | 'skip' | 'message'; visit: CustomerVisit } | null;
 
@@ -59,19 +61,19 @@ export default function Visits() {
           <View style={[s.dot, { backgroundColor: SERVICE_COLOR[x.service] }]} />
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={s.title}>{x.title}</Text>
-            <Text style={s.sub}>{x.when} · {x.time}{x.status === 'done' ? ' · completed' : x.status === 'onway' ? ' · on the way' : x.status === 'arrived' ? ' · arrived' : x.status === 'soon' ? ' · on the way soon' : ''}</Text>
+            <Text style={s.sub}>{x.when.includes(x.time) ? x.when : `${x.when} · ${x.time}`}{x.status === 'done' ? ' · completed' : x.status === 'onway' ? ' · on the way' : x.status === 'arrived' ? ' · arrived' : x.status === 'soon' ? ' · on the way soon' : ''}</Text>
             <Text style={s.sub}>{x.service === 'vet' ? 'Independent vet' : staffLabel(x.proId)}</Text>
           </View>
         </View>
-        {pend ? <View style={s.pend}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>{pend.label}</Text></View> : null}
+        {pend ? <Badge label={pend.label} tone="gold" /> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {past ? <Button label="Open report" variant="outline" height={44} fontSize={13} onPress={() => go(`/visits/pv_${x.id}`)} /> : null}
-          {!past && live ? <Button label="Track visit" variant="dark" height={44} fontSize={13} onPress={() => go(`/visits/${live}`)} /> : null}
+          {past ? <Button label="Open report" variant="outline" height={44} fontSize={14} onPress={() => go(`/visits/pv_${x.id}`)} /> : null}
+          {!past && live ? <Button label="Track visit" variant="dark" height={44} fontSize={14} onPress={() => go(`/visits/${live}`)} /> : null}
           {!past && x.status !== 'done' ? (
             <>
-              <Button label={t('Reschedule')} variant="outline" height={44} fontSize={13} onPress={() => manage('reschedule', x)} />
-              <Button label={t('Skip')} variant="outline" height={44} fontSize={13} onPress={() => manage('skip', x)} />
-              <Button label={t('Message Care Pro')} variant="ghost" height={44} fontSize={13} onPress={() => setSheet({ kind: 'message', visit: x })} />
+              <Button label={t('Reschedule')} variant="outline" height={44} fontSize={14} onPress={() => manage('reschedule', x)} />
+              <Button label={t('Skip')} variant="outline" height={44} fontSize={14} onPress={() => manage('skip', x)} />
+              <Button label={t('Message Care Pro')} variant="ghost" height={44} fontSize={14} onPress={() => setSheet({ kind: 'message', visit: x })} />
             </>
           ) : null}
         </View>
@@ -96,9 +98,7 @@ export default function Visits() {
         <View style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {([11, 12] as const).map((m) => (
-              <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: month === m }} accessibilityLabel={m === 11 ? 'November' : 'December'} onPress={() => setMonth(m)} style={[s.tab, month === m ? { backgroundColor: colors.inverse } : null]}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: month === m ? '#fff' : colors.text2 }}>{m === 11 ? 'November' : 'December'}</Text>
-              </Pressable>
+              <Chip key={m} label={m === 11 ? 'November' : 'December'} selected={month === m} onPress={() => setMonth(m)} />
             ))}
           </View>
           <MonthDots month={month} marks={marks} today={month === 11 ? 27 : undefined} animateKey={`${hh}-${month}`} />
@@ -106,7 +106,7 @@ export default function Visits() {
             {(['yard', 'litter', 'groom', 'vet', 'train'] as const).filter((sv) => all.some((x) => x.service === sv)).map((sv) => (
               <View key={sv} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVICE_COLOR[sv] }} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text2 }}>{serviceName(sv)}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 }}>{serviceName(sv)}</Text>
               </View>
             ))}
           </View>
@@ -117,25 +117,25 @@ export default function Visits() {
         {v.upcoming.length === 0 ? <EmptyState title="Nothing coming up" body="Visits you book will appear here." action="Browse services" onAction={() => go('/services')} /> : v.upcoming.map((x) => <React.Fragment key={x.id}>{row(x)}</React.Fragment>)}
         <Text accessibilityRole="header" style={s.h2}>{t('Past')}</Text>
         {v.past.map((x) => <React.Fragment key={x.id}>{row(x, true)}</React.Fragment>)}
-        <Text style={s.sub}>Swipe an upcoming visit left to skip or right to reschedule (the buttons do the same). Demonstration data. Changes are requests: the care team confirms them. Vet visits are provided by independent licensed veterinarians.</Text>
+        <Text style={s.sub}>Demo data. Changes are requests the care team confirms. Vet visits are by independent licensed vets.</Text>
       </PullToRefresh>
 
       <BottomSheet visible={sheet?.kind === 'reschedule'} onClose={close} title="Reschedule">
         {done ? (
           <>
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{done}</Text>
-            <Button label={t('Done')} variant="dark" height={52} fontSize={15} onPress={close} />
+            <Button label={t('Done')} variant="dark" height={52} fontSize={16} onPress={close} />
           </>
         ) : (
           <>
             <Text style={s.sub}>{sheet?.visit.title} · pick a new day and window</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {DEMO_SLOT_DAYS.map((d) => <Pressable key={d.id} accessibilityRole="radio" accessibilityState={{ checked: slot?.day === d.label }} accessibilityLabel={d.label} onPress={() => setSlot({ day: d.label, win: slot?.win ?? DEMO_WINDOWS[0].label })} style={[s.chip, slot?.day === d.label ? s.chipOn : null]}><Text style={[s.chipTxt, slot?.day === d.label ? { color: '#fff' } : null]}>{d.label}</Text></Pressable>)}
+              {DEMO_SLOT_DAYS.map((d) => <Chip key={d.id} square label={d.label} selected={slot?.day === d.label} onPress={() => setSlot({ day: d.label, win: slot?.win ?? DEMO_WINDOWS[0].label })} />)}
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              {DEMO_WINDOWS.map((w) => <Pressable key={w.id} accessibilityRole="radio" accessibilityState={{ checked: slot?.win === w.label }} accessibilityLabel={`${w.label}, ${w.time}`} onPress={() => setSlot({ day: slot?.day ?? DEMO_SLOT_DAYS[0].label, win: w.label })} style={[s.chip, slot?.win === w.label ? s.chipOn : null]}><Text style={[s.chipTxt, slot?.win === w.label ? { color: '#fff' } : null]}>{w.label} · {w.time}</Text></Pressable>)}
+              {DEMO_WINDOWS.map((w) => <Chip key={w.id} square label={`${w.label} · ${w.time}`} selected={slot?.win === w.label} onPress={() => setSlot({ day: slot?.day ?? DEMO_SLOT_DAYS[0].label, win: w.label })} />)}
             </View>
-            <Button label="Request this slot" height={52} fontSize={15} disabled={!slot} onPress={() => { if (sheet && slot && requestChange(sheet.visit.id, 'reschedule', `${slot.day}, ${slot.win.toLowerCase()}`, me?.name ?? 'Customer')) setDone(`${t('Pending confirmation')} · ${slot.day}, ${slot.win.toLowerCase()}. Nothing changes until the care team confirms.`); }} />
+            <Button label="Request this slot" height={52} fontSize={16} disabled={!slot} onPress={() => { if (sheet && slot && requestChange(sheet.visit.id, 'reschedule', `${slot.day}, ${slot.win.toLowerCase()}`, me?.name ?? 'Customer')) setDone(`${t('Pending confirmation')} · ${slot.day}, ${slot.win.toLowerCase()}. Nothing changes until the care team confirms.`); }} />
           </>
         )}
       </BottomSheet>
@@ -144,13 +144,13 @@ export default function Visits() {
         {done ? (
           <>
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{done}</Text>
-            <Button label={t('Done')} variant="dark" height={52} fontSize={15} onPress={close} />
+            <Button label={t('Done')} variant="dark" height={52} fontSize={16} onPress={close} />
           </>
         ) : (
           <>
             <Text style={s.sub}>{sheet?.visit.title} · {sheet?.visit.when}. How skips affect billing is set by the service agreement.</Text>
-            <Button label="Request skip" variant="dark" height={52} fontSize={15} onPress={() => { if (sheet && requestChange(sheet.visit.id, 'skip', '', me?.name ?? 'Customer')) setDone(`${t('Pending confirmation')}. We’ll confirm the skip with you.`); }} />
-            <Button label={t('Cancel')} variant="ghost" height={44} fontSize={14} onPress={close} />
+            <Button label="Request skip" variant="dark" height={52} fontSize={16} onPress={() => { if (sheet && requestChange(sheet.visit.id, 'skip', '', me?.name ?? 'Customer')) setDone(`${t('Pending confirmation')}. We’ll confirm the skip with you.`); }} />
+            <Button label={t('Cancel')} variant="ghost" height={44} fontSize={15} onPress={close} />
           </>
         )}
       </BottomSheet>
@@ -159,13 +159,13 @@ export default function Visits() {
         {done ? (
           <>
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{done}</Text>
-            <Button label="Open chat" variant="dark" height={52} fontSize={15} onPress={() => { close(); go('/chat'); }} />
+            <Button label="Open chat" variant="dark" height={52} fontSize={16} onPress={() => { close(); go('/chat'); }} />
           </>
         ) : (
           <>
             <Text style={s.sub}>Goes to your care team’s chat, so your Care Pro and coordinator both see it.</Text>
             <TextInput accessibilityLabel="Message" value={text} onChangeText={setText} placeholder="e.g. The gate code changed" placeholderTextColor="#8A858C" style={s.input} />
-            <Button label="Send" height={52} fontSize={15} disabled={!text.trim()} onPress={() => { if (sheet) { sendFromCustomer(hh, `For ${staffLabel(sheet.visit.proId)} (${sheet.visit.title}, ${sheet.visit.when}): ${text.trim()}`); setDone('Sent to your care team.'); } }} />
+            <Button label="Send" height={52} fontSize={16} disabled={!text.trim()} onPress={() => { if (sheet) { sendFromCustomer(hh, `For ${staffLabel(sheet.visit.proId)} (${sheet.visit.title}, ${sheet.visit.when}): ${text.trim()}`); setDone('Sent to your care team.'); } }} />
           </>
         )}
       </BottomSheet>
@@ -177,13 +177,13 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10 },
-  title: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
-  sub: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
+  sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   dot: { width: 12, height: 12, borderRadius: 6 },
   pend: { backgroundColor: colors.goldTint, borderRadius: 12, padding: 10 },
   tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.border },
   chip: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: colors.inverse, borderColor: colors.charcoal },
-  chipTxt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
-  input: { height: 52, borderRadius: 14, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.charcoal },
+  chipTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
+  input: { height: 52, borderRadius: 14, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
 });

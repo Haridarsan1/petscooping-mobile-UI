@@ -13,6 +13,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { Pip } from '../src/components/pip/Pip';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
@@ -27,6 +28,7 @@ import { signIn, useSession } from '../src/data/session';
 import { replace, useTopPad } from '../src/nav';
 import { colors, fonts, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
+import { Badge } from '../src/components/Badge';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -128,11 +130,9 @@ export default function SignIn() {
           <Animated.View style={[floatStyle, styles.heroShadow]}>
             <Image source={petImages.bella} style={styles.hero} accessibilityLabel="" />
           </Animated.View>
-          <Animated.View entering={ZoomIn.duration(500).delay(400)} style={styles.savedBadge}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>Bella’s plan is saved</Text>
-          </Animated.View>
+          <Animated.View entering={ZoomIn.duration(500).delay(400)} style={styles.savedBadge}><Badge label="Bella’s plan is saved" tone="dark" /></Animated.View>
         </View>
-        <Animated.Text entering={FadeInDown.duration(500)} accessibilityRole="header" style={[type.h1, { fontSize: 24, textAlign: 'center', lineHeight: 29 }]}>
+        <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} accessibilityRole="header" style={[type.h1, { fontSize: 24, textAlign: 'center', lineHeight: 29 }]}>
           {mode === 'create' ? t('Create your PawKeep account') : t('Welcome back')}
         </Animated.Text>
         <Text style={styles.sub}>{t('One account for your whole household.')}</Text>
@@ -141,8 +141,8 @@ export default function SignIn() {
           <Pressable accessibilityRole="button" accessibilityLabel={`${t('Welcome back, {name}', { name: last.firstName })}. ${t('Tap to sign in again')}`} onPress={() => choose(last)} style={styles.back}>
             <Avatar account={last} size={44} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{t('Welcome back, {name}', { name: last.firstName })}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>{t('Tap to sign in again')}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{t('Welcome back, {name}', { name: last.firstName })}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{t('Tap to sign in again')}</Text>
             </View>
             <RoleBadge account={last} />
           </Pressable>
@@ -166,10 +166,10 @@ export default function SignIn() {
                 <Avatar account={a} size={44} />
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{a.name}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{a.name}</Text>
                     <RoleBadge account={a} />
                   </View>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 }}>{a.blurb}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>{a.blurb}</Text>
                 </View>
               </Pressable>
             ))}
@@ -212,7 +212,7 @@ export default function SignIn() {
               style={[styles.input, { paddingRight: 64, borderColor: colors.borderStrong }]}
             />
             <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} style={styles.showBtn}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text2 }}>{show ? 'Hide' : 'Show'}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text2 }}>{show ? 'Hide' : 'Show'}</Text>
             </Pressable>
           </View>
           <View style={styles.meter} accessibilityLabel={`Password strength ${['empty', 'weak', 'fair', 'strong'][lvl]}`}>
@@ -224,10 +224,10 @@ export default function SignIn() {
         <Button label={mode === 'create' ? t('Create account') : t('Sign in')} height={54} onPress={submit} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Pressable accessibilityRole="button" onPress={() => setMode(mode === 'create' ? 'signin' : 'create')} style={styles.textBtn}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>{mode === 'create' ? t('I have an account') : t('Create an account')}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.coral }}>{mode === 'create' ? t('I have an account') : t('Create an account')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => setReset(true)} style={styles.textBtn}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 }}>{t('Forgot password?')}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 }}>{t('Forgot password?')}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -237,9 +237,9 @@ export default function SignIn() {
           <Animated.View entering={ZoomIn.duration(400)} style={styles.faceCard}>
             {face === 1 ? <ScanFace reduce={reduce} /> : (
               <Animated.View entering={ZoomIn.duration(450)} style={{ alignItems: 'center', gap: 12 }}>
-                <View style={styles.verified}><CheckIcon size={38} color="#fff" /></View>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{t('Welcome, {name}', { name: (pick ?? accountById('maya')!).firstName })}</Text>
-                <Button label={t('Open PawKeep')} variant="dark" height={44} fontSize={13} onPress={() => land(pick ?? accountById(ACCOUNTS.find((a) => a.email === email.trim().toLowerCase())?.id ?? 'maya')!)} />
+                {(pick?.app ?? 'customer') === 'customer' ? <Pip state="cheer" size={72} /> : <View style={styles.verified}><CheckIcon size={38} color="#fff" /></View>}
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{t('Welcome, {name}', { name: (pick ?? accountById('maya')!).firstName })}</Text>
+                <Button label={t('Open PawKeep')} variant="dark" height={44} fontSize={14} onPress={() => land(pick ?? accountById(ACCOUNTS.find((a) => a.email === email.trim().toLowerCase())?.id ?? 'maya')!)} />
               </Animated.View>
             )}
           </Animated.View>
@@ -247,10 +247,10 @@ export default function SignIn() {
       ) : null}
 
       <BottomSheet visible={reset} onClose={() => setReset(false)} title="Reset your password">
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>
           We’ll email a secure reset link to {okEmail ? email : 'your email'}. It works for 30 minutes.
         </Text>
-        <Button label="Send reset link" variant="dark" height={52} fontSize={15} onPress={() => setReset(false)} />
+        <Button label="Send reset link" variant="dark" height={52} fontSize={16} onPress={() => setReset(false)} />
       </BottomSheet>
     </KeyboardAvoidingView>
   );
@@ -269,7 +269,7 @@ function ScanFace({ reduce }: { reduce: boolean }) {
         <FaceIdIcon />
         {!reduce ? <Animated.View style={[{ position: 'absolute', left: 8, right: 8, top: 38, height: 3, borderRadius: 3, backgroundColor: colors.coralFill }, line]} /> : null}
       </View>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Face ID</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Face ID</Text>
     </View>
   );
 }
@@ -279,21 +279,21 @@ const styles = StyleSheet.create({
   heroBox: { height: 150, alignItems: 'center', justifyContent: 'center' },
   heroShadow: Platform.select({ web: { boxShadow: '0 24px 48px -12px rgba(35,35,38,.3)' } as object, default: { elevation: 8 } }) as object,
   hero: { width: 118, height: 118, borderRadius: 34 },
-  savedBadge: { position: 'absolute', top: 10, left: '50%', marginLeft: 40, backgroundColor: colors.coralFill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  sub: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text3, textAlign: 'center' },
+  savedBadge: { position: 'absolute', top: 10, left: '50%', marginLeft: 40 },
+  sub: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text3, textAlign: 'center' },
   or: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   line: { flex: 1, height: 1, backgroundColor: colors.border },
-  orTxt: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
+  orTxt: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   input: { height: 52, borderRadius: 14, borderWidth: 1.5, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
-  err: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.coralPressed },
+  err: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.coralPressed },
   showBtn: { position: 'absolute', right: 4, top: 4, height: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center' },
   meter: { height: 6, borderRadius: 6, backgroundColor: colors.border, overflow: 'hidden' },
   textBtn: { minHeight: 44, justifyContent: 'center' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: 20, backgroundColor: colors.sageLight, borderWidth: 1.5, borderColor: colors.sage },
   demoTitle: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
-  demoNote: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.coralPressed },
-  group: { fontFamily: fonts.bodyXBold, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  demoNote: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.coralPressed },
+  group: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   acct: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border },
   faceScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(35,35,38,.55)', alignItems: 'center', justifyContent: 'center', zIndex: 20 },
   faceCard: { width: 190, height: 190, borderRadius: 40, backgroundColor: 'rgba(248,245,241,.97)', alignItems: 'center', justifyContent: 'center' },

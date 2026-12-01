@@ -7,6 +7,7 @@ import { Image } from 'expo-image';
 import { realYardPhotos } from '../../data/yardPhotos';
 import { colors, fonts, radius } from '../../theme';
 import { useReduceMotion } from '../../theme/useReduceMotion';
+import { Badge } from '../Badge';
 
 const H = 220;
 const KNOB = 44;
@@ -15,7 +16,7 @@ const clampPct = (n: number) => Math.max(2, Math.min(98, Math.round(n)));
 
 const Label = ({ text, side }: { text: string; side: 'left' | 'right' }) => (
   <View pointerEvents="none" style={[styles.label, side === 'left' ? { left: 10 } : { right: 10 }]}>
-    <Text style={styles.labelTxt}>{text}</Text>
+    <Badge label={text} tone="dark" small />
   </View>
 );
 
@@ -120,8 +121,8 @@ const styles = StyleSheet.create({
   box: { height: H, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 2, borderColor: 'transparent' },
   focus: { borderColor: colors.charcoal },
   clip: { position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' },
-  label: { position: 'absolute', top: 10, backgroundColor: 'rgba(35,35,38,.72)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  labelTxt: { fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' },
+  label: { position: 'absolute', top: 10 },
+  labelTxt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' },
   handle: { position: 'absolute', top: 0, bottom: 0, left: 0, width: KNOB, alignItems: 'center', justifyContent: 'center' },
   line: { position: 'absolute', top: 0, bottom: 0, width: 3, backgroundColor: colors.card },
   knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...(Platform.OS === 'web' ? ({ boxShadow: '0 2px 8px rgba(35,35,38,.35)' } as object) : null) },
@@ -138,7 +139,7 @@ export function BeforeAfterSection() {
     <View style={{ gap: 12 }}>
       <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal }}>Before and after</Text>
       <BeforeAfter photos={realYardPhotos} />
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>
         {reduce ? 'Shown side by side because reduce motion is on.' : Platform.OS === 'web' ? 'Drag the handle or use the arrow keys to compare.' : 'Drag the handle to compare.'}
       </Text>
     </View>

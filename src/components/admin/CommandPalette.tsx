@@ -51,9 +51,13 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
     return list.slice(0, 9);
   }, [q, cmds]);
 
-  useEffect(() => { setSel(0); }, [q]);
+  const [wasOpen, setWasOpen] = useState(visible);
+  if (wasOpen !== visible) {
+    setWasOpen(visible);
+    if (visible) { setQ(''); setSel(0); }
+  }
   useEffect(() => {
-    if (visible) { setQ(''); setSel(0); setTimeout(() => ref.current?.focus(), 30); }
+    if (visible) { const t = setTimeout(() => ref.current?.focus(), 30); return () => clearTimeout(t); }
   }, [visible]);
 
   if (!visible) return null;
@@ -73,7 +77,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
         <TextInput
           ref={ref}
           value={q}
-          onChangeText={setQ}
+          onChangeText={(v) => { setQ(v); setSel(0); }}
           onKeyPress={onKey as never}
           placeholder="Search customers, pets, staff, pages, actions"
           placeholderTextColor={colors.text3}
@@ -101,5 +105,5 @@ const s = StyleSheet.create({
   panel: { width: '100%', maxWidth: 560, backgroundColor: colors.cream, borderRadius: radius.xl, padding: 12, gap: 8, borderWidth: 1, borderColor: colors.border },
   input: { height: 52, borderRadius: 14, paddingHorizontal: 16, fontSize: 16, fontFamily: fonts.bodyBold, color: colors.charcoal, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.borderStrong },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 12 },
-  tag: { fontFamily: fonts.bodyXBold, fontSize: 10.5, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
+  tag: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
 });

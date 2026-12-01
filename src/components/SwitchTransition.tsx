@@ -48,5 +48,5 @@ function Overlay({ id }: { id: string }) {
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, zIndex: 1200, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24 },
   title: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal, textAlign: 'center' },
-  sub: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
+  sub: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text3 },
 });

@@ -23,16 +23,16 @@ export function AskOwnerSheet() {
       {sent ? (
         <>
           <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{t('Request sent to {name} · demo', { name: owner })}</Text>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 20, color: colors.text2 }}>{owner} will see it in their notifications.</Text>
-          <Button label={t('Done')} variant="dark" height={52} fontSize={15} onPress={close} />
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.text2 }}>{owner} will see it in their notifications.</Text>
+          <Button label={t('Done')} variant="dark" height={52} fontSize={16} onPress={close} />
         </>
       ) : (
         <>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>
             {me?.firstName ?? 'You'} can see everything, chat, log play, do lessons and rate visits. To {askAction}, it needs {owner}, the account owner.
           </Text>
-          <Button label={t('Send {name} a request', { name: owner })} variant="dark" height={52} fontSize={15} onPress={() => { if (me) sendRequest(hh, me.name, askAction); setSent(true); }} />
-          <Button label={t('Cancel')} variant="ghost" height={44} fontSize={14} onPress={close} />
+          <Button label={t('Send {name} a request', { name: owner })} variant="dark" height={52} fontSize={16} onPress={() => { if (me) sendRequest(hh, me.name, askAction); setSent(true); }} />
+          <Button label={t('Cancel')} variant="ghost" height={44} fontSize={15} onPress={close} />
         </>
       )}
     </BottomSheet>

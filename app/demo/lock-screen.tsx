@@ -51,7 +51,7 @@ export default function LockScreen() {
 
       <Animated.View style={[styles.island, islandStyle]} accessibilityLabel={`Dynamic island: ${c.island}`}>
         <View style={styles.islandPaw}><PawIcon size={12} color="#fff" /></View>
-        <Text key={c.island} style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>{c.island}</Text>
+        <Text key={c.island} style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.pink }}>{c.island}</Text>
       </Animated.View>
 
       <View style={styles.clockWrap}>
@@ -60,28 +60,28 @@ export default function LockScreen() {
       </View>
 
       {s === 3 ? (
-        <Animated.View entering={FadeInDown.duration(500)} style={styles.bannerWrap}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.bannerWrap}>
           <Pressable accessibilityRole="link" accessibilityLabel="PawKeep: Bella’s report card is ready. 3 photos, gate checked. Tap to view." onPress={() => go('/visits/v_001')} style={styles.banner}>
             <View style={styles.bannerIcon}><PawIcon size={20} color="#fff" /></View>
             <View style={{ flex: 1, gap: 1 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>PawKeep</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>now</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>PawKeep</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>now</Text>
               </View>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.charcoal }}>Bella’s report card is ready</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>3 photos · gate checked · tap to view</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Bella’s report card is ready</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>3 photos · gate checked · tap to view</Text>
             </View>
           </Pressable>
         </Animated.View>
       ) : null}
 
-      <Animated.View entering={FadeInDown.duration(600).delay(200)} style={styles.activity}>
+      <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={styles.activity}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={styles.actIcon}><PawIcon size={18} color="#fff" /></View>
             <View>
-              <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{c.title}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.textOnDark2 }}>Yard care for Bella</Text>
+              <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{c.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Yard care for Bella</Text>
             </View>
           </View>
           <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.pink }}>{c.eta}</Text>
@@ -101,14 +101,14 @@ export default function LockScreen() {
           </Animated.View>
           <View style={{ position: 'absolute', right: -2, top: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: s >= 2 ? colors.sage : colors.coralFill, borderWidth: 3, borderColor: '#fff' }} />
         </View>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{c.sub}</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{c.sub}</Text>
       </Animated.View>
 
       <Pressable accessibilityRole="button" onPress={() => setS(s < 3 ? s + 1 : 0)} style={styles.advance}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{s < 3 ? 'Demo: next update' : 'Replay'}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{s < 3 ? 'Demo: next update' : 'Replay'}</Text>
       </Pressable>
       <Pressable accessibilityRole="link" onPress={() => replace('/')} style={styles.open}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.pink }}>Open PawKeep</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>Open PawKeep</Text>
       </Pressable>
     </View>
   );

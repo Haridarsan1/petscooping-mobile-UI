@@ -63,12 +63,12 @@ async function auditAccount(browser, base, account) {
   }, account);
   let checked = 0;
   for (const route of ROUTES[account]) {
-    await page.goto(base + route, { waitUntil: 'networkidle0' });
+    for (let a = 0; a < 3; a++) { try { await page.goto(base + route, { waitUntil: 'networkidle0' }); break; } catch (e) { await sleep(500); } }
     await sleep(900);
     const labels = [...new Set(await page.evaluate(collect, SELECTOR))].slice(0, CAP);
     const snap = () => page.evaluate(() => ({ url: location.pathname, html: document.body.innerHTML, opened: window.__opened }));
     const tryTap = async (label) => {
-      await page.goto(base + route, { waitUntil: 'networkidle0' });
+      for (let a = 0; a < 3; a++) { try { await page.goto(base + route, { waitUntil: 'networkidle0' }); break; } catch (e) { await sleep(500); } }
       await sleep(1300);
       const before = await snap();
       const hit = await page.evaluate((label, sel) => {

@@ -29,6 +29,12 @@ export const LIGHT = {
   scrim: 'rgba(35,35,38,.45)',
   /** frosted pill/card sitting on a photo */
   overlay: 'rgba(255,255,255,.93)',
+  /** v3 palette: each hue has a fill (button / tile), a darker lip, a soft tint and an ink that is readable on the tint */
+  leaf: '#347C3C', leafLip: '#245A2A', leafTint: '#E6F4E4', leafInk: '#2A6430',
+  sunny: '#F8C531', sunnyLip: '#CC9A10', sunnyTint: '#FFF4CC', sunnyInk: '#6E5000',
+  sky: '#2B78BE', skyLip: '#1D5589', skyTint: '#E1F0FC', skyInk: '#1B5185',
+  purple: '#7B5BC4', purpleLip: '#563B9C', purpleTint: '#EEE8FA', purpleInk: '#4E3590',
+  coralLip: '#8F2740', pinkLip: '#D997A4', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#D5CFD2',
 } as const;
 
 export type ColorKey = keyof typeof LIGHT;
@@ -58,6 +64,11 @@ export const DARK: Record<ColorKey, string> = {
   textOnDark2: '#D8D5DA',
   scrim: 'rgba(0,0,0,.6)',
   overlay: 'rgba(43,40,39,.9)',
+  leaf: '#347C3C', leafLip: '#21501F', leafTint: '#1F2E21', leafInk: '#A8DBAA',
+  sunny: '#F8C531', sunnyLip: '#B88A10', sunnyTint: '#3A3013', sunnyInk: '#F5D872',
+  sky: '#2B78BE', skyLip: '#1B4F80', skyTint: '#1B2A38', skyInk: '#9CCBF0',
+  purple: '#7B5BC4', purpleLip: '#4D3490', purpleTint: '#2B2438', purpleInk: '#CDB9F3',
+  coralLip: '#8F2740', pinkLip: '#5E2937', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#14110F',
 };
 
 export const COLOR_KEYS = Object.keys(LIGHT) as ColorKey[];

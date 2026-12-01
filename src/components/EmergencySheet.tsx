@@ -22,12 +22,12 @@ export function EmergencySheet() {
   return (
     <BottomSheet visible={emergencyOpen} onClose={closeEmergency} title={t('Emergency help')}>
       <View style={{ backgroundColor: colors.goldTint, borderRadius: 14, padding: 12 }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13.5, lineHeight: 19, color: colors.goldDark }}>{t('PawKeep is not an emergency service.')}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, lineHeight: 19, color: colors.goldDark }}>{t('PawKeep is not an emergency service.')}</Text>
       </View>
-      <Button label={t('Call 911 for a human emergency')} variant="dark" height={52} fontSize={15} onPress={() => open('tel:911')} />
-      <Button label={t('Find a 24/7 emergency vet near {zip}', { zip: DEMO_HOME_ZIP })} variant="outline" height={52} fontSize={15} onPress={() => open(vetUrl)} />
-      <Button label={t('Message the care team')} variant="outline" height={52} fontSize={15} onPress={() => { closeEmergency(); go('/chat'); }} />
-      <Button label={t('Close')} variant="ghost" height={44} fontSize={14} onPress={closeEmergency} />
+      <Button label={t('Call 911 for a human emergency')} variant="dark" height={52} fontSize={16} onPress={() => open('tel:911')} />
+      <Button label={t('Find a 24/7 emergency vet near {zip}', { zip: DEMO_HOME_ZIP })} variant="outline" height={52} fontSize={16} onPress={() => open(vetUrl)} />
+      <Button label={t('Message the care team')} variant="outline" height={52} fontSize={16} onPress={() => { closeEmergency(); go('/chat'); }} />
+      <Button label={t('Close')} variant="ghost" height={44} fontSize={15} onPress={closeEmergency} />
     </BottomSheet>
   );
 }

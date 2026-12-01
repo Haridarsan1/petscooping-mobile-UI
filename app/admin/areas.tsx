@@ -58,7 +58,7 @@ export default function AdminAreas() {
                   <G key={t.zip} onPress={() => setSel(t.zip)}>
                     <Rect x={x} y={y} width={T} height={T} rx={14} fill={fill} opacity={opacity} stroke={sel === t.zip ? colors.charcoal : 'transparent'} strokeWidth={3} />
                     <SvgText x={x + T / 2} y={y + T / 2 - 2} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={14} fill="#fff">{t.zip}</SvgText>
-                    <SvgText x={x + T / 2} y={y + T / 2 + 16} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={11} fill="#fff">{t.kind === 'covered' ? 'covered' : `${t.signups} waiting`}</SvgText>
+                    <SvgText x={x + T / 2} y={y + T / 2 + 16} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={12} fill="#fff">{t.kind === 'covered' ? 'covered' : `${t.signups} waiting`}</SvgText>
                   </G>
                 );
               })}

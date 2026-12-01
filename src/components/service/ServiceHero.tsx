@@ -10,6 +10,7 @@ import { serviceImages } from '../../data/images';
 import { ServiceContent } from '../../data/servicesContent';
 import { fromPrice, BookableServiceId } from '../../pricing/services';
 import { styles } from './styles';
+import { Badge } from '../Badge';
 
 type AStyle = React.ComponentProps<typeof Animated.View>['style'];
 
@@ -25,13 +26,11 @@ export function ServiceHero({ svc, bookable, calm, imgStyle }: { svc: ServiceCon
       <View style={styles.heroFoot}>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', flex: 1 }}>
           {speciesLabel(svc).map((t) => (
-            <View key={t} style={styles.badge}><Text style={styles.badgeTxt}>{t}</Text></View>
+            <Badge key={t} label={t} tone="light" />
           ))}
         </View>
         {bookable ? (
-          <View style={[styles.badge, { backgroundColor: colors.card }]}>
-            <Text style={styles.badgeTxt}>from ${fromPrice(bookable)}/mo</Text>
-          </View>
+          <Badge label={`from $${fromPrice(bookable)}/mo`} tone="light" />
         ) : null}
       </View>
     </View>

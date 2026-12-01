@@ -136,3 +136,12 @@ No real auth, passwords, keys or network calls: signing in just picks a demo acc
 - Care Pro: route progress ring, Earlier/Later reorder buttons (`reorderStop` in schedule.ts), hold-to-check-in (Enter key or screen-reader action confirms at once), spring checklist ticks, quick-message bubble, counted-up end-of-day numbers.
 - Admin: ⌘K / Ctrl+K command palette (permission aware), collapsible sidebar, schedule drag with lifted shadow and Undo toast, charts that grow in with tap-for-value tips.
 - Known limits: native haptics, gestures, blur and the theme-restart behaviour need a real phone; card-to-detail "shared element" transitions are not built (stack screens keep the standard slide); chart tooltips are tap/click, not hover.
+
+## Juicy customer design (batch 8)
+- Design system v3: type scale display 40 / h1 32 / h2 24 / h3 20 / body 16 / label 15 / caption 13 (`type` in `src/theme/index.ts`, nothing under 12); palette extended with leaf, sunny, sky and purple (fill, lip, tint, ink; light + dark; AA tested in `tokens.test.ts`). Each service has one colour (yard leaf, litter sunny, grooming pink, vet sky, training coral) in `SERVICE_COLOR`.
+- Chunky components: `Button` (Button3D: 4 px lip that compresses on press with a spring), `Chip` (Chip3D), `Card3D` / `IconTile`, `chunky` style for existing cards. Admin gets the same buttons and colours; its layout is unchanged.
+- Celebrations and feedback: `juicy/Celebration` (colour flood, paw confetti, stamp slam, count-up), `juicy/FeedbackBanner` (lesson/quiz), `JuicyBar` (thick bar with shine and a pop). Never rendered in farewell (quiet) screens.
+- Pip: `pip/Pip` (SVG paw character, six states). Setting `pip` (default on) in Profile. Hidden in farewell, never in Admin.
+- Gamified: learning path (`juicy/LearningPath`), daily quests (`data/quests.ts`, `juicy/QuestsCard`; completing all three awards the Quest day passport stamp), pet level from stamps (`petLevel`), paw rhythm row on Home.
+- Sound: `data/sound.ts` + `scripts/make-sounds.js` (synthesised tones into `assets/sounds`), `expo-audio`. Setting `sound` defaults OFF, toggle in Profile; muted in farewell and follows the iPhone silent switch.
+- Lint: `eslint.config.js` added (eslint, eslint-config-expo, typescript as devDependencies). `react-hooks/immutability` is off project-wide because it cannot tell Reanimated shared values from React state. 0 errors.

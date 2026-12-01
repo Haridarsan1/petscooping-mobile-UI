@@ -13,6 +13,7 @@ import type { Pet } from '../../data/types';
 import { go, useTopPad } from '../../nav';
 import { colors, fonts, radius } from '../../theme';
 import { useReduceMotion } from '../../theme/useReduceMotion';
+import { Badge } from '../Badge';
 
 export type DayItem = {
   id: string;
@@ -48,7 +49,7 @@ export function StaffDay({ heading, subline, items, footnote, kind }: { heading:
         <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 10 }}>
           {kind && me ? <DayStart kind={kind} proId={me.id} label="Start day" onStart={() => startDay(me.id)} /> : null}
           {items.map((it, i) => (
-            <Animated.View key={it.id} entering={reduce ? undefined : FadeInDown.duration(450).delay(80 + i * 70)} style={[styles.card, it.done ? { opacity: 0.75 } : null]}>
+            <Animated.View key={it.id} entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(80 + i * 35)} style={[styles.card, it.done ? { opacity: 0.75 } : null]}>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                 {it.image ? (
                   <Image source={petImages[it.image]} style={styles.thumb} accessibilityLabel="" />
@@ -68,7 +69,7 @@ export function StaffDay({ heading, subline, items, footnote, kind }: { heading:
               {it.tags?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {it.tags.map((t) => (
-                    <View key={t} style={styles.chip}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>{t}</Text></View>
+                    <Badge key={t} label={t} tone="gold" small />
                   ))}
                 </View>
               ) : null}

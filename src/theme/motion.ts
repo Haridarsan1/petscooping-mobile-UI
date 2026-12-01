@@ -9,12 +9,14 @@ import { Easing } from 'react-native-reanimated';
 export const duration = { fast: 150, base: 250, slow: 400 } as const;
 
 export const spring = {
-  /** quick, no wobble: press feedback, toggles */
-  snappy: { damping: 20, stiffness: 320, mass: 0.8 },
-  /** soft settle: sheets, screens, cards moving into place */
-  gentle: { damping: 18, stiffness: 140, mass: 1 },
-  /** playful overshoot: stamps, check marks, tab icons (never in farewell) */
-  bouncy: { damping: 11, stiffness: 220, mass: 0.9 },
+  /** quick with a visible little overshoot: press feedback, toggles */
+  snappy: { damping: 13, stiffness: 420, mass: 0.7 },
+  /** soft settle with a hint of bounce: sheets, screens, cards moving into place */
+  gentle: { damping: 14, stiffness: 160, mass: 1 },
+  /** playful overshoot: stamps, check marks, tab icons, entrances (never in farewell) */
+  bouncy: { damping: 7, stiffness: 240, mass: 0.9 },
+  /** big pop: celebrations, ring closing, numbers landing */
+  pop: { damping: 6, stiffness: 300, mass: 0.8 },
 } as const;
 
 export const easing = {
@@ -25,7 +27,9 @@ export const easing = {
 } as const;
 
 /** Delay between items in a staggered list (ms). */
-export const STAGGER_STEP = 60;
+export const STAGGER_STEP = 30;
+/** entrance for cards that drop in, 20–40 ms apart (spring, with overshoot) */
+export const PRESS_SCALE = 0.94;
 export const stagger = (index: number, cap = 8) => Math.min(index, cap) * STAGGER_STEP;
 
 const native = Platform.OS !== 'web';

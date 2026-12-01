@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { EmptyState } from '../../src/components/EmptyState';
+import { useScreenState } from '../../src/data/demoState';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
 import { withAccountKey } from '../../src/components/withAccountKey';
 import { Text } from '../../src/components/ScaledText';
@@ -8,7 +10,10 @@ import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, with
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CheckIcon, PlayIcon } from '../../src/components/Icons';
+import { PlayIcon } from '../../src/components/Icons';
+import { Pip } from '../../src/components/pip/Pip';
+import { QuestCelebration, QuestsCard } from '../../src/components/juicy/QuestsCard';
+import { LearningPath } from '../../src/components/juicy/LearningPath';
 import { api } from '../../src/data/api';
 import { CarePath, CareLesson, LessonState } from '../../src/data/careContent';
 import { petImages } from '../../src/data/images';
@@ -16,9 +21,11 @@ import { useApi } from '../../src/data/useApi';
 import { useHomework } from '../../src/data/moments';
 import { useHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { Badge } from '../../src/components/Badge';
+import { Chip } from '../../src/components/Chip';
 
 const CARE_HOME = {
   rivera: { pet: 'Bella', image: 'bella' as const, learn: 60, path: 'puppy', hero: { slug: 'sit', title: 'Teach “Sit”', min: 3 } },
@@ -50,47 +57,58 @@ function CareHub() {
   const paths = useApi<CarePath[]>(() => api.getCarePaths(), []);
   const [pathId, setPathId] = useState(info.path);
   const [ys, setYs] = useState<Record<number, number>>({});
+  const mode = useScreenState();
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const wrapY = useRef(0);
+  const nodeY = useRef<number | null>(null);
+  const [focusSignal, setFocusSignal] = useState(0);
   const cur = paths?.find((p) => p.id === pathId);
   const pulse = useLoop(1800);
   const pulseStyle = useAnimatedStyle(() => ({ opacity: 0.5 * (1 - pulse.value), transform: [{ scale: 1 + 0.55 * pulse.value }] }));
 
-  if (!paths || !cur) return <ScreenSkeleton />;
+  if (!paths || mode === 'loading') return <ScreenSkeleton variant="care" />;
+  if (mode === 'empty' || !cur) return <View style={styles.root}><View style={{ paddingTop: top + 40 }}><EmptyState title="No lessons yet" body={`Lessons for ${info.pet} will show up here.`} action="Ask your care team" onAction={() => go('/chat')} /></View></View>;
 
   const n = cur.lessons.length;
   const doneN = cur.lessons.filter((l) => l.state === 'done').length;
   const nowIdx = cur.lessons.findIndex((l) => l.state === 'now');
   const reach = nowIdx >= 0 ? nowIdx : doneN;
+  // Quest "Show the current lesson": switch to the learner's own path if needed, scroll the winding path to the current node and pulse it
+  const showCurrent = () => {
+    if (cur.id !== info.path) { setPathId(info.path); }
+    const go_ = () => {
+      if (nodeY.current !== null) scroll.current?.scrollTo({ y: Math.max(0, wrapY.current + nodeY.current - 170), animated: !reduce });
+      setFocusSignal((n) => n + 1);
+    };
+    setTimeout(go_, cur.id !== info.path ? 250 : 0);
+  };
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeInDown.duration(500)} style={styles.header}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.header}>
           <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text3 }}>Learning with {info.pet}</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text3 }}>Learning with {info.pet}</Text>
             <Text accessibilityRole="header" style={[type.h1, { fontSize: 24 }]}>Care</Text>
           </View>
-          <View style={[styles.learnPill, shadows.chip]} accessible accessibilityLabel={`Learn ring ${info.learn} percent`}>
-            <Svg width={30} height={30} viewBox="0 0 36 36">
+          <Badge accessibilityLabel={`Learn ring ${info.learn} percent`} label={`Learn ${info.learn}%`} tone="coral" icon={<Svg width={22} height={22} viewBox="0 0 36 36">
               <Circle cx={18} cy={18} r={14} fill="none" stroke="#FBE9EC" strokeWidth={5} />
               <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.coral} strokeWidth={5} strokeLinecap="round" strokeDasharray="88" strokeDashoffset={88 * (1 - info.learn / 100)} rotation={-90} origin="18, 18" />
-            </Svg>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Learn {info.learn}%</Text>
-          </View>
+            </Svg>} />
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(500).delay(60)}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(60)}>
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel={`Up next, ${info.hero.min} minutes: ${info.hero.title}. Animated steps, quick check, practice.`}
+            accessibilityLabel={`Up next, ${info.hero.min} minutes: ${info.hero.title}`}
             onPress={() => go(`/care/lesson/${info.hero.slug}`)}
-            style={[styles.hero, shadows.card]}
+            style={[styles.hero, chunky]}
           >
             <Image source={petImages[info.image]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={info.pet} />
             <LinearGradient colors={['rgba(35,35,38,0)', 'rgba(35,35,38,.82)']} locations={[0.3, 1]} style={StyleSheet.absoluteFill} />
-            <View style={styles.upNext}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.charcoal }}>Up next · {info.hero.min} min</Text></View>
-            <View style={{ position: 'absolute', left: 18, right: 90, bottom: 18, gap: 4 }}>
+            <Badge label={`Up next · ${info.hero.min} min`} tone="light" style={styles.upNext} />
+            <View style={{ position: 'absolute', left: 18, right: 90, bottom: 22, gap: 4 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{info.hero.title}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.border }}>Animated steps · quick check · practice</Text>
             </View>
             <View style={styles.playWrap}>
               <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 30, backgroundColor: colors.coralFill }, reduce ? { opacity: 0 } : pulseStyle]} />
@@ -99,162 +117,66 @@ function CareHub() {
           </Pressable>
         </Animated.View>
 
+        <View style={{ marginHorizontal: 20 }}><QuestsCard petName={info.pet} onLessonPress={showCurrent} /></View>
+
         {homework.length > 0 ? (
-          <Animated.View entering={reduce ? undefined : FadeInDown.duration(500).delay(90)} style={{ marginHorizontal: 20, gap: 8 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Assigned by your trainer</Text>
+          <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(90)} style={{ marginHorizontal: 20, gap: 8 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Assigned by your trainer</Text>
             {homework.map((h) => (
               <Pressable key={h.id} accessibilityRole="link" accessibilityLabel={`${h.title}. Homework assigned by your trainer.${h.note ? ` Note: ${h.note}.` : ''}`} onPress={() => go(`/care/lesson/${h.slug}`)} style={styles.homework}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{h.title}</Text>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.goldDark }}>{h.note || 'Homework from your trainer'}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, color: colors.goldDark }}>{h.from} · {h.time}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{h.title}</Text>
+                  <Text numberOfLines={2} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.goldDark }}>{h.note || h.from}</Text>
                 </View>
-                <View style={styles.hwTag}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>Start</Text></View>
+                <Badge label="Start" tone="dark" />
               </Pressable>
             ))}
           </Animated.View>
         ) : null}
 
-        <Animated.View entering={FadeInDown.duration(500).delay(120)}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(120)}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 2 }}>
             {paths.map((p) => {
               const on = p.id === pathId;
               return (
-                <Pressable
-                  key={p.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => { setYs({}); setPathId(p.id); }}
-                  style={[styles.pathChip, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card }]}
-                >
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.text2 }}>{p.label}</Text>
-                </Pressable>
+                <Chip key={p.id} label={p.label} selected={on} onPress={() => { setYs({}); setPathId(p.id); }} />
               );
             })}
           </ScrollView>
         </Animated.View>
 
-        <View style={{ marginHorizontal: 20, gap: 4 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 8 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal }}>{cur.label}</Text>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{doneN} of {n - 1} lessons</Text>
+        <View style={{ marginHorizontal: 20, gap: 4 }} onLayout={(e) => { wrapY.current = e.nativeEvent.layout.y; }}>
+          <View style={[styles.chapter, { backgroundColor: cur.id === 'senior' ? colors.sky : cur.id === 'body' ? colors.purple : colors.leaf, borderBottomColor: cur.id === 'senior' ? colors.skyLip : cur.id === 'body' ? colors.purpleLip : colors.leafLip }]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.headingBold, fontSize: 22, color: '#fff' }}>{cur.label}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: '#fff' }}>{doneN} of {n - 1} lessons</Text>
+            </View>
+            <Pip state="proud" size={64} />
           </View>
-          <View style={{ gap: GAP }}>
-            {ys[0] !== undefined && ys[n - 1] !== undefined ? (
-              <>
-                <View style={[styles.spineBase, { top: ys[0], height: ys[n - 1] - ys[0] }]} />
-                <Spine key={cur.id} top={ys[0]} span={ys[reach] - ys[0]} reduce={reduce} />
-              </>
-            ) : null}
-            {cur.lessons.map((l, i) => (
-              <LessonRow key={`${cur.id}-${l.slug}`} lesson={l} index={i} href={lessonHref(cur.id, l)} reduce={reduce} onCenter={(y) => setYs((m) => (m[i] === y ? m : { ...m, [i]: y }))} />
-            ))}
-          </View>
+          <LearningPath pathId={cur.id} lessons={cur.lessons} hue={cur.id === 'senior' ? 'sky' : cur.id === 'body' ? 'purple' : 'leaf'} hrefFor={(l) => lessonHref(cur.id, l)} focusSignal={focusSignal} onNowY={(y) => { nodeY.current = y; }} />
         </View>
 
-        <Animated.View entering={FadeInDown.duration(500).delay(300)} style={{ marginHorizontal: 20, flexDirection: 'row', gap: 12 }}>
-          <Pressable accessibilityRole="link" accessibilityLabel="Read their body language. Tap, swipe, learn." onPress={() => go('/care/body-language')} style={[styles.tile, { backgroundColor: colors.inverse }]}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={{ marginHorizontal: 20, flexDirection: 'row', gap: 12 }}>
+          <Pressable accessibilityRole="link" accessibilityLabel="Read their body language" onPress={() => go('/care/body-language')} style={[styles.tile, { backgroundColor: colors.inverse }]}>
             <Image source={petImages.milo} style={[StyleSheet.absoluteFill, { opacity: 0.55 }]} contentFit="cover" accessibilityLabel="" />
             <PulseDot />
             <View style={{ position: 'absolute', left: 14, right: 14, bottom: 14, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>Read their body language</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.border }}>Tap, swipe, learn</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>Read their body language</Text>
             </View>
           </Pressable>
-          <Pressable accessibilityRole="link" accessibilityLabel="Ask your care team. Trainer replies in chat." onPress={() => go('/chat')} style={[styles.tile, { backgroundColor: colors.sageLight, padding: 14, justifyContent: 'space-between' }]}>
+          <Pressable accessibilityRole="link" accessibilityLabel="Ask your care team" onPress={() => go('/chat')} style={[styles.tile, { backgroundColor: colors.sageLight, padding: 14, justifyContent: 'space-between' }]}>
             <View style={{ gap: 6 }}>
               <FloatBubble delay={0} style={{ alignSelf: 'flex-start', backgroundColor: colors.card, borderRadius: 14, borderBottomLeftRadius: 4 }} text="She pulls on the leash…" color={colors.charcoal} />
               <FloatBubble delay={1500} style={{ alignSelf: 'flex-end', backgroundColor: colors.sage, borderRadius: 14, borderBottomRightRadius: 4 }} text="Try this tonight" color="#fff" />
             </View>
             <View style={{ gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Ask your care team</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.sageDark }}>Trainer replies in chat</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Ask your care team</Text>
             </View>
           </Pressable>
         </Animated.View>
       </ScrollView>
+      <QuestCelebration petName={info.pet} />
     </View>
-  );
-}
-
-function Spine({ top, span, reduce }: { top: number; span: number; reduce: boolean }) {
-  const g = useSharedValue(reduce ? 1 : 0);
-  useEffect(() => {
-    g.value = reduce ? 1 : withDelay(300, withTiming(1, { duration: 1200 }));
-  }, [reduce, g]);
-  const style = useAnimatedStyle(() => ({ height: span * g.value }));
-  return (
-    <Animated.View style={[styles.spine, { top }, style]}>
-      <LinearGradient colors={[colors.sage, colors.coral]} style={StyleSheet.absoluteFill} />
-    </Animated.View>
-  );
-}
-
-function LessonRow({ lesson: l, index, href, reduce, onCenter }: { lesson: CareLesson; index: number; href: string | null; reduce: boolean; onCenter: (y: number) => void }) {
-  const now = l.state === 'now';
-  const tag = TAG[l.state];
-  const pulse = useLoop(1600);
-  const ring = useAnimatedStyle(() => ({ opacity: 0.5 * (1 - pulse.value), transform: [{ scale: 1 + 0.6 * pulse.value }] }));
-  const nodeStyle =
-    l.state === 'done' ? { backgroundColor: colors.sage }
-    : l.state === 'now' ? { backgroundColor: colors.coralFill }
-    : l.state === 'next' ? { backgroundColor: colors.card, borderWidth: 3, borderColor: colors.borderStrong }
-    : l.state === 'locked' ? { backgroundColor: colors.surface, borderWidth: 2, borderStyle: 'dashed' as const, borderColor: colors.borderStrong }
-    : { backgroundColor: colors.goldTint, borderWidth: 3, borderColor: colors.gold };
-
-  const card = (
-    <View
-      style={[
-        styles.lessonCard,
-        now
-          ? { paddingVertical: 18, backgroundColor: colors.inverse, ...shadows.card }
-          : l.state === 'goal'
-            ? { paddingVertical: 14, backgroundColor: colors.goldTint }
-            : { paddingVertical: 12, backgroundColor: colors.card, opacity: l.state === 'locked' ? 0.6 : 1 },
-      ]}
-    >
-      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: now ? '#fff' : colors.charcoal }}>{l.title}</Text>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: now ? '#fff' : colors.charcoal, opacity: 0.8 }}>{l.meta}</Text>
-      </View>
-      <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: tag.bg }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: tag.fg }}>{tag.text}</Text>
-      </View>
-    </View>
-  );
-
-  return (
-    <Animated.View
-      entering={FadeInDown.duration(450).delay(150 + index * 60)}
-      onLayout={(e) => onCenter(Math.round(e.nativeEvent.layout.y + e.nativeEvent.layout.height / 2))}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}
-    >
-      <View style={{ width: NODE, height: NODE, alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
-        {now && !reduce ? <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: NODE / 2, backgroundColor: colors.coralFill }, ring]} /> : null}
-        <View style={[styles.node, nodeStyle]}>
-          {l.state === 'done' ? <CheckIcon size={18} color="#fff" /> : null}
-          {l.state === 'now' ? <PlayIcon size={16} /> : null}
-          {l.state === 'locked' || l.state === 'next' ? (
-            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#7E7B86" strokeWidth={2.2} strokeLinecap="round">
-              <Rect x={5} y={11} width={14} height={9} rx={2} />
-              <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
-            </Svg>
-          ) : null}
-          {l.state === 'goal' ? (
-            <Svg width={18} height={18} viewBox="0 0 24 24" fill={colors.gold}>
-              <Path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
-            </Svg>
-          ) : null}
-        </View>
-      </View>
-      {href ? (
-        <Pressable accessibilityRole="link" accessibilityLabel={`${l.title}. ${l.meta}. Start`} onPress={() => go(href)} style={{ flex: 1, minWidth: 0 }}>
-          {card}
-        </Pressable>
-      ) : (
-        <View style={{ flex: 1, minWidth: 0 }} accessible accessibilityLabel={`${l.title}. ${l.meta}. ${tag.text}`}>{card}</View>
-      )}
-    </Animated.View>
   );
 }
 
@@ -279,7 +201,7 @@ function FloatBubble({ text, color, style, delay }: { text: string; color: strin
   const s = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   return (
     <Animated.View style={[{ paddingHorizontal: 10, paddingVertical: 8 }, style, s]}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color }}>{text}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color }}>{text}</Text>
     </Animated.View>
   );
 }
@@ -291,7 +213,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   learnPill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 999, paddingVertical: 6, paddingLeft: 6, paddingRight: 12 },
   hero: { marginHorizontal: 20, height: 210, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.inverse },
-  upNext: { position: 'absolute', left: 18, top: 16, backgroundColor: colors.overlay, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  upNext: { position: 'absolute', left: 18, top: 16 },
   playWrap: { position: 'absolute', right: 18, bottom: 18, width: 60, height: 60 },
   play: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   pathChip: { height: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
@@ -299,5 +221,6 @@ const styles = StyleSheet.create({
   spine: { position: 'absolute', left: 23, width: 3, borderRadius: 3, overflow: 'hidden' },
   node: { width: NODE, height: NODE, borderRadius: NODE / 2, alignItems: 'center', justifyContent: 'center' },
   lessonCard: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: radius.lg },
+  chapter: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, padding: 18, borderBottomWidth: 5, marginBottom: 6 },
   tile: { flex: 1, height: 170, borderRadius: 24, overflow: 'hidden' },
 });

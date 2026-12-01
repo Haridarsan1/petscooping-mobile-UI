@@ -95,7 +95,7 @@ export function StoryViewer({ stories, startIndex, onClose, onSeen }: Props) {
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Previous" onPress={prev} style={styles.prev} />
       <Pressable accessibilityRole="button" accessibilityLabel="Next" onPress={next} style={styles.next} />
-      <Animated.View key={story.id} entering={FadeInDown.duration(500).delay(200)} style={styles.card}>
+      <Animated.View key={story.id} entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={styles.card}>
         <Text style={styles.tag}>{story.tag}</Text>
         <Text style={[type.h2, { fontSize: 18 }]}>{story.title}</Text>
         <Text style={styles.body}>{story.body}</Text>
@@ -110,12 +110,12 @@ const styles = StyleSheet.create({
   bar: { flex: 1, height: 3, borderRadius: 3, backgroundColor: 'rgba(255,255,255,.35)', overflow: 'hidden' },
   barFill: { height: 3, backgroundColor: colors.card },
   header: { position: 'absolute', left: 16, right: 16, top: 66, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  who: { color: '#fff', fontFamily: fonts.bodyXBold, fontSize: 14 },
-  when: { color: '#fff', opacity: 0.8, fontFamily: fonts.bodyMedium, fontSize: 12 },
+  who: { color: '#fff', fontFamily: fonts.bodyXBold, fontSize: 15 },
+  when: { color: '#fff', opacity: 0.8, fontFamily: fonts.bodyMedium, fontSize: 13 },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   prev: { position: 'absolute', left: 0, top: 120, bottom: 180, width: '35%' },
   next: { position: 'absolute', right: 0, top: 120, bottom: 180, width: '65%' },
   card: { position: 'absolute', left: 16, right: 16, bottom: 36, backgroundColor: colors.overlay, borderRadius: 22, padding: 16, gap: 6 },
-  tag: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
-  body: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 },
+  tag: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  body: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 },
 });

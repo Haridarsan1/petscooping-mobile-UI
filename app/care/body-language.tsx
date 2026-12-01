@@ -16,9 +16,10 @@ import { BodyPart, BodyPartKey, SwipeQuizCard } from '../../src/data/careContent
 import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { Badge } from '../../src/components/Badge';
 
 const PHOTO_W = 390;
 const PHOTO_H = 300;
@@ -39,7 +40,7 @@ export default function BodyLanguage() {
             const on = tab === t;
             return (
               <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(t)} style={[styles.tab, on ? { backgroundColor: colors.card } : null]}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.charcoal : colors.text3 }}>{t === 'explore' ? '1 · Explore' : '2 · Swipe quiz'}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? colors.charcoal : colors.text3 }}>{t === 'explore' ? '1 · Explore' : '2 · Swipe quiz'}</Text>
               </Pressable>
             );
           })}
@@ -68,28 +69,24 @@ function Explore({ parts, onQuiz }: { parts: BodyPart[]; onQuiz: () => void }) {
         {parts.map((p) => (
           <Hotspot key={p.key} part={p} on={spot === p.key} seen={!!seen[p.key]} accent={accent} onPress={() => { setSpot(p.key); setSeen({ ...seen, [p.key]: true }); setSwap(swap + 1); Haptics.selectionAsync().catch(() => {}); }} />
         ))}
-        <View style={styles.hint}>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>Tap the glowing spots · {Object.keys(seen).length} of {parts.length} explored</Text>
-        </View>
+        <Badge label={`${Object.keys(seen).length} of ${parts.length} explored`} tone="dark" style={styles.hint} />
       </View>
 
       <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 12 }}>
-        <View style={[styles.mood, shadows.chip]}>
+        <View style={[styles.mood, chunky]}>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: calm }} onPress={() => { setCalm(true); setSwap(swap + 1); }} style={[styles.moodBtn, calm ? { backgroundColor: colors.sage } : null]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: calm ? '#fff' : colors.text2 }}>Relaxed</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: calm ? '#fff' : colors.text2 }}>Relaxed</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: !calm }} onPress={() => { setCalm(false); setSwap(swap + 1); }} style={[styles.moodBtn, !calm ? { backgroundColor: colors.coralFill } : null]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: !calm ? '#fff' : colors.text2 }}>Stressed</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: !calm ? '#fff' : colors.text2 }}>Stressed</Text>
           </Pressable>
         </View>
-        <Animated.View key={swap} entering={FadeInDown.duration(350)} style={[styles.info, shadows.card]} accessibilityLiveRegion="polite">
-          <View style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: calm ? colors.sageLight : colors.pinkTint }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: calm ? colors.sageDark : colors.coralPressed }}>{part.name} · {calm ? 'relaxed' : 'stressed'}</Text>
-          </View>
+        <Animated.View key={swap} entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.info, chunky]} accessibilityLiveRegion="polite">
+          <Badge label={`${part.name} · ${calm ? 'relaxed' : 'stressed'}`} tone={calm ? 'sage' : 'coral'} />
           <Text style={{ fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: colors.charcoal }}>{info[0]}</Text>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2 }}>{info[1]}</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{info[1]}</Text>
         </Animated.View>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>Guidance only. If behaviour changes suddenly, message your Care Coordinator or an independent licensed vet.</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Guidance only. If behaviour changes suddenly, message your Care Coordinator or an independent licensed vet.</Text>
         <View style={{ marginTop: 'auto' }}>
           <Button label="Test yourself: swipe quiz" onPress={onQuiz} />
         </View>
@@ -153,6 +150,7 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
     .enabled(!judged)
     .activeOffsetX([-10, 10])
     .onUpdate((e) => { dx.value = e.translationX; })
+    // eslint-disable-next-line react-hooks/refs -- `decide` runs on the JS thread from the gesture, never during render
     .onEnd(() => {
       if (dx.value > SWIPE) runOnJS(decide)('calm');
       else if (dx.value < -SWIPE) runOnJS(decide)('stress');
@@ -169,16 +167,16 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
         <RingStamp size={140} color={colors.sageDark} rot={-6} borderWidth={4} replayKey={replay} accessibilityLabel={`Pet reader stamp, ${score} out of 4`}>
           <View style={{ width: 114, height: 114, borderRadius: 57, borderWidth: 2, borderColor: colors.sageDark, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
             <Text style={{ fontFamily: fonts.headingBold, fontSize: 22, color: colors.sageDark }}>{score}/4</Text>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 11, color: colors.sageDark }}>PET READER</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.sageDark }}>PET READER</Text>
           </View>
         </RingStamp>
-        <Animated.Text entering={FadeInDown.duration(500).delay(400)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>
+        <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(400)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>
           {score >= 3 ? 'You read pets well' : 'Nice start, keep practising'}
         </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(500).delay(500)} style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
+        <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
           Reading small signals early helps you calm things down before stress builds. You’re one lesson closer to the Pet whisperer stamp.
         </Animated.Text>
-        <Button label="Play again" variant="outline" height={52} fontSize={15} onPress={() => { setI(0); setScore(0); setJudged(null); dx.value = 0; setReplay(replay + 1); }} />
+        <Button label="Play again" variant="outline" height={52} fontSize={16} onPress={() => { setI(0); setScore(0); setJudged(null); dx.value = 0; setReplay(replay + 1); }} />
         <View style={{ marginTop: 'auto', width: '100%' }}>
           <Button label="Back to Care" onPress={() => go('/care')} />
         </View>
@@ -189,15 +187,15 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
   return (
     <View style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 28, gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Card {i + 1} of {cards.length}</Text>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.sageDark }}>{score} correct</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Card {i + 1} of {cards.length}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.sageDark }}>{score} correct</Text>
       </View>
       <View style={{ flex: 1, minHeight: 280 }} onLayout={(e) => setAreaH(e.nativeEvent.layout.height)}>
         {i < cards.length - 1 ? <View style={{ position: 'absolute', left: 14, right: 14, top: 18, bottom: 0, borderRadius: 28, backgroundColor: colors.border }} /> : null}
         <GestureDetector gesture={pan}>
-          <Animated.View key={i} entering={reduce ? undefined : ZoomIn.duration(400)} style={[styles.swipeCard, shadows.card, cardStyle]}>
+          <Animated.View key={i} entering={reduce ? undefined : ZoomIn.duration(400)} style={[styles.swipeCard, chunky, cardStyle]}>
             <Image source={petImages[card.image]} style={{ width: '100%', height: Math.max(90, Math.min(230, areaH - 240)), borderRadius: 20 }} contentFit="cover" accessibilityLabel="" />
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.text3 }}>{card.who}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.text3 }}>{card.who}</Text>
             <Text style={{ fontFamily: fonts.heading, fontSize: 19, lineHeight: 25, color: colors.charcoal }}>{card.text}</Text>
             <Animated.View style={[styles.label, { left: 22, borderColor: colors.coral, transform: [{ rotate: '-12deg' }] }, stressLabel, judged && choice === 'stress' ? { opacity: 1 } : null]}>
               <Text style={{ fontFamily: fonts.headingBold, fontSize: 16, color: colors.coral }}>STRESSED</Text>
@@ -207,8 +205,8 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
             </Animated.View>
             {judged ? (
               <Animated.View entering={ZoomIn.duration(350)} style={[styles.verdict, { backgroundColor: judged === 'right' ? colors.sageLight : colors.goldTint }]} accessibilityLiveRegion="polite">
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: judged === 'right' ? colors.sageDark : colors.goldDark }}>{judged === 'right' ? 'Spot on!' : 'Good guess, here’s the clue'}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: judged === 'right' ? colors.sageDark : colors.goldDark }}>{card.why}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: judged === 'right' ? colors.sageDark : colors.goldDark }}>{judged === 'right' ? 'Spot on!' : 'Good guess, here’s the clue'}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: judged === 'right' ? colors.sageDark : colors.goldDark }}>{card.why}</Text>
               </Animated.View>
             ) : null}
           </Animated.View>
@@ -218,7 +216,7 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
         <Pressable accessibilityRole="button" accessibilityLabel="Stressed" onPress={() => decide('stress')} style={[styles.circleBtn, { borderColor: colors.coral }]}>
           <ChevronLeft size={24} color={colors.coral} strokeWidth={2.4} />
         </Pressable>
-        <Text style={{ width: 150, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>Drag the card, or tap. Left stressed, right relaxed.</Text>
+        <Text style={{ width: 150, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>Drag the card, or tap. Left stressed, right relaxed.</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Relaxed" onPress={() => decide('calm')} style={[styles.circleBtn, { borderColor: colors.sage }]}>
           <ChevronRight size={24} color={colors.sageDark} strokeWidth={2.4} />
         </Pressable>
@@ -232,7 +230,7 @@ const styles = StyleSheet.create({
   header: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 3 },
   tabs: { flex: 1, flexDirection: 'row', backgroundColor: colors.border, borderRadius: 14, padding: 4 },
   tab: { flex: 1, height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  hint: { position: 'absolute', left: 14, bottom: 12, backgroundColor: 'rgba(35,35,38,.75)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  hint: { position: 'absolute', left: 14, bottom: 12 },
   mood: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 16, padding: 4 },
   moodBtn: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   info: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
