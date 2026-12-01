@@ -143,10 +143,10 @@ function ServicesHub() {
             style={[styles.pill, chunky]}
           >
             <View style={styles.pillDot} />
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>
               {winW < 360 ? t('Plan') : t('Your plan')} · ${shown}/mo
             </Text>
-            <ChevronRight size={14} color="#fff" strokeWidth={2.4} />
+            <ChevronRight size={14} color={colors.onFill} strokeWidth={2.4} />
           </Pressable>
         </Animated.View>
       </View>
@@ -276,10 +276,10 @@ function ServicesHub() {
         <View style={{ paddingHorizontal: 20 }}>
           <PressScale accessibilityRole="link" accessibilityLabel="Find my plan, 4 quick questions" onPress={() => go('/services/quiz')} style={[styles.quiz, chunky]}>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: '#fff' }}>Find my plan</Text>
+              <Text style={{ fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: colors.onFill }}>Find my plan</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.textOnDark2 }}>4 quick questions</Text>
             </View>
-            <View style={styles.quizGo}><ChevronRight size={20} color="#fff" strokeWidth={2.4} /></View>
+            <View style={styles.quizGo}><ChevronRight size={20} color={colors.onFill} strokeWidth={2.4} /></View>
           </PressScale>
         </View>
 
@@ -292,7 +292,7 @@ function ServicesHub() {
                 {howSeen || howY < viewH || reduce ? (
                   <Animated.View entering={reduce ? undefined : FadeInLeft.springify().damping(10).stiffness(170).delay(i * 220)} style={styles.howRow}>
                     {i < HOW_IT_WORKS.length - 1 ? <View style={styles.howLine} /> : null}
-                    <View style={styles.howNum}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{i + 1}</Text></View>
+                    <View style={styles.howNum}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.onFill }}>{i + 1}</Text></View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{st.title}</Text>
                     </View>

@@ -17,7 +17,7 @@ export function BadgeStamps({ proId, size = 84 }: { proId: string; size?: number
           <RingStamp size={size} color={STAMP_COLORS[i % 3]} rot={[-6, 5, -3][i % 3]} delay={150 + i * 150} earned={b.earned} borderWidth={3}>
             <StampInner size={size - 16} color={STAMP_COLORS[i % 3]} earned={b.earned} title={b.title.split(' ').slice(0, 2).join(' ').toUpperCase()} sub={b.earned ? 'THIS WEEK' : `${b.count}/${b.goal}`} titleSize={8} subSize={8} />
           </RingStamp>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text2, textAlign: 'center' }}>{b.sub}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2, textAlign: 'center' }}>{b.sub}</Text>
         </View>
       ))}
     </View>

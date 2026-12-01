@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   wrap: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8 },
   title: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  dow: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingBottom: 4 },
+  dow: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, paddingBottom: 4 },
   cell: { width: `${100 / 7}%`, height: 42, alignItems: 'center', gap: 1 },
   num: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: 2, height: 6, alignItems: 'center' },

@@ -92,19 +92,19 @@ export default function StaffVisit() {
     return (
       <View style={[styles.root, styles.finished, { paddingTop: top + 68 }]}>
         <Animated.View entering={reduce ? undefined : ZoomIn.duration(600)} style={styles.bigCheck}>
-          <CheckIcon size={44} color="#fff" strokeWidth={2.6} />
+          <CheckIcon size={44} color={colors.onFill} strokeWidth={2.6} />
         </Animated.View>
-        <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)} accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 24, color: '#fff' }}>Visit complete</Animated.Text>
+        <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)} accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 24, color: colors.onFill }}>Visit complete</Animated.Text>
         <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 23, color: colors.textOnDark2, textAlign: 'center' }}>
           Photos and notes sent to the {stop.household} household. Access notes are hidden again.
         </Animated.Text>
         {following ? (
           <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(400)} style={styles.nextBox}>
             <View style={{ gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.pink }}>Next · {following.time}</Text>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{following.service} · {following.who.split(' · ')[0]}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.pink }}>Next · {following.time}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill }}>{following.service} · {following.who.split(' · ')[0]}</Text>
             </View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{following.eta}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.onFill }}>{following.eta}</Text>
           </Animated.View>
         ) : (
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.pink }}>That was your last stop today.</Text>
@@ -122,14 +122,14 @@ export default function StaffVisit() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton label="Back to route" fallback="/pro" onPress={() => go('/pro')} />
           <View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{stop.time} · Stop {stopNo} of {route.length}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>{stop.time} · Stop {stopNo} of {route.length}</Text>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 19, color: colors.charcoal }}>{stop.service} · {stop.household}</Text>
           </View>
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <DirectionsButton household={stop.household} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Opens a maps app with the demo address</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Opens a maps app with the demo address</Text>
         </View>
 
         <View style={{ gap: 8 }}>
@@ -172,14 +172,14 @@ export default function StaffVisit() {
                 <Rect x={5} y={11} width={14} height={9} rx={2} />
                 <Path d={open ? 'M8 11V8a4 4 0 0 1 7.5-2' : 'M8 11V8a4 4 0 0 1 8 0v3'} />
               </Svg>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: open ? colors.sageDark : colors.text3 }}>{open ? 'Unlocked' : 'Locked'}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: open ? colors.sageDark : colors.text3 }}>{open ? 'Unlocked' : 'Locked'}</Text>
             </View>
           </View>
           {!open ? (
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>Gate code and notes appear when you check in at the address.</Text>
           ) : (
             <View style={{ gap: 6 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{stop.accessLabel}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{stop.accessLabel}</Text>
               <Unlock code={stop.accessCode} reduce={reduce} />
               <Animated.Text entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: colors.text2 }}>{stop.accessNote}</Animated.Text>
             </View>
@@ -198,14 +198,14 @@ export default function StaffVisit() {
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={`${t.name}. ${t.hint}`}
                   onPress={() => { Haptics.selectionAsync().catch(() => {}); setDone({ ...done, [t.id]: !on }); }}
-                  style={[styles.task, { borderColor: on ? colors.sage : '#fff', backgroundColor: on ? colors.sageLight : colors.card }]}
+                  style={[styles.task, { borderColor: on ? colors.sage : colors.card, backgroundColor: on ? colors.sageLight : colors.card }]}
                 >
                   <View style={[styles.box, { backgroundColor: on ? colors.sage : colors.card, borderColor: on ? colors.sage : colors.borderStrong }]}>
-                    {on ? <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(9).stiffness(220)}><CheckIcon size={16} color="#fff" /></Animated.View> : null}
+                    {on ? <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(9).stiffness(220)}><CheckIcon size={16} color={colors.onFill} /></Animated.View> : null}
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{t.name}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{t.hint}</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{t.hint}</Text>
                   </View>
                   {t.photo && on ? <PhotoThumb reduce={reduce} /> : null}
                 </Pressable>
@@ -240,7 +240,7 @@ export default function StaffVisit() {
           onPress={() => (!open ? checkIn() : ready ? complete() : undefined)}
           style={[styles.primary, { backgroundColor: blocked ? colors.border : !open ? colors.inverse : colors.coralFill }]}
         >
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: blocked ? colors.text3 : '#fff' }}>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: blocked ? colors.text3 : colors.onFill }}>
             {!open ? 'Check in · I’m at the address' : ready ? (submitting ? 'Sending…' : 'Complete visit') : 'Finish the checklist to complete'}
           </Text>
         </Pressable>
@@ -271,7 +271,7 @@ function PhotoThumb({ reduce }: { reduce: boolean }) {
   const f = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <Animated.View entering={reduce ? undefined : ZoomIn.duration(400)} style={{ width: 44, height: 44, borderRadius: 12, overflow: 'hidden' }} accessibilityLabel="Photo taken (demo placeholder)">
-      <LinearGradient colors={['#B9CDBB', colors.sage]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[colors.mapGreen, colors.sage]} style={StyleSheet.absoluteFill} />
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card }, f]} />
     </Animated.View>
   );

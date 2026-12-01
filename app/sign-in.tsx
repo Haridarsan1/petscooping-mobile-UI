@@ -192,7 +192,7 @@ export default function SignIn() {
             value={email}
             onChangeText={(t) => { setEmail(t); setBad(false); }}
             placeholder="you@example.com"
-            placeholderTextColor="#8A858C"
+            placeholderTextColor={colors.placeholder}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -207,7 +207,7 @@ export default function SignIn() {
               onChangeText={setPw}
               secureTextEntry={!show}
               placeholder="At least 8 characters"
-              placeholderTextColor="#8A858C"
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               style={[styles.input, { paddingRight: 64, borderColor: colors.borderStrong }]}
             />
@@ -237,7 +237,7 @@ export default function SignIn() {
           <Animated.View entering={ZoomIn.duration(400)} style={styles.faceCard}>
             {face === 1 ? <ScanFace reduce={reduce} /> : (
               <Animated.View entering={ZoomIn.duration(450)} style={{ alignItems: 'center', gap: 12 }}>
-                {(pick?.app ?? 'customer') === 'customer' ? <Pip state="cheer" size={72} /> : <View style={styles.verified}><CheckIcon size={38} color="#fff" /></View>}
+                {(pick?.app ?? 'customer') === 'customer' ? <Pip state="cheer" size={72} /> : <View style={styles.verified}><CheckIcon size={38} color={colors.onFill} /></View>}
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{t('Welcome, {name}', { name: (pick ?? accountById('maya')!).firstName })}</Text>
                 <Button label={t('Open PawKeep')} variant="dark" height={44} fontSize={14} onPress={() => land(pick ?? accountById(ACCOUNTS.find((a) => a.email === email.trim().toLowerCase())?.id ?? 'maya')!)} />
               </Animated.View>
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: 20, backgroundColor: colors.sageLight, borderWidth: 1.5, borderColor: colors.sage },
   demoTitle: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
   demoNote: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.coralPressed },
-  group: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  group: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   acct: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border },
   faceScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(35,35,38,.55)', alignItems: 'center', justifyContent: 'center', zIndex: 20 },
   faceCard: { width: 190, height: 190, borderRadius: 40, backgroundColor: 'rgba(248,245,241,.97)', alignItems: 'center', justifyContent: 'center' },

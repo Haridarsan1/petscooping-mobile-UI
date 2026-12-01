@@ -48,5 +48,5 @@ const styles = StyleSheet.create({
   fabTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' },
   fabEdge: { width: 44, marginLeft: -18, paddingLeft: 18, borderRadius: 22 },
   menu: { width: 280, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, gap: 8 },
-  note: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3, textAlign: 'center' },
+  note: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, textAlign: 'center' },
 });

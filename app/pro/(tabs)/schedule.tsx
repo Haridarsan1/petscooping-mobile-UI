@@ -22,7 +22,7 @@ export default function ProSchedule() {
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 }}>{n} visits</Text>
           </View>
         ))}
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>Demonstration data. Shift changes and time off arrive with the live app.</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Demonstration data. Shift changes and time off arrive with the live app.</Text>
       </ScrollView>
     </View>
   );

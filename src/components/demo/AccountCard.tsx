@@ -27,7 +27,7 @@ export function AccountCard({ compact = false, onSwitch }: { compact?: boolean; 
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 12, gap: 10 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
   name: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   none: { borderRadius: 22, backgroundColor: colors.border },
 });

@@ -14,7 +14,7 @@ const Stat = ({ label, value, note }: { label: string; value: string; note: stri
   <View style={{ flexGrow: 1, flexBasis: 200, backgroundColor: colors.card, borderRadius: 22, padding: 16, gap: 2 }}>
     <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{label}</Text>
     <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: colors.charcoal }}>{value}</Text>
-    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>{note} · Demo data</Text>
+    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{note} · Demo data</Text>
   </View>
 );
 
@@ -44,29 +44,29 @@ export default function AdminReports() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start' }}>
         <Panel title="Visits by day" style={{ alignSelf: 'flex-start' }}>
           <BarChart label="Visits by day" data={r.week.map((d) => ({ label: d.label.replace(' ', ' '), value: d.count }))} width={cw} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo data</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data</Text>
         </Panel>
         <Panel title="Completion today" style={{ alignItems: 'flex-start' }}>
           <Donut pct={r.completionRate} label="Completion rate today" />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>{r.todayDone} of {r.todayTotal} · Demo data</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{r.todayDone} of {r.todayTotal} · Demo data</Text>
         </Panel>
         <Panel title="Lesson completions" style={{ alignSelf: 'flex-start' }}>
           <LineChart label="Lesson completions by day" data={r.lessons.map(([label, value]) => ({ label, value }))} width={cw} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo data</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data</Text>
         </Panel>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start' }}>
         <Panel title="Visits by service" style={{ flexGrow: 1, flexBasis: 280 }}>
           <Bars rows={r.byService.map((s) => ({ label: s.label, value: s.count }))} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo data</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data</Text>
         </Panel>
         <Panel title="Issues by type" style={{ flexGrow: 1, flexBasis: 280 }}>
           <Bars color={colors.coralPressed} rows={r.issuesByType.map((s) => ({ label: s.label, value: s.count }))} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Seeded issues plus any a Care Pro reports today · Demo data</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Seeded issues plus any a Care Pro reports today · Demo data</Text>
         </Panel>
         <Panel title="Waitlist by ZIP" style={{ flexGrow: 1, flexBasis: 280 }}>
           {r.waitlist.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Every waitlist ZIP is now covered.</Text> : <Bars color={colors.gold} rows={r.waitlist.map((w) => ({ label: `${w.zip} · ${w.city}`, value: w.signups }))} />}
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo data</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data</Text>
         </Panel>
       </View>
       <Panel title="Notes">

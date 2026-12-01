@@ -37,7 +37,7 @@ export function ScenarioOverlay() {
 const s = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, zIndex: 950, justifyContent: 'flex-end' },
   card: { marginHorizontal: 10, marginBottom: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 4, borderWidth: 1.5, borderColor: colors.charcoal },
-  count: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.coral },
+  count: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.coral },
   title: { fontFamily: fonts.heading, fontSize: 16, lineHeight: 20, color: colors.charcoal },
   body: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 18, color: colors.text2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },

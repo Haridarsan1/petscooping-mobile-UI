@@ -56,7 +56,7 @@ export default function AdminInbox() {
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>Friday, Nov 27 · Care Coordinator</Text>
           <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>Inbox</Text>
         </View>
-        <View style={styles.demo}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>Demo data</Text></View>
+        <View style={styles.demo}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>Demo data</Text></View>
       </View>
 
       <View accessibilityRole="tablist" style={styles.tabs}>
@@ -78,9 +78,9 @@ export default function AdminInbox() {
                   <Image source={petImages[h === 'lee' ? 'pepper' : h === 'rivera' ? 'bella' : 'scout']} style={styles.av} accessibilityLabel="" />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{householdLabel(h)} · {ownerName(h)}</Text>
-                    <Text numberOfLines={2} style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.text3 }}>{last.text}</Text>
+                    <Text numberOfLines={2} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text3 }}>{last.text}</Text>
                   </View>
-                  {unread[h] > 0 ? <View style={styles.dot}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>{unread[h]}</Text></View> : null}
+                  {unread[h] > 0 ? <View style={styles.dot}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.onFill }}>{unread[h]}</Text></View> : null}
                 </Pressable>
               );
             })}
@@ -93,7 +93,7 @@ export default function AdminInbox() {
               const role = mine ? null : CHAT_ROLES[m.from as ChatRole];
               return (
                 <View key={m.id} style={{ alignItems: mine ? 'flex-start' : 'flex-end' }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingBottom: 2 }}>{mine ? `${ownerName(sel)} (customer)` : (m.by ?? role!.label)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, paddingBottom: 2 }}>{mine ? `${ownerName(sel)} (customer)` : (m.by ?? role!.label)}</Text>
                   <View style={[styles.bubble, mine ? { backgroundColor: colors.surface } : { backgroundColor: role!.bg }]}>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.charcoal }}>{m.text}</Text>
                   </View>
@@ -107,7 +107,7 @@ export default function AdminInbox() {
               onSubmitEditing={send}
               editable={canReply}
               placeholder={canReply ? `Reply to ${ownerName(sel)} as Care Coordinator` : 'Your role cannot reply'}
-              placeholderTextColor="#8A858C"
+              placeholderTextColor={colors.placeholder}
               style={styles.input}
             />
             <Button label="Send reply" height={48} fontSize={14} disabled={!canReply || !draft.trim()} onPress={send} />
@@ -123,7 +123,7 @@ export default function AdminInbox() {
             <View key={i.title} style={[styles.issue, { backgroundColor: i.urgent ? colors.pinkTint : colors.surface, opacity: handled[i.title] ? 0.55 : 1 }]}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: i.urgent ? colors.coralPressed : colors.charcoal }}>{i.title}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>{i.body}</Text>
-              {i.foot ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text2 }}>{i.foot}</Text> : null}
+              {i.foot ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text2 }}>{i.foot}</Text> : null}
               {directoryList().find((d) => i.body.includes(d.surname)) ? <Button label="Open customer page" variant="ghost" height={44} fontSize={13} onPress={() => go(`/admin/customers/${directoryList().find((d) => i.body.includes(d.surname))!.key}`)} /> : null}
               <Button label={handled[i.title] ? 'Handled' : 'Mark handled'} variant="outline" height={44} fontSize={13} disabled={!canIssues || !!handled[i.title]} onPress={() => setHandled((h) => ({ ...h, [i.title]: true }))} />
             </View>
@@ -138,7 +138,7 @@ export default function AdminInbox() {
             <View key={c.id} style={[styles.issue, { backgroundColor: c.flagged ? colors.goldTint : colors.surface }]}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{c.petName} · {householdLabel(c.household)} · {c.week}</Text>
               {QUESTIONS.map((q) => <Text key={q.id} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>{q.title}: {q.options[c.answers[q.id]]}</Text>)}
-              {c.flagged ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12.5, color: colors.goldDark }}>Worth a gentle call. Not a diagnosis.</Text> : null}
+              {c.flagged ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>Worth a gentle call. Not a diagnosis.</Text> : null}
               <Button label="Open customer page" variant="ghost" height={44} fontSize={13} onPress={() => go(`/admin/customers/${c.household}`)} />
             </View>
           ))}
@@ -158,7 +158,7 @@ export default function AdminInbox() {
             </View>
           </View>
           <Button label="Open case checklist" variant="outline" height={44} fontSize={13} onPress={() => go('/admin/farewell')} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.sageDark }}>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.sageDark }}>
             {farewellOn ? 'Messages, reminders, promotions and storm notices for this household are paused automatically.' : 'When gentle mode is turned on, messages, reminders, promotions and storm notices are paused automatically.'}
           </Text>
         </View>

@@ -67,7 +67,7 @@ export function AccountSwitcher() {
 
 const styles = StyleSheet.create({
   note: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 },
-  group: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral, marginTop: 6 },
+  group: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral, marginTop: 6 },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
   name: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.inverse, alignItems: 'center', justifyContent: 'center' },

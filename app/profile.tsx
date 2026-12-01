@@ -219,14 +219,14 @@ export default function Profile() {
 
       {/* edit phone */}
       <BottomSheet visible={sheet === 'phone'} onClose={close} title="Edit phone number">
-        <TextInput accessibilityLabel="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.input} placeholder="(512) 555-0100" placeholderTextColor="#8A858C" />
+        <TextInput accessibilityLabel="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.input} placeholder="(512) 555-0100" placeholderTextColor={colors.placeholder} />
         <Button label={t('Save')} variant="dark" height={52} fontSize={15} onPress={() => { updatePhone(hh, phone.trim() || info.phone); close(); flash('Phone saved · demo'); }} />
       </BottomSheet>
 
       {/* invite */}
       <BottomSheet visible={sheet === 'invite'} onClose={close} title={t('Invite member')}>
-        <TextInput accessibilityLabel="Name" value={invName} onChangeText={setInvName} placeholder="Name" placeholderTextColor="#8A858C" style={styles.input} />
-        <TextInput accessibilityLabel="Email" value={invEmail} onChangeText={setInvEmail} placeholder="name@example.com" placeholderTextColor="#8A858C" keyboardType="email-address" autoCapitalize="none" style={styles.input} />
+        <TextInput accessibilityLabel="Name" value={invName} onChangeText={setInvName} placeholder="Name" placeholderTextColor={colors.placeholder} style={styles.input} />
+        <TextInput accessibilityLabel="Email" value={invEmail} onChangeText={setInvEmail} placeholder="name@example.com" placeholderTextColor={colors.placeholder} keyboardType="email-address" autoCapitalize="none" style={styles.input} />
         <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 14 }}>
           {([['view', 'View plan and visits', 'See what is booked and read reports'], ['chat', 'Lessons and chat', 'Do lessons and message the care team'], ['manage', 'Change plan and payment', 'Off by default. Only the owner should have this']] as const).map(([k, l, s], i) => (
             <View key={k} style={[styles.prefRow, i < 2 ? styles.rule : null]}>
@@ -256,7 +256,7 @@ export default function Profile() {
         ) : (
           <>
             <Text style={styles.muted}>Demo only: do not enter a real card number. This screen collects nothing.</Text>
-            <TextInput accessibilityLabel="Card number (demo)" placeholder="Card number (demo only)" placeholderTextColor="#8A858C" keyboardType="number-pad" style={styles.input} />
+            <TextInput accessibilityLabel="Card number (demo)" placeholder="Card number (demo only)" placeholderTextColor={colors.placeholder} keyboardType="number-pad" style={styles.input} />
             <Button label={t('Add card')} variant="dark" height={52} fontSize={15} onPress={() => { addDemoCard(hh); setCardSent(true); }} />
           </>
         )}
@@ -272,7 +272,7 @@ export default function Profile() {
       {/* delete account: typed confirmation, demo only */}
       <BottomSheet visible={sheet === 'delete'} onClose={close} title={t('Delete account')}>
         <Text style={styles.muted}>This is a demo: nothing is deleted. In the live app this removes your household’s data. Type {confirmWord} to continue.</Text>
-        <TextInput accessibilityLabel={`Type ${confirmWord} to confirm`} value={confirmText} onChangeText={setConfirmText} autoCapitalize="characters" placeholder={confirmWord} placeholderTextColor="#8A858C" style={styles.input} />
+        <TextInput accessibilityLabel={`Type ${confirmWord} to confirm`} value={confirmText} onChangeText={setConfirmText} autoCapitalize="characters" placeholder={confirmWord} placeholderTextColor={colors.placeholder} style={styles.input} />
         <Button label={t('Delete account')} variant="dark" height={52} fontSize={15} disabled={confirmText.trim() !== confirmWord} onPress={() => { close(); signOutAndGo(); }} />
         <Button label={t('Cancel')} variant="ghost" height={44} fontSize={14} onPress={close} />
       </BottomSheet>
@@ -315,10 +315,10 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 12.5, color: colors.text3 },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 },
   value: { fontFamily: fonts.bodyXBold, fontSize: 14.5, color: colors.charcoal },
-  muted: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 },
-  hint: { fontFamily: fonts.bodyBold, fontSize: 12.5, lineHeight: 18, color: colors.goldDark },
+  muted: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
+  hint: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.goldDark },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10 },
   rule: { borderBottomWidth: 1, borderBottomColor: colors.border },
   act: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

@@ -83,7 +83,7 @@ export default function ManagePlan() {
         {banner ? (
           <Animated.View entering={FadeInUp.springify().damping(10).stiffness(170)} style={styles.banner}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{banner[0]}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.onFill }}>{banner[0]}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{banner[1]}</Text>
             </View>
             <Chip label={banner[2]} onPress={() => { setPaused(null); setVacSet(null); }} />
@@ -121,7 +121,7 @@ export default function ManagePlan() {
               <Path d="M3 20h18M5 20l7-14 7 14M12 6v-3" />
             </Svg>
           </Tile>
-          <Tile label="Cancel" bg="#fff" fg={colors.text2} onPress={() => setSheet('cancel')}>
+          <Tile label="Cancel" bg={colors.card} fg={colors.text2} onPress={() => setSheet('cancel')}>
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.text2} strokeWidth={2} strokeLinecap="round">
               <Circle cx={12} cy={12} r={8} />
               <Path d="M9 9l6 6M15 9l-6 6" />
@@ -191,9 +191,9 @@ export default function ManagePlan() {
                     accessibilityLabel={`December ${d}`}
                     accessibilityState={{ selected: edge }}
                     onPress={() => pickDay(d)}
-                    style={[styles.calCell, { borderRadius: edge ? 22 : 10, backgroundColor: edge ? colors.sage : inR ? '#D3E3D5' : 'transparent' }]}
+                    style={[styles.calCell, { borderRadius: edge ? 22 : 10, backgroundColor: edge ? colors.sage : inR ? colors.mapGreen : 'transparent' }]}
                   >
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: edge ? '#fff' : colors.charcoal }}>{d}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: edge ? colors.onFill : colors.charcoal }}>{d}</Text>
                   </Pressable>
                 );
               })}
@@ -261,11 +261,11 @@ function PauseBar({ weeks, reduce }: { weeks: number; reduce: boolean }) {
   return (
     <View style={{ gap: 6 }}>
       <View style={{ height: 34, borderRadius: 10, backgroundColor: colors.card, overflow: 'hidden' }} accessibilityLabel={`Paused for ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`}>
-        <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 10, backgroundColor: '#E6C473' }, bar]} />
+        <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 10, backgroundColor: colors.goldSoft }, bar]} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {['Nov 30', 'Dec 14', 'Dec 28'].map((d) => (
-          <Text key={d} style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{d}</Text>
+          <Text key={d} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{d}</Text>
         ))}
       </View>
     </View>
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   visit: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
   skipBtn: { minHeight: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  calHead: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingBottom: 4 },
+  calHead: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, paddingBottom: 4 },
   calCell: { width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   pauseOffer: { backgroundColor: colors.goldTint, borderRadius: 16, padding: 14, gap: 8 },
   pauseInstead: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: colors.goldDark, justifyContent: 'center' },

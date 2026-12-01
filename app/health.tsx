@@ -66,15 +66,15 @@ export default function HealthWallet() {
           <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
             <Image source={petImages[data.petImage]} style={{ width: 56, height: 56, borderRadius: 18 }} accessibilityLabel={data.petName} />
             <View style={{ gap: 2, flex: 1, minWidth: 0 }}>
-              <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: '#fff' }}>{data.petName}</Text>
+              <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.onFill }}>{data.petName}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{data.subtitle}</Text>
             </View>
           </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
             {data.stats.map(([v, l]) => (
               <View key={l} style={styles.stat}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: '#fff' }}>{v}</Text>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textOnDark2 }}>{l}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.onFill }}>{v}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>{l}</Text>
               </View>
             ))}
           </View>
@@ -154,7 +154,7 @@ export default function HealthWallet() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   card: { backgroundColor: colors.inverse, borderRadius: 26, padding: 20, gap: 16 },
-  stat: { flex: 1, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 14, padding: 10, gap: 2 },
+  stat: { flex: 1, minWidth: 0, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 7, gap: 2 },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal, marginTop: 6 },
   row: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   upload: { minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },

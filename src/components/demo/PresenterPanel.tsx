@@ -64,11 +64,11 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal },
   small: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text3 },
   rule: { height: 1, backgroundColor: colors.border },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   screen: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
   bullet: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.text2 },
   try: { backgroundColor: colors.goldTint, borderRadius: radius.lg, padding: 12, gap: 4 },
-  tryLabel: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.goldDark },
+  tryLabel: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.goldDark },
   tryTxt: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.goldDark },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.sage, marginTop: 7 },
 });

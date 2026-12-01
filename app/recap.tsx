@@ -15,7 +15,7 @@ import { back } from '../src/nav';
 import { colors, fonts } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 
-const BGS = ['#232326', '#F4C7CF', '#C2415B', '#EBF3EC', '#232326']; // story slides keep their brand colour blocks in both themes
+const BGS = [colors.onBright, colors.brandPink, colors.coralFill, colors.brandSage, colors.onBright]; // story slides keep their brand colour blocks in both themes
 const DARK_BARS = [1, 3];
 const N = 5;
 
@@ -34,8 +34,8 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
   const next = () => setSlide(slide + 1 < N ? slide + 1 : -1);
   const close = () => setSlide(-1);
   const dark = DARK_BARS.includes(slide);
-  const bar = dark ? '#232326' : '#FFFFFF';
-  const fg = dark ? '#232326' : '#FFFFFF';
+  const bar = dark ? colors.onBright : colors.onFill;
+  const fg = dark ? colors.onBright : colors.onFill;
   const shared = async () => {
     try {
       await Share.share({ message: `${recap.petName} · ${recap.month}: ${recap.visits} visits · ${recap.minutes} min practice · 3 stamps. PawKeep` });
@@ -87,7 +87,7 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {recap.newStamps.map((st, i) => (
               <RingStamp key={st.color} size={92} color={st.color} rot={st.rot} delay={300 + i * 500} filled="transparent">
-                <Text style={{ fontFamily: fonts.heading, fontSize: 12, textAlign: 'center', color: st.color }}>{st.label[0]}{'\n'}{st.label[1]}</Text>
+                <Text style={{ fontFamily: fonts.heading, fontSize: 13, textAlign: 'center', color: st.color }}>{st.label[0]}{'\n'}{st.label[1]}</Text>
               </RingStamp>
             ))}
           </View>
@@ -100,7 +100,7 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
             <Image source={petImages[recap.petName.toLowerCase() as 'bella']} style={{ width: '100%', height: 150, borderRadius: 18 }} contentFit="cover" accessibilityLabel="" />
             <Text style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>{recap.petName} · {recap.month}</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>{recap.visits} visits · {recap.minutes} min practice · 3 stamps</Text>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.coral }}>PawKeep</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.coral }}>PawKeep</Text>
           </Animated.View>
           <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(600)} style={{ zIndex: 2 }}>
             <Button label={`Share ${recap.petName}’s card`} variant="light" height={54} fontSize={16} style={{ backgroundColor: colors.card, borderWidth: 0, paddingHorizontal: 28 }} onPress={shared} />

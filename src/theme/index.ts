@@ -15,15 +15,22 @@ export const colors = Object.fromEntries(
   COLOR_KEYS.map((k) => [k, IS_WEB ? `var(--pk-${k})` : nativeDark ? DARK[k] : LIGHT[k]]),
 ) as Record<ColorKey, string>;
 
+/**
+ * Font family names are the same on every platform: native registers them with expo-font (useAppFonts.native.ts) and
+ * the web declares the same names in public/index.html. On the web a fallback stack follows the name so text is
+ * readable (and close in width) until the WOFF2 files arrive.
+ */
+const WEB_FALLBACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const face = (name: string) => (IS_WEB ? `${name}, ${WEB_FALLBACK}` : name);
 export const fonts = {
-  heading: 'Unbounded_600SemiBold',
-  headingMedium: 'Unbounded_500Medium',
-  headingBold: 'Unbounded_700Bold',
-  body: 'Manrope_400Regular',
-  bodyMedium: 'Manrope_500Medium',
-  bodySemi: 'Manrope_600SemiBold',
-  bodyBold: 'Manrope_700Bold',
-  bodyXBold: 'Manrope_800ExtraBold',
+  heading: face('Unbounded_600SemiBold'),
+  headingMedium: face('Unbounded_500Medium'),
+  headingBold: face('Unbounded_700Bold'),
+  body: face('Manrope_400Regular'),
+  bodyMedium: face('Manrope_500Medium'),
+  bodySemi: face('Manrope_600SemiBold'),
+  bodyBold: face('Manrope_700Bold'),
+  bodyXBold: face('Manrope_800ExtraBold'),
 } as const;
 
 export const type = {

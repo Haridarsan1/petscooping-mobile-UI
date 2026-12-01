@@ -60,11 +60,11 @@ function FarewellCases() {
                   style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 8 }}
                 >
                   <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: on ? colors.sageDark : colors.borderStrong, backgroundColor: on ? colors.sage : colors.card, alignItems: 'center', justifyContent: 'center' }}>
-                    {on ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>✓</Text> : null}
+                    {on ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>✓</Text> : null}
                   </View>
                   <View style={{ flex: 1, gap: 1 }}>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14.5, color: colors.charcoal }}>{s.label}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>Shown to the owner: “{s.owner}”</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Shown to the owner: “{s.owner}”</Text>
                   </View>
                 </Pressable>
               );

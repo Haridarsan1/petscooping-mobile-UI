@@ -54,12 +54,12 @@ function ProMe() {
             </View>
           ))}
           {pay.lines.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>No completed visits yet.</Text> : null}
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 17, color: colors.goldDark }}>{PAYOUT_NOTE}{me.role === 'vet' ? ' Independent vets are paid by their own practice.' : ''}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.goldDark }}>{PAYOUT_NOTE}{me.role === 'vet' ? ' Independent vets are paid by their own practice.' : ''}</Text>
         </View>
         <View style={styles.card}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>This week’s recognition</Text>
           <BadgeStamps proId={me.id} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo data. Rest days never count against you.</Text>
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data. Rest days never count against you.</Text>
         </View>
         {isPro ? (
           <View style={styles.card}>
@@ -85,7 +85,7 @@ function ProMe() {
         </View>
         <Button label="Switch account" variant="outline" radius={16} height={52} fontSize={15} onPress={openSwitcher} />
         <Button label="Sign out" variant="dark" radius={16} height={52} fontSize={15} onPress={confirmSignOut} />
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demo account, no real passwords. Staff appear as roles or IDs only.</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo account, no real passwords. Staff appear as roles or IDs only.</Text>
       </ScrollView>
     </View>
   );
@@ -96,7 +96,7 @@ const money = (n: number) => '$' + String(n);
 const styles = StyleSheet.create({
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: 14, padding: 12, gap: 2 },
   statV: { fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal },
-  statL: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 },
+  statL: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
   root: { flex: 1, backgroundColor: colors.surface },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 6 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },

@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   stats: { position: 'absolute', left: 14, right: 14, bottom: 14, flexDirection: 'row', gap: 8 },
   stat: { flex: 1, backgroundColor: 'rgba(255,255,255,.95)', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
   copyBox: { position: 'absolute', left: 24, right: 24 },
-  eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
+  eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
   comfort: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.sageLight, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
   footer: { position: 'absolute', left: 20, right: 20, bottom: 32, flexDirection: 'row', gap: 10 },
   prev: { width: 56, height: 56, borderRadius: 28, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },

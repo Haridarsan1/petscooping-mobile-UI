@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   photo: { height: 150, backgroundColor: colors.surface },
   badges: { position: 'absolute', left: 12, top: 12, flexDirection: 'row', gap: 6 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.overlay, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  badgeTxt: { fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.charcoal },
+  badgeTxt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal },
   inPlan: { position: 'absolute', right: 12, top: 12 },
   foot: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
   chev: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

@@ -62,7 +62,7 @@ export default function Wellness() {
                     const on = answers[q.id] === i;
                     return (
                       <Pressable key={o} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${q.title}: ${o}`} onPress={() => setAnswers({ ...answers, [q.id]: i })} style={[s.opt, on ? { backgroundColor: colors.inverse, borderColor: colors.charcoal } : null]}>
-                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: on ? '#fff' : colors.charcoal }}>{o}</Text>
+                        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: on ? colors.onFill : colors.charcoal }}>{o}</Text>
                       </Pressable>
                     );
                   })}

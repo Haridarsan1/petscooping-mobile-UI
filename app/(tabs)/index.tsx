@@ -60,10 +60,10 @@ import { useTourTarget } from '../../src/components/demo/useTourTarget';
 import { Badge } from '../../src/components/Badge';
 
 const THEMES: Record<CardTheme, { bg: string; fg: string; tagBg: string; tagFg: string; tagLip: string; btnBg: string; btnFg: string }> = {
-  dark: { bg: colors.inverse, fg: '#FFFFFF', tagBg: 'rgba(255,255,255,.18)', tagFg: '#FFFFFF', tagLip: 'rgba(255,255,255,.3)', btnBg: colors.coralFill, btnFg: '#FFFFFF' },
-  sage: { bg: colors.sageLight, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.sageDark, tagLip: colors.lip, btnBg: colors.inverse, btnFg: '#FFFFFF' },
-  gold: { bg: colors.goldTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.goldDark, tagLip: colors.lip, btnBg: colors.inverse, btnFg: '#FFFFFF' },
-  pink: { bg: colors.pinkTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.coralPressed, tagLip: colors.lip, btnBg: colors.coralFill, btnFg: '#FFFFFF' },
+  dark: { bg: colors.inverse, fg: colors.onFill, tagBg: 'rgba(255,255,255,.18)', tagFg: colors.onFill, tagLip: 'rgba(255,255,255,.3)', btnBg: colors.coralFill, btnFg: colors.onFill },
+  sage: { bg: colors.sageLight, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.sageDark, tagLip: colors.lip, btnBg: colors.inverse, btnFg: colors.onFill },
+  gold: { bg: colors.goldTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.goldDark, tagLip: colors.lip, btnBg: colors.inverse, btnFg: colors.onFill },
+  pink: { bg: colors.pinkTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.coralPressed, tagLip: colors.lip, btnBg: colors.coralFill, btnFg: colors.onFill },
 };
 
 export default withAccountKey(Home);
@@ -192,7 +192,7 @@ function Home() {
           <Pressable accessibilityRole="button" accessibilityLabel={`${t('Switch account')}. ${household.owner.firstName}`} onPress={openSwitcher} style={styles.heroBottom}>
             <Text style={styles.heroDate}>{feed.dateLabel}</Text>
             <Text accessibilityRole="header" style={styles.heroGreeting}>{t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })}</Text>
-            <Badge label={`${pet.name} · Level ${lvl.level} ${lvl.name}`} accessibilityLabel={`${pet.name}, level ${lvl.level} ${lvl.name}`} custom={{ bg: colors.sunny, ink: '#232326', lip: colors.sunnyLip }} style={{ marginTop: 2 }} />
+            <Badge label={`${pet.name} · Level ${lvl.level} ${lvl.name}`} accessibilityLabel={`${pet.name}, level ${lvl.level} ${lvl.name}`} custom={{ bg: colors.sunny, ink: colors.onBright, lip: colors.sunnyLip }} style={{ marginTop: 2 }} />
           </Pressable>
         </Animated.View>
 
@@ -252,14 +252,14 @@ function Home() {
         {/* Bento tiles: mixed sizes */}
         <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(170)} style={styles.bento}>
           <Pressable accessibilityRole="link" accessibilityLabel={t('Visits')} onPress={() => go('/visits')} style={[styles.tileBig, { backgroundColor: colors.leaf, borderBottomColor: colors.leafLip }]}>
-            <PawIcon size={34} color="#fff" />
+            <PawIcon size={34} color={colors.onFill} />
             <View style={{ gap: 2 }}>
-              <Text style={{ fontFamily: fonts.headingBold, fontSize: 22, color: '#fff' }}>{t('Visits')}</Text>
+              <Text style={{ fontFamily: fonts.headingBold, fontSize: 22, color: colors.onFill }}>{t('Visits')}</Text>
             </View>
           </Pressable>
           <View style={{ flex: 1, gap: 12 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={canEditPlan ? 'My plan' : 'My plan, view only'} onPress={() => go(canEditPlan ? '/plan/manage' : '/plan')} style={[styles.tileSmall, { backgroundColor: colors.sunny, borderBottomColor: colors.sunnyLip }]}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: '#232326' }}>{t('My plan')}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.onBright }}>{t('My plan')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={t('Emergency help')} onPress={openEmergency} style={[styles.tileSmall, { backgroundColor: colors.pinkTint, borderBottomColor: colors.pinkLip }]}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.coralPressed }}>{t('Emergency')}</Text>
@@ -328,7 +328,7 @@ function Home() {
             {feed.week.map((d, i) => (
               <View key={i} style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${d.day}: ${d.done ? 'care day done' : d.today ? 'today' : 'rest day'}`}>
                 <RhythmPaw done={d.done} today={d.today} index={i} quiet={quiet} />
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: d.today ? colors.charcoal : colors.text3 }}>{d.day}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: d.today ? colors.charcoal : colors.text3 }}>{d.day}</Text>
               </View>
             ))}
           </View>
@@ -344,9 +344,9 @@ function Home() {
           <Pressable accessibilityRole="link" onPress={() => go('/recap')} style={styles.recap}>
             <SpinRing reduce={reduce} label={feed.recap.month} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{feed.recap.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill }}>{feed.recap.title}</Text>
             </View>
-            <ChevronRight size={18} color="#fff" strokeWidth={2} />
+            <ChevronRight size={18} color={colors.onFill} strokeWidth={2} />
           </Pressable>
         </Animated.View>}
       </PullToRefresh>
@@ -354,7 +354,7 @@ function Home() {
 
       {toast ? (
         <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} exiting={FadeOutUp.duration(250)} style={styles.toast} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{toast}</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>{toast}</Text>
         </Animated.View>
       ) : null}
 
@@ -387,7 +387,7 @@ function RoundBtn({ children, label, dot, count, onPress }: { children: React.Re
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={[styles.round, chunky]}>
       {children}
       {dot && count ? (
-        <View style={[styles.countBadge, { backgroundColor: dot }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>{count > 9 ? '9+' : count}</Text></View>
+        <View style={[styles.countBadge, { backgroundColor: dot }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{count > 9 ? '9+' : count}</Text></View>
       ) : dot ? <View style={[styles.badgeDot, { backgroundColor: dot }]} /> : null}
     </Pressable>
   );
@@ -412,13 +412,13 @@ function RhythmPaw({ done, today, index, quiet }: { done: boolean; today: boolea
   const st = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }));
   return (
     <Animated.View style={[{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }, done ? { backgroundColor: colors.sunny, borderBottomWidth: 3, borderBottomColor: colors.sunnyLip } : today ? { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.sunny } : { backgroundColor: colors.surface }, st]}>
-      <PawIcon size={20} color={done ? '#232326' : colors.text3} />
+      <PawIcon size={20} color={done ? colors.onBright : colors.text3} />
     </Animated.View>
   );
 }
 
 function CheckGlyph() {
-  return <Text style={{ color: '#fff', fontSize: 15, fontFamily: fonts.bodyXBold }}>✓</Text>;
+  return <Text style={{ color: colors.onFill, fontSize: 15, fontFamily: fonts.bodyXBold }}>✓</Text>;
 }
 
 function WigglePaw({ reduce }: { reduce: boolean }) {
@@ -449,7 +449,7 @@ function SpinRing({ reduce, label }: { reduce: boolean; label: string }) {
     <View style={{ width: 52, height: 52 }}>
       <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 26, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.pink }, s]} />
       <View style={{ position: 'absolute', left: 7, top: 7, right: 7, bottom: 7, borderRadius: 22, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.heading, fontSize: 14, color: '#fff' }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.heading, fontSize: 14, color: colors.onFill }}>{label}</Text>
       </View>
     </View>
   );
@@ -474,7 +474,7 @@ function StoryChip({ story, onPress, reduce }: { story: Story; onPress: () => vo
         />
         <Image source={petImages[story.image]} style={styles.storyImg} accessibilityLabel="" />
       </View>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.charcoal }} numberOfLines={1}>{story.label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.charcoal }} numberOfLines={1}>{story.label}</Text>
     </Pressable>
   );
 }
@@ -485,21 +485,21 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12 },
   heroBottom: { padding: 18, gap: 6, minHeight: 44 },
   heroDate: { fontFamily: fonts.bodyBold, fontSize: 14, color: 'rgba(255,255,255,.9)' },
-  heroGreeting: { fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 36, color: '#fff' },
+  heroGreeting: { fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 36, color: colors.onFill },
   levelBadge: { alignSelf: 'flex-start', backgroundColor: colors.sunny, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 3, borderBottomColor: colors.sunnyLip },
   bento: { marginHorizontal: 20, flexDirection: 'row', gap: 12 },
   tileBig: { flex: 1.25, minHeight: 150, borderRadius: 24, padding: 16, justifyContent: 'space-between', borderBottomWidth: 5 },
   tileSmall: { flex: 1, minHeight: 69, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center', borderBottomWidth: 4 },
   header: { paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', rowGap: 8 },
   avatarBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  countBadge: { position: 'absolute', top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  countBadge: { position: 'absolute', top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, borderWidth: 2, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   headerBtns: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   date: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text3 },
   date2: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
   rhythmPill: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 6 },
   rhythmTxt: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  badgeDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: '#fff' },
+  badgeDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.card },
   storyRow: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 2, minHeight: 92 },
   storyChip: { width: 68, alignItems: 'center', gap: 6 },
   storyImg: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: colors.cream },

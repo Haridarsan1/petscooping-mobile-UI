@@ -59,7 +59,7 @@ export default function AdminPricing() {
             <Panel title={`Draft v${draft.version} · effective ${draft.effective}`}>
               {changes.length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>No changes from the current prices.</Text> : null}
               {changes.map((c) => <KV key={c.key} k={PRICE_LABELS[c.key]} v={`$${c.from} → $${c.to}`} />)}
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 }}>Saved by {draft.savedBy}. Subscribers would be notified before this takes effect. Not sent in the demo.</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Saved by {draft.savedBy}. Subscribers would be notified before this takes effect. Not sent in the demo.</Text>
             </Panel>
           ) : null}
         </View>

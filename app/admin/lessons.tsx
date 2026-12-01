@@ -69,11 +69,11 @@ export default function AdminLessons() {
             return (
               <Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setSel(i)} style={[styles.step, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.cream : colors.card }]}>
                 <View style={[styles.num, { backgroundColor: on ? colors.coralFill : colors.surface }]}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.text2 }}>{i + 1}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.onFill : colors.text2 }}>{i + 1}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{t}</Text>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Overlay: {OVERLAY_NAMES[overlays[i]]}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Overlay: {OVERLAY_NAMES[overlays[i]]}</Text>
                 </View>
               </Pressable>
             );
@@ -91,7 +91,7 @@ export default function AdminLessons() {
                     onPress={() => { const next = overlays.slice(); next[sel] = id; setOv(next); setPublished(false); }}
                     style={[styles.pill, { borderColor: on ? colors.charcoal : colors.borderStrong, backgroundColor: on ? colors.inverse : colors.card }]}
                   >
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.text2 }}>{OVERLAY_NAMES[id]}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.onFill : colors.text2 }}>{OVERLAY_NAMES[id]}</Text>
                   </Pressable>
                 );
               })}
@@ -110,9 +110,9 @@ export default function AdminLessons() {
                 <OverlayPreview kind={cur} />
               </View>
               <View style={{ padding: 14, gap: 6 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, color: colors.coral }}>STEP {sel + 1} OF 4</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, color: colors.coral }}>STEP {sel + 1} OF 4</Text>
                 <Text style={{ fontFamily: fonts.heading, fontSize: 14, lineHeight: 18, color: colors.charcoal }}>{studio.titles[sel]}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17, color: colors.text2 }}>{studio.captions[sel]}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text2 }}>{studio.captions[sel]}</Text>
               </View>
             </View>
           </View>
@@ -124,22 +124,22 @@ export default function AdminLessons() {
           <View style={[styles.review, { backgroundColor: trainer ? colors.sageLight : colors.pinkTint }]}>
             <View style={{ gap: 2, flex: 1 }}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Trainer reviewer sign-off</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Positive-reinforcement method check</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Positive-reinforcement method check</Text>
             </View>
             {!trainer ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Approve as trainer reviewer" onPress={() => setTrainer(true)} style={styles.approve}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>Approve</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.onFill }}>Approve</Text>
               </Pressable>
             ) : (
-              <Animated.View entering={ZoomIn.duration(400)} style={styles.okDot} accessibilityLabel="Approved"><CheckIcon size={16} color="#fff" /></Animated.View>
+              <Animated.View entering={ZoomIn.duration(400)} style={styles.okDot} accessibilityLabel="Approved"><CheckIcon size={16} color={colors.onFill} /></Animated.View>
             )}
           </View>
           <View style={[styles.review, { backgroundColor: colors.surface }]}>
             <View style={{ gap: 2, flex: 1 }}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Veterinary review</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Not needed: no health guidance. Health lessons need an independent licensed veterinarian.</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Not needed: no health guidance. Health lessons need an independent licensed veterinarian.</Text>
             </View>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>Skipped</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>Skipped</Text>
           </View>
         </View>
         <Pressable
@@ -149,7 +149,7 @@ export default function AdminLessons() {
           onPress={() => setPublished(true)}
           style={[styles.publish, { backgroundColor: published ? colors.sage : can ? colors.coralFill : colors.border }]}
         >
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: published || can ? '#fff' : colors.text3 }}>{published ? 'Published to the app (demo)' : 'Publish lesson'}</Text>
+          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: published || can ? colors.onFill : colors.text3 }}>{published ? 'Published to the app (demo)' : 'Publish lesson'}</Text>
         </Pressable>
       </Animated.View>
     </AdminShell>
@@ -160,7 +160,7 @@ function ListRow({ name, status, selected, statusColor }: { name: string; status
   return (
     <View style={[styles.listRow, selected ? { backgroundColor: colors.surface } : null]}>
       <Text style={{ fontFamily: selected ? fonts.bodyXBold : fonts.bodyMedium, fontSize: 14, color: colors.charcoal }}>{name}</Text>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: statusColor ?? (status === 'Live' ? colors.sageDark : colors.text3) }}>{status}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: statusColor ?? (status === 'Live' ? colors.sageDark : colors.text3) }}>{status}</Text>
     </View>
   );
 }
@@ -184,7 +184,7 @@ function OverlayPreview({ kind }: { kind: Overlay }) {
       <View style={{ position: 'absolute', left: 8, right: 8, bottom: 10, flexDirection: 'row', gap: 5 }}>
         {['Sits', '“Yes!”', 'Treat'].map((l, i) => (
           <View key={l} style={{ flex: 1, alignItems: 'center', borderRadius: 999, paddingVertical: 6, backgroundColor: i === lit ? colors.coralFill : colors.overlay }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: i === lit ? '#fff' : colors.charcoal }}>{l}</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: i === lit ? colors.onFill : colors.charcoal }}>{l}</Text>
           </View>
         ))}
       </View>
@@ -194,14 +194,14 @@ function OverlayPreview({ kind }: { kind: Overlay }) {
     <Svg viewBox="0 0 220 230" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} accessibilityElementsHidden>
       {kind === 'nose' ? (
         <>
-          <AnimatedCircle cx={110} cy={124} fill="none" stroke="#fff" strokeWidth={2.5} strokeDasharray="5 6" animatedProps={glow} />
-          <Circle cx={110} cy={124} r={6} fill={colors.coral} stroke="#fff" strokeWidth={2.5} />
+          <AnimatedCircle cx={110} cy={124} fill="none" stroke={colors.onFill} strokeWidth={2.5} strokeDasharray="5 6" animatedProps={glow} />
+          <Circle cx={110} cy={124} r={6} fill={colors.coral} stroke={colors.onFill} strokeWidth={2.5} />
         </>
       ) : null}
       {kind === 'path' ? (
         <>
-          <AnimatedPath d={PATH} fill="none" stroke="#fff" strokeWidth={3.5} strokeLinecap="round" strokeDasharray="220" animatedProps={dash} />
-          <AnimatedCircle r={6} fill={colors.coral} stroke="#fff" strokeWidth={2.5} animatedProps={dot} />
+          <AnimatedPath d={PATH} fill="none" stroke={colors.onFill} strokeWidth={3.5} strokeLinecap="round" strokeDasharray="220" animatedProps={dash} />
+          <AnimatedCircle r={6} fill={colors.coral} stroke={colors.onFill} strokeWidth={2.5} animatedProps={dot} />
         </>
       ) : null}
       {kind === 'pulse' ? <AnimatedCircle cx={110} cy={124} fill="none" stroke={colors.pink} strokeWidth={3} animatedProps={ripple} /> : null}

@@ -75,10 +75,10 @@ function Explore({ parts, onQuiz }: { parts: BodyPart[]; onQuiz: () => void }) {
       <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 12 }}>
         <View style={[styles.mood, chunky]}>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: calm }} onPress={() => { setCalm(true); setSwap(swap + 1); }} style={[styles.moodBtn, calm ? { backgroundColor: colors.sage } : null]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: calm ? '#fff' : colors.text2 }}>Relaxed</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: calm ? colors.onFill : colors.text2 }}>Relaxed</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: !calm }} onPress={() => { setCalm(false); setSwap(swap + 1); }} style={[styles.moodBtn, !calm ? { backgroundColor: colors.coralFill } : null]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: !calm ? '#fff' : colors.text2 }}>Stressed</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: !calm ? colors.onFill : colors.text2 }}>Stressed</Text>
           </Pressable>
         </View>
         <Animated.View key={swap} entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.info, chunky]} accessibilityLiveRegion="polite">
@@ -108,8 +108,8 @@ function Hotspot({ part, on, seen, accent, onPress }: { part: BodyPart; on: bool
       onPress={onPress}
       style={{ position: 'absolute', left: `${((part.x - 22) / PHOTO_W) * 100}%`, top: `${((part.y - 22) / PHOTO_H) * 100}%`, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Animated.View style={[{ position: 'absolute', left: 10, right: 10, top: 10, bottom: 10, borderRadius: 12, borderWidth: 2, borderColor: '#fff' }, ring]} />
-      <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: '#fff', backgroundColor: on ? accent : seen ? 'rgba(255,255,255,.6)' : colors.pink }} />
+      <Animated.View style={[{ position: 'absolute', left: 10, right: 10, top: 10, bottom: 10, borderRadius: 12, borderWidth: 2, borderColor: colors.card }, ring]} />
+      <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: colors.onFill, backgroundColor: on ? accent : seen ? 'rgba(255,255,255,.6)' : colors.pink }} />
     </Pressable>
   );
 }
@@ -167,7 +167,7 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
         <RingStamp size={140} color={colors.sageDark} rot={-6} borderWidth={4} replayKey={replay} accessibilityLabel={`Pet reader stamp, ${score} out of 4`}>
           <View style={{ width: 114, height: 114, borderRadius: 57, borderWidth: 2, borderColor: colors.sageDark, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
             <Text style={{ fontFamily: fonts.headingBold, fontSize: 22, color: colors.sageDark }}>{score}/4</Text>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.sageDark }}>PET READER</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.sageDark }}>PET READER</Text>
           </View>
         </RingStamp>
         <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(400)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>

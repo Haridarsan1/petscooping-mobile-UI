@@ -53,7 +53,7 @@ export function AdminShell({ active, children, overlay }: { active: string; chil
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Search (Command K)" onPress={() => setPalette(true)} style={[styles.item, { backgroundColor: 'rgba(255,255,255,.08)', gap: 8 }, wide ? { marginBottom: 6 } : null, slim ? { justifyContent: 'center', paddingHorizontal: 0 } : null]}>
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{slim ? '⌕' : 'Search'}</Text>
-        {slim ? null : <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textOnDark2 }}>⌘K</Text>}
+        {slim ? null : <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>⌘K</Text>}
       </Pressable>
       {ADMIN_NAV.map((n) => {
         const on = n.id === active;
@@ -72,9 +72,9 @@ export function AdminShell({ active, children, overlay }: { active: string; chil
             style={[styles.item, wide ? { justifyContent: slim ? 'center' : 'space-between' } : null, slim ? { paddingHorizontal: 0 } : null, on ? { backgroundColor: 'rgba(255,255,255,.1)' } : null, !enabled ? { opacity: 0.55 } : null]}
           >
             <Text style={{ fontFamily: on ? fonts.bodyXBold : fonts.bodyBold, fontSize: slim ? 16 : 14, color: on ? '#fff' : colors.textOnDark2 }}>{slim ? n.label.charAt(0) : n.label}</Text>
-            {slim ? null : locked ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.textOnDark2 }}>Locked</Text> : n.badge ? (
+            {slim ? null : locked ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.textOnDark2 }}>Locked</Text> : n.badge ? (
               <View style={{ backgroundColor: n.badge.bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 8 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>{n.badge.n}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' }}>{n.badge.n}</Text>
               </View>
             ) : null}
           </Pressable>

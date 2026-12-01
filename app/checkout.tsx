@@ -135,7 +135,7 @@ export default function Checkout() {
                 onChangeText={(t) => { setAddr(t); setPicked(null); }}
                 autoCorrect={false}
                 placeholder="Start typing your street"
-                placeholderTextColor="#8A858C"
+                placeholderTextColor={colors.placeholder}
                 style={styles.input}
               />
               {!picked && sugg.length > 0 && (
@@ -205,8 +205,8 @@ export default function Checkout() {
                       onPress={() => { setDayId(d.id); Haptics.selectionAsync().catch(() => {}); }}
                       style={[styles.dayBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, transform: [{ translateY: on ? -3 : 0 }] }]}
                     >
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? '#fff' : colors.charcoal }}>{d.dow}</Text>
-                      <Text style={{ fontFamily: fonts.heading, fontSize: 20, color: on ? '#fff' : colors.charcoal }}>{d.num}</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? colors.onFill : colors.charcoal }}>{d.dow}</Text>
+                      <Text style={{ fontFamily: fonts.heading, fontSize: 20, color: on ? colors.onFill : colors.charcoal }}>{d.num}</Text>
                     </Pressable>
                   );
                 })}
@@ -224,8 +224,8 @@ export default function Checkout() {
                       onPress={() => setWinId(w.id)}
                       style={[styles.winBtn, { borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card }]}
                     >
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: on ? '#fff' : colors.charcoal }}>{w.label}</Text>
-                      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: on ? '#fff' : colors.charcoal, opacity: 0.8 }}>{w.time}</Text>
+                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: on ? colors.onFill : colors.charcoal }}>{w.label}</Text>
+                      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: on ? colors.onFill : colors.charcoal, opacity: 0.8 }}>{w.time}</Text>
                     </Pressable>
                   );
                 })}
@@ -266,7 +266,7 @@ export default function Checkout() {
                 style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', minHeight: 44 }}
               >
                 <View style={[styles.check, { borderColor: agreed ? colors.sage : colors.borderStrong, backgroundColor: agreed ? colors.sage : colors.card }]}>
-                  {agreed ? <CheckIcon size={14} color="#fff" strokeWidth={3.4} /> : null}
+                  {agreed ? <CheckIcon size={14} color={colors.onFill} strokeWidth={3.4} /> : null}
                 </View>
                 <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.charcoal }}>
                   I agree to the service terms and privacy policy, and to automatic monthly renewal until I cancel.
@@ -355,19 +355,19 @@ function MapPreview({ reduce }: { reduce: boolean }) {
   return (
     <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.map} accessibilityLabel="Map preview of your address, in PawKeep coverage" accessible>
       <Svg viewBox="0 0 350 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-        <G stroke="#FFFFFF" strokeWidth={12} fill="none" strokeLinecap="round">
+        <G stroke={colors.mapRoad} strokeWidth={12} fill="none" strokeLinecap="round">
           <Path d="M-10 50H360" />
           <Path d="M-10 112H360" />
           <Path d="M120 -10V160" />
           <Path d="M250 -10V160" />
         </G>
-        <Rect x={140} y={66} width={92} height={32} rx={8} fill="#D3E3D5" />
+        <Rect x={140} y={66} width={92} height={32} rx={8} fill={colors.mapGreen} />
       </Svg>
       <Animated.View style={[styles.ripple, rip]} />
       <Animated.View style={[{ position: 'absolute', left: 158, top: 40 }, pin]}>
-        <Svg width={34} height={34} viewBox="0 0 24 24" fill={colors.coral} stroke="#fff" strokeWidth={1.5}>
+        <Svg width={34} height={34} viewBox="0 0 24 24" fill={colors.coral} stroke={colors.onFill} strokeWidth={1.5}>
           <Path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z" />
-          <Circle cx={12} cy={10} r={2.6} fill="#fff" />
+          <Circle cx={12} cy={10} r={2.6} fill={colors.onFill} />
         </Svg>
       </Animated.View>
       <Badge label="In coverage · Austin, TX (demo)" tone="sage" style={styles.coverage} />
@@ -410,7 +410,7 @@ function NudgeArrow({ reduce }: { reduce: boolean }) {
   const s = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
     <Animated.View style={s}>
-      <ChevronRight size={18} color="#fff" strokeWidth={2.4} />
+      <ChevronRight size={18} color={colors.onFill} strokeWidth={2.4} />
     </Animated.View>
   );
 }
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   input: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 16, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.charcoal },
   suggBox: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden' },
   sugg: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
-  map: { height: 150, borderRadius: 20, backgroundColor: '#EEEAE3', overflow: 'hidden' },
+  map: { height: 150, borderRadius: 20, backgroundColor: colors.mapBg, overflow: 'hidden' },
   ripple: { position: 'absolute', left: 165, top: 62, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.coralFill },
   coverage: { position: 'absolute', left: 12, bottom: 10 },
   secure: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.sageLight, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },

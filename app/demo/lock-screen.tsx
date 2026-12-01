@@ -50,19 +50,19 @@ export default function LockScreen() {
       <LinearGradient colors={['rgba(0,0,0,.35)', 'rgba(0,0,0,.05)', 'rgba(0,0,0,.45)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
 
       <Animated.View style={[styles.island, islandStyle]} accessibilityLabel={`Dynamic island: ${c.island}`}>
-        <View style={styles.islandPaw}><PawIcon size={12} color="#fff" /></View>
+        <View style={styles.islandPaw}><PawIcon size={12} color={colors.onFill} /></View>
         <Text key={c.island} style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.pink }}>{c.island}</Text>
       </Animated.View>
 
       <View style={styles.clockWrap}>
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: '#fff' }}>Friday, November 27</Text>
-        <Text accessibilityLabel={`Time ${c.clock}`} style={{ fontFamily: fonts.heading, fontSize: 84, lineHeight: 90, color: '#fff' }}>{c.clock}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.onFill }}>Friday, November 27</Text>
+        <Text accessibilityLabel={`Time ${c.clock}`} style={{ fontFamily: fonts.heading, fontSize: 84, lineHeight: 90, color: colors.onFill }}>{c.clock}</Text>
       </View>
 
       {s === 3 ? (
         <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.bannerWrap}>
           <Pressable accessibilityRole="link" accessibilityLabel="PawKeep: Bella’s report card is ready. 3 photos, gate checked. Tap to view." onPress={() => go('/visits/v_001')} style={styles.banner}>
-            <View style={styles.bannerIcon}><PawIcon size={20} color="#fff" /></View>
+            <View style={styles.bannerIcon}><PawIcon size={20} color={colors.onFill} /></View>
             <View style={{ flex: 1, gap: 1 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>PawKeep</Text>
@@ -78,9 +78,9 @@ export default function LockScreen() {
       <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={styles.activity}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={styles.actIcon}><PawIcon size={18} color="#fff" /></View>
+            <View style={styles.actIcon}><PawIcon size={18} color={colors.onFill} /></View>
             <View>
-              <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{c.title}</Text>
+              <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill }}>{c.title}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Yard care for Bella</Text>
             </View>
           </View>
@@ -92,20 +92,20 @@ export default function LockScreen() {
           <Animated.View style={[{ position: 'absolute', top: 0 }, vanStyle]}>
             <Animated.View style={reduce ? undefined : bobStyle}>
               <Svg width={30} height={30} viewBox="0 0 30 30">
-                <Circle cx={15} cy={15} r={14} fill="#fff" />
-                <Path d="M8 11h9v7H8zM17 13h3l2 2.5V18h-5" fill="none" stroke="#232326" strokeWidth={1.8} strokeLinejoin="round" />
-                <Circle cx={11} cy={19.5} r={1.6} fill="#232326" />
-                <Circle cx={19} cy={19.5} r={1.6} fill="#232326" />
+                <Circle cx={15} cy={15} r={14} fill={colors.onFill} />
+                <Path d="M8 11h9v7H8zM17 13h3l2 2.5V18h-5" fill="none" stroke={colors.onBright} strokeWidth={1.8} strokeLinejoin="round" />
+                <Circle cx={11} cy={19.5} r={1.6} fill={colors.onBright} />
+                <Circle cx={19} cy={19.5} r={1.6} fill={colors.onBright} />
               </Svg>
             </Animated.View>
           </Animated.View>
-          <View style={{ position: 'absolute', right: -2, top: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: s >= 2 ? colors.sage : colors.coralFill, borderWidth: 3, borderColor: '#fff' }} />
+          <View style={{ position: 'absolute', right: -2, top: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: s >= 2 ? colors.sage : colors.coralFill, borderWidth: 3, borderColor: colors.onFill }} />
         </View>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{c.sub}</Text>
       </Animated.View>
 
       <Pressable accessibilityRole="button" onPress={() => setS(s < 3 ? s + 1 : 0)} style={styles.advance}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{s < 3 ? 'Demo: next update' : 'Replay'}</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>{s < 3 ? 'Demo: next update' : 'Replay'}</Text>
       </Pressable>
       <Pressable accessibilityRole="link" onPress={() => replace('/')} style={styles.open}>
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink }}>Open PawKeep</Text>
@@ -116,7 +116,7 @@ export default function LockScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.inverse },
-  island: { position: 'absolute', alignSelf: 'center', top: 12, height: 36, borderRadius: 999, backgroundColor: '#000', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 7, paddingRight: 10, overflow: 'hidden' },
+  island: { position: 'absolute', alignSelf: 'center', top: 12, height: 36, borderRadius: 999, backgroundColor: colors.deviceBlack, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 7, paddingRight: 10, overflow: 'hidden' },
   islandPaw: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   clockWrap: { position: 'absolute', left: 0, right: 0, top: 96, alignItems: 'center', gap: 2 },
   bannerWrap: { position: 'absolute', left: 12, right: 12, top: 290 },

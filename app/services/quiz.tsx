@@ -107,7 +107,7 @@ function OptionCard({ q, option, selected, index, reduce, onPress }: { q: QuizQu
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text3 }}>{option.hint}</Text>
         </View>
         <View style={[styles.radio, { backgroundColor: selected ? colors.inverse : colors.surface }]}>
-          {selected ? <CheckIcon size={14} color="#fff" strokeWidth={3.2} /> : null}
+          {selected ? <CheckIcon size={14} color={colors.onFill} strokeWidth={3.2} /> : null}
         </View>
       </PressScale>
     </Animated.View>
@@ -134,7 +134,7 @@ function Result({ answers, onAdjust, reduce }: { answers: QuizAnswers; onAdjust:
         <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>
           {quote.serviceCount} {quote.serviceCount === 1 ? 'service' : 'services'} · per month
         </Text>
-        <Text accessibilityLabel={`${quote.total} dollars per month, demonstration pricing`} style={{ fontFamily: fonts.heading, fontSize: 38, color: '#fff' }}>${shown}</Text>
+        <Text accessibilityLabel={`${quote.total} dollars per month, demonstration pricing`} style={{ fontFamily: fonts.heading, fontSize: 38, color: colors.onFill }}>${shown}</Text>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Demonstration pricing</Text>
       </View>
 

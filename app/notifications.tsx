@@ -36,7 +36,7 @@ const PATHS: Record<NotifKind, string> = {
   cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM9 21l1-2M14 21l1-2',
 };
 const TINT: Record<NotifKind, [string, string]> = {
-  van: [colors.inverse, '#fff'], chat: [colors.pinkTint, colors.coralPressed], book: [colors.sageLight, colors.sageDark],
+  van: [colors.inverse, colors.onFill], chat: [colors.pinkTint, colors.coralPressed], book: [colors.sageLight, colors.sageDark],
   shield: [colors.goldTint, colors.goldDark], star: [colors.goldTint, colors.goldDark], cloud: [colors.surface, colors.text2],
 };
 type Filter = string;
@@ -177,7 +177,7 @@ function Row({ n, i, isRead, reduce }: { n: Notif; i: number; isRead: boolean; r
           onPress={() => { Haptics.selectionAsync().catch(() => {}); notifStore.set((s) => ({ gone: { ...s.gone, [n.id]: true } })); }}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#7E7B86" strokeWidth={2.4} strokeLinecap="round"><Path d="M6 6l12 12M18 6L6 18" /></Svg>
+          <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.text3} strokeWidth={2.4} strokeLinecap="round"><Path d="M6 6l12 12M18 6L6 18" /></Svg>
         </Pressable>
       </View>
     </View>

@@ -70,8 +70,8 @@ function StaffToday() {
         <View style={[styles.head, { paddingTop: top + 4 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: fonts.heading, fontSize: 15, color: '#fff' }}>PawKeep</Text>
-              <View style={styles.pro}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: '#fff' }}>PRO</Text></View>
+              <Text style={{ fontFamily: fonts.heading, fontSize: 15, color: colors.onFill }}>PawKeep</Text>
+              <View style={styles.pro}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.onFill }}>PRO</Text></View>
             </View>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Fri, Nov 27</Text>
           </View>
@@ -80,41 +80,41 @@ function StaffToday() {
               <ProgressRing value={data.stops.length - remaining} total={data.stops.length} size={108} stroke={13} />
             </View>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{data.stops.length} visits today</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.onFill }}>{data.stops.length} visits today</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>
                 {data.profile.route} · {data.profile.hours} · {remaining} to go
               </Text>
               {nextStop ? (
-                <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>
+                <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.onFill }}>
                   Next: {nextStop.time}{nextStop.eta ? ` · ${nextStop.eta}` : ''}
                 </Text>
               ) : (
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>Route complete</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.onFill }}>Route complete</Text>
               )}
             </View>
           </View>
           <View style={styles.map} accessible accessibilityLabel={`Route map with ${data.stops.length} stops`}>
             <Svg viewBox="0 0 350 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-              <G stroke="#43434A" strokeWidth={8} fill="none" strokeLinecap="round">
+              <G stroke={colors.routeRoad} strokeWidth={8} fill="none" strokeLinecap="round">
                 <Path d="M-10 40H360" /><Path d="M-10 92H360" /><Path d="M80 -10V130" /><Path d="M200 -10V130" /><Path d="M290 -10V130" />
               </G>
               <AnimatedPath d="M30 40H80V92H200V40H290V92H330" fill="none" stroke={colors.pink} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="8 10" animatedProps={reduce ? undefined : dash} />
               <G>
                 {PINS.slice(0, data.stops.length).map(([x, y], i) => {
                   const st = status[data.stops[i].id];
-                  const fill = st === 'done' ? colors.sage : st === 'next' ? colors.coral : '#fff';
+                  const fill = st === 'done' ? colors.sage : st === 'next' ? colors.coral : colors.onFill;
                   return (
                     <G key={i}>
                       <Circle cx={x} cy={y} r={11} fill={fill} />
-                      <SvgText x={x} y={y + 4} fontFamily={fonts.bodyXBold} fontSize={12} textAnchor="middle" fill={st === 'up' ? colors.charcoal : '#fff'}>{i + 1}</SvgText>
+                      <SvgText x={x} y={y + 4} fontFamily={fonts.bodyXBold} fontSize={12} textAnchor="middle" fill={st === 'up' ? colors.charcoal : colors.onFill}>{i + 1}</SvgText>
                     </G>
                   );
                 })}
               </G>
             </Svg>
           </View>
-          <View accessibilityRole="text" style={[styles.start, { backgroundColor: onRoute ? colors.sageDark : '#525058' }]}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>{onRoute ? 'On route · customers notified' : 'Not started · see start of day below'}</Text>
+          <View accessibilityRole="text" style={[styles.start, { backgroundColor: onRoute ? colors.sageDark : colors.routeIdle }]}>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.onFill }}>{onRoute ? 'On route · customers notified' : 'Not started · see start of day below'}</Text>
           </View>
         </View>
 
@@ -178,7 +178,7 @@ function StaffToday() {
                 ) : null}
                 {isNext ? (
                   <Pressable accessibilityRole="button" accessibilityLabel={`Open visit: ${s.service}, ${s.who}`} onPress={() => go(`/pro/visit/${s.id}`)} style={styles.open}>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: '#fff' }}>Open visit</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.onFill }}>Open visit</Text>
                   </Pressable>
                 ) : null}
               </Animated.View>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   head: { backgroundColor: colors.inverse, paddingHorizontal: 20, paddingBottom: 20, gap: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   pro: { backgroundColor: colors.coralFill, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  map: { height: 120, borderRadius: 18, backgroundColor: '#2E2E33', overflow: 'hidden' },
+  map: { height: 120, borderRadius: 18, backgroundColor: colors.routeBg, overflow: 'hidden' },
   start: { height: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, borderWidth: 2 },
   thumb: { width: 52, height: 52, borderRadius: 16 },

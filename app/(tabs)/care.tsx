@@ -35,7 +35,7 @@ const NODE = 48;
 const GAP = 10;
 const TAG: Record<LessonState, { text: string; bg: string; fg: string }> = {
   done: { text: 'Done', bg: colors.sageLight, fg: colors.sageDark },
-  now: { text: 'Start', bg: colors.coralFill, fg: '#fff' },
+  now: { text: 'Start', bg: colors.coralFill, fg: colors.onFill },
   next: { text: 'Next', bg: colors.surface, fg: colors.text2 },
   locked: { text: 'Locked', bg: colors.surface, fg: colors.text3 },
   goal: { text: 'Goal', bg: colors.card, fg: colors.goldDark },
@@ -92,7 +92,7 @@ function CareHub() {
             <Text accessibilityRole="header" style={[type.h1, { fontSize: 24 }]}>Care</Text>
           </View>
           <Badge accessibilityLabel={`Learn ring ${info.learn} percent`} label={`Learn ${info.learn}%`} tone="coral" icon={<Svg width={22} height={22} viewBox="0 0 36 36">
-              <Circle cx={18} cy={18} r={14} fill="none" stroke="#FBE9EC" strokeWidth={5} />
+              <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.pinkTint} strokeWidth={5} />
               <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.coral} strokeWidth={5} strokeLinecap="round" strokeDasharray="88" strokeDashoffset={88 * (1 - info.learn / 100)} rotation={-90} origin="18, 18" />
             </Svg>} />
         </Animated.View>
@@ -108,7 +108,7 @@ function CareHub() {
             <LinearGradient colors={['rgba(35,35,38,0)', 'rgba(35,35,38,.82)']} locations={[0.3, 1]} style={StyleSheet.absoluteFill} />
             <Badge label={`Up next · ${info.hero.min} min`} tone="light" style={styles.upNext} />
             <View style={{ position: 'absolute', left: 18, right: 90, bottom: 22, gap: 4 }}>
-              <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{info.hero.title}</Text>
+              <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.onFill }}>{info.hero.title}</Text>
             </View>
             <View style={styles.playWrap}>
               <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 30, backgroundColor: colors.coralFill }, reduce ? { opacity: 0 } : pulseStyle]} />
@@ -148,8 +148,8 @@ function CareHub() {
         <View style={{ marginHorizontal: 20, gap: 4 }} onLayout={(e) => { wrapY.current = e.nativeEvent.layout.y; }}>
           <View style={[styles.chapter, { backgroundColor: cur.id === 'senior' ? colors.sky : cur.id === 'body' ? colors.purple : colors.leaf, borderBottomColor: cur.id === 'senior' ? colors.skyLip : cur.id === 'body' ? colors.purpleLip : colors.leafLip }]}>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text accessibilityRole="header" style={{ fontFamily: fonts.headingBold, fontSize: 22, color: '#fff' }}>{cur.label}</Text>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: '#fff' }}>{doneN} of {n - 1} lessons</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.headingBold, fontSize: 22, color: colors.onFill }}>{cur.label}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onFill }}>{doneN} of {n - 1} lessons</Text>
             </View>
             <Pip state="proud" size={64} />
           </View>
@@ -161,13 +161,13 @@ function CareHub() {
             <Image source={petImages.milo} style={[StyleSheet.absoluteFill, { opacity: 0.55 }]} contentFit="cover" accessibilityLabel="" />
             <PulseDot />
             <View style={{ position: 'absolute', left: 14, right: 14, bottom: 14, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>Read their body language</Text>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill }}>Read their body language</Text>
             </View>
           </Pressable>
           <Pressable accessibilityRole="link" accessibilityLabel="Ask your care team" onPress={() => go('/chat')} style={[styles.tile, { backgroundColor: colors.sageLight, padding: 14, justifyContent: 'space-between' }]}>
             <View style={{ gap: 6 }}>
               <FloatBubble delay={0} style={{ alignSelf: 'flex-start', backgroundColor: colors.card, borderRadius: 14, borderBottomLeftRadius: 4 }} text="She pulls on the leash…" color={colors.charcoal} />
-              <FloatBubble delay={1500} style={{ alignSelf: 'flex-end', backgroundColor: colors.sage, borderRadius: 14, borderBottomRightRadius: 4 }} text="Try this tonight" color="#fff" />
+              <FloatBubble delay={1500} style={{ alignSelf: 'flex-end', backgroundColor: colors.sage, borderRadius: 14, borderBottomRightRadius: 4 }} text="Try this tonight" color={colors.onFill} />
             </View>
             <View style={{ gap: 2 }}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Ask your care team</Text>
@@ -186,7 +186,7 @@ function PulseDot() {
   return (
     <View style={{ position: 'absolute', left: '50%', top: '34%', width: 14, height: 14, marginLeft: -7 }}>
       <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 7, backgroundColor: colors.pink }, ring]} />
-      <View style={{ flex: 1, borderRadius: 7, backgroundColor: colors.pink, borderWidth: 3, borderColor: '#fff' }} />
+      <View style={{ flex: 1, borderRadius: 7, backgroundColor: colors.pink, borderWidth: 3, borderColor: colors.onFill }} />
     </View>
   );
 }

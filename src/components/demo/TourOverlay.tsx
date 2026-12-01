@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   dim: { position: 'absolute', backgroundColor: DIM },
   ring: { position: 'absolute', borderRadius: 18, borderWidth: 2.5, borderColor: '#fff' },
   card: { position: 'absolute', left: 14, right: 14, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 6 },
-  count: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  count: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   title: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 23, color: colors.charcoal },
   body: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.text2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },

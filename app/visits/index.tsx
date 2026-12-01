@@ -164,7 +164,7 @@ export default function Visits() {
         ) : (
           <>
             <Text style={s.sub}>Goes to your care team’s chat, so your Care Pro and coordinator both see it.</Text>
-            <TextInput accessibilityLabel="Message" value={text} onChangeText={setText} placeholder="e.g. The gate code changed" placeholderTextColor="#8A858C" style={s.input} />
+            <TextInput accessibilityLabel="Message" value={text} onChangeText={setText} placeholder="e.g. The gate code changed" placeholderTextColor={colors.placeholder} style={s.input} />
             <Button label="Send" height={52} fontSize={16} disabled={!text.trim()} onPress={() => { if (sheet) { sendFromCustomer(hh, `For ${staffLabel(sheet.visit.proId)} (${sheet.visit.title}, ${sheet.visit.when}): ${text.trim()}`); setDone('Sent to your care team.'); } }} />
           </>
         )}

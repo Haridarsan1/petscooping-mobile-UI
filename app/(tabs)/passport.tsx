@@ -35,7 +35,7 @@ import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
 
-const BGS = ['#232326', '#F4C7CF', '#C2415B', '#EBF3EC', '#232326']; // story slides keep their brand colour blocks in both themes
+const BGS = [colors.onBright, colors.brandPink, colors.coralFill, colors.brandSage, colors.onBright]; // story slides keep their brand colour blocks in both themes
 const DARK_BARS = [1, 3];
 const N = 5;
 
@@ -75,7 +75,7 @@ function Passport() {
             {reduce ? null : <Animated.View style={[styles.shine, shineStyle]} />}
             <View style={styles.recapRow}>
               <View style={{ gap: 4, flex: 1, minWidth: 0, paddingRight: 8 }}>
-                <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{recap.petName}’s {recap.month}</Text>
+                <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.onFill }}>{recap.petName}’s {recap.month}</Text>
               </View>
               <Animated.View style={[styles.playCircle, floatStyle]}>
                 <PlayIcon size={20} />
@@ -116,7 +116,7 @@ function Passport() {
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.pink }}>
                       {picked.earned ? `Earned ${picked.date}` : 'Not earned yet'}
                     </Text>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: '#fff' }}>{picked.title}</Text>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill }}>{picked.title}</Text>
                   </View>
                 }
                 back={
@@ -148,7 +148,7 @@ function StampCell({ stamp: s, index, replay, onPress }: { stamp: StampDef; inde
       <RingStamp size={82} color={s.color ?? colors.borderStrong} rot={s.rot ?? 0} earned={s.earned} replayKey={replay} delay={replay > 0 ? 0 : 150 + index * 120}>
         <StampInner size={62} color={s.color ?? colors.text3} earned={s.earned} title={s.title} sub={s.date} />
       </RingStamp>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 15, color: colors.text3, textAlign: 'center' }}>{s.hint}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 15, color: colors.text3, textAlign: 'center' }}>{s.hint}</Text>
     </Pressable>
   );
 }

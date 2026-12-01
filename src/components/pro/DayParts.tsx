@@ -107,7 +107,7 @@ function Stat({ v, l }: { v: string | number; l: string }) {
   return (
     <View accessible accessibilityLabel={`${l}: ${v}`} style={s.stat}>
       <CountUp value={Number(String(v).split('/')[0])} suffix={String(v).includes('/') ? `/${String(v).split('/')[1]}` : ''} style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal }} />
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{l}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{l}</Text>
     </View>
   );
 }
@@ -116,13 +116,13 @@ export const proLabelOf = staffLabel;
 const s = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10 },
   h: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
-  sub: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18, color: colors.text3 },
+  sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   weather: { backgroundColor: colors.goldTint, borderRadius: 14, padding: 12 },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
   box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   stat: { minWidth: 72, flexBasis: '45%', flexGrow: 1, backgroundColor: colors.surface, borderRadius: 14, padding: 10, gap: 2 },
   dir: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   banner: { minHeight: 34, backgroundColor: colors.inverse, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 12 },
-  bannerTxt: { fontFamily: fonts.bodyXBold, fontSize: 12.5, color: '#fff' },
+  bannerTxt: { fontFamily: fonts.bodyXBold, fontSize: 13, color: '#fff' },
   spin: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: '#fff', borderTopColor: 'transparent' },
 });

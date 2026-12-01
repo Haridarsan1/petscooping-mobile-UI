@@ -56,7 +56,7 @@ function FarewellScreen() {
 
         <View style={styles.sheet}>
           <Animated.View entering={soft(200)} style={{ gap: 6 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: '#4E6651' }}>{FAREWELL.subtitle}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>{FAREWELL.subtitle}</Text>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.headingMedium, fontSize: 24, lineHeight: 31, color: colors.charcoal }}>We’re here with you, every step.</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24, color: colors.text2 }}>
               There’s no rush and nothing you need to organise alone. Your Care Coordinator will guide you through what happens next.
@@ -157,7 +157,7 @@ function FarewellScreen() {
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.sageDark }}>
               If you’d like to talk to someone, we can connect you with pet-loss support resources.
             </Text>
-            <Button label="Find support" variant="ghost" height={44} fontSize={15} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} textStyle={{ color: '#4E6651' }} onPress={() => go('/chat')} />
+            <Button label="Find support" variant="ghost" height={44} fontSize={15} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} textStyle={{ color: colors.sageDark }} onPress={() => go('/chat')} />
           </Animated.View>
         </View>
       </ScrollView>

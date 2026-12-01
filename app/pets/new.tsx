@@ -142,7 +142,7 @@ export default function AddPet() {
                 ))}
               </View>
               <Text style={styles.label}>Name</Text>
-              <TextInput accessibilityLabel="Name" value={name} onChangeText={(t) => setName(t.slice(0, 14))} maxLength={14} placeholder="e.g. Rosie" placeholderTextColor="#8A858C" style={styles.input} />
+              <TextInput accessibilityLabel="Name" value={name} onChangeText={(t) => setName(t.slice(0, 14))} maxLength={14} placeholder="e.g. Rosie" placeholderTextColor={colors.placeholder} style={styles.input} />
             </>
           )}
 
@@ -155,7 +155,7 @@ export default function AddPet() {
                 ))}
               </View>
               <Text style={styles.label}>Breed</Text>
-              <TextInput accessibilityLabel="Search breeds" value={breedQ} onChangeText={setBreedQ} placeholder="Search breeds" placeholderTextColor="#8A858C" autoCorrect={false} style={[styles.input, { height: 52, fontFamily: fonts.bodyMedium, fontSize: 16 }]} />
+              <TextInput accessibilityLabel="Search breeds" value={breedQ} onChangeText={setBreedQ} placeholder="Search breeds" placeholderTextColor={colors.placeholder} autoCorrect={false} style={[styles.input, { height: 52, fontFamily: fonts.bodyMedium, fontSize: 16 }]} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {shownBreeds.map((b) => (
                   <Chip key={b} label={b} selected={breed === b} onPress={() => setBreed(b)} />
@@ -280,11 +280,11 @@ function PassportDone({ pet, photo, months, weight, traits, stage, reduce, top }
   return (
     <View style={[styles.root, { paddingTop: top + 38, paddingHorizontal: 24, paddingBottom: 32, alignItems: 'center', gap: 16 }]}>
       <Animated.View style={[styles.passport, cardStyle]}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1.5, color: colors.pink }}>PAWKEEP PET PASSPORT</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1.5, color: colors.pink }}>PAWKEEP PET PASSPORT</Text>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <Image source={petImages[photo]} style={{ width: 76, height: 76, borderRadius: 20 }} accessibilityLabel="" />
           <View style={{ gap: 3, flex: 1 }}>
-            <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{pet.name}</Text>
+            <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.onFill }}>{pet.name}</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{pet.breed} · {ageText(months)} · {weight} lbs</Text>
           </View>
         </View>
@@ -294,7 +294,7 @@ function PassportDone({ pet, photo, months, weight, traits, stage, reduce, top }
           ))}
         </View>
         <Animated.View style={[styles.stamp, stampStyle]}>
-          <Text style={{ fontFamily: fonts.headingBold, fontSize: 12, color: colors.pink }}>HELLO!</Text>
+          <Text style={{ fontFamily: fonts.headingBold, fontSize: 13, color: colors.pink }}>HELLO!</Text>
         </Animated.View>
       </Animated.View>
       <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>

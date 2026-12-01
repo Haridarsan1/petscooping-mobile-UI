@@ -89,12 +89,12 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
           {results.map((c, i) => (
             <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${c.group}: ${c.label}`} accessibilityState={{ selected: i === sel }} onPress={() => choose(c)} style={[s.row, i === sel ? { backgroundColor: colors.surface } : null]}>
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal, flex: 1 }}>{c.label}</Text>
-              {c.hint ? <Text numberOfLines={1} style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3, flexShrink: 1 }}>{c.hint}</Text> : null}
+              {c.hint ? <Text numberOfLines={1} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, flexShrink: 1 }}>{c.hint}</Text> : null}
               <Text style={s.tag}>{c.group}</Text>
             </Pressable>
           ))}
         </View>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3, paddingHorizontal: 6 }}>↑↓ to move · Enter to open · Esc to close</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, paddingHorizontal: 6 }}>↑↓ to move · Enter to open · Esc to close</Text>
       </Animated.View>
     </Animated.View>
   );
@@ -105,5 +105,5 @@ const s = StyleSheet.create({
   panel: { width: '100%', maxWidth: 560, backgroundColor: colors.cream, borderRadius: radius.xl, padding: 12, gap: 8, borderWidth: 1, borderColor: colors.border },
   input: { height: 52, borderRadius: 14, paddingHorizontal: 16, fontSize: 16, fontFamily: fonts.bodyBold, color: colors.charcoal, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.borderStrong },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 12 },
-  tag: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
+  tag: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },
 });

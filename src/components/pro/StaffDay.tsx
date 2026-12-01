@@ -79,7 +79,7 @@ export function StaffDay({ heading, subline, items, footnote, kind }: { heading:
             </Animated.View>
           ))}
           {kind && me ? <DaySummary proId={me.id} unit={kind === 'vet' ? 'visits' : 'sessions'} /> : null}
-          {footnote ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.text3 }}>{footnote}</Text> : null}
+          {footnote ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>{footnote}</Text> : null}
         </View>
       </ScrollView>
     </View>

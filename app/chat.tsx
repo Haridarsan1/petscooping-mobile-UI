@@ -113,9 +113,9 @@ function Thread({ top }: { top: number }) {
             >
               {role ? <View style={[styles.av, { backgroundColor: role.bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: role.fg }}>{role.initials}</Text></View> : null}
               <View style={{ gap: 4, maxWidth: '76%' }}>
-                {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3, paddingLeft: 4 }}>{m.by ?? role.label}</Text> : null}
+                {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, paddingLeft: 4 }}>{m.by ?? role.label}</Text> : null}
                 <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 22, color: mine ? '#fff' : colors.charcoal }}>{m.text}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 22, color: mine ? colors.onFill : colors.charcoal }}>{m.text}</Text>
                 </View>
                 {m.kind === 'lesson' ? (
                   <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200)}>
@@ -153,7 +153,7 @@ function Thread({ top }: { top: number }) {
                     {uploadNote ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, paddingLeft: 4 }}>Photo upload arrives with the live app.</Text> : null}
                   </Animated.View>
                 ) : null}
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3, paddingHorizontal: 4, textAlign: mine ? 'right' : 'left' }}>{m.time}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, paddingHorizontal: 4, textAlign: mine ? 'right' : 'left' }}>{m.time}</Text>
               </View>
             </Animated.View>
           );
@@ -181,12 +181,12 @@ function Thread({ top }: { top: number }) {
             onChangeText={setDraft}
             onSubmitEditing={send}
             placeholder="Message your care team"
-            placeholderTextColor="#8A858C"
+            placeholderTextColor={colors.placeholder}
             returnKeyType="send"
             style={styles.input}
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Send message" disabled={!canSend || busy} onPress={send} style={[styles.send, { backgroundColor: canSend ? colors.coralFill : colors.borderStrong, transform: [{ scale: canSend ? 1 : 0.92 }] }]}>
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.onFill} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 12h14M13 6l6 6-6 6" /></Svg>
           </Pressable>
         </View>
       </View>
@@ -218,7 +218,7 @@ function TypingDot({ i, reduce }: { i: number; reduce: boolean }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headAv: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  headAv: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   today: { alignSelf: 'center', backgroundColor: colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   av: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bubble: { paddingVertical: 11, paddingHorizontal: 14 },

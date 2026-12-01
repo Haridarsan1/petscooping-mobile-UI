@@ -57,8 +57,8 @@ export default function AdminAreas() {
                 return (
                   <G key={t.zip} onPress={() => setSel(t.zip)}>
                     <Rect x={x} y={y} width={T} height={T} rx={14} fill={fill} opacity={opacity} stroke={sel === t.zip ? colors.charcoal : 'transparent'} strokeWidth={3} />
-                    <SvgText x={x + T / 2} y={y + T / 2 - 2} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={14} fill="#fff">{t.zip}</SvgText>
-                    <SvgText x={x + T / 2} y={y + T / 2 + 16} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={12} fill="#fff">{t.kind === 'covered' ? 'covered' : `${t.signups} waiting`}</SvgText>
+                    <SvgText x={x + T / 2} y={y + T / 2 - 2} textAnchor="middle" fontFamily={fonts.bodyXBold} fontSize={14} fill={colors.onFill}>{t.zip}</SvgText>
+                    <SvgText x={x + T / 2} y={y + T / 2 + 16} textAnchor="middle" fontFamily={fonts.bodyBold} fontSize={12} fill={colors.onFill}>{t.kind === 'covered' ? 'covered' : `${t.signups} waiting`}</SvgText>
                   </G>
                 );
               })}
@@ -67,7 +67,7 @@ export default function AdminAreas() {
               <Pill text="Covered" tone="sage" />
               <Pill text="Waitlist demand" tone="pink" />
             </View>
-            {pick ? <KV k={pick.zip} v={pick.city} sub={pick.kind === 'covered' ? 'Covered in the demo' : `${pick.signups} signups waiting · demo`} /> : <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>Tap a tile for details.</Text>}
+            {pick ? <KV k={pick.zip} v={pick.city} sub={pick.kind === 'covered' ? 'Covered in the demo' : `${pick.signups} signups waiting · demo`} /> : <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Tap a tile for details.</Text>}
           </Panel>
 
           <View style={{ flex: stack ? undefined : 1, width: stack ? '100%' : undefined, gap: 18 }}>

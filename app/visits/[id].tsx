@@ -58,7 +58,7 @@ function along(t: number) {
   return { x: 290, y: 210 };
 }
 
-const GRADS: [string, string][] = [['#B9CDBB', colors.sage], [colors.borderStrong, colors.text3], [colors.pink, colors.coral]];
+const GRADS: [string, string][] = [[colors.mapGreen, colors.sage], [colors.borderStrong, colors.text3], [colors.pink, colors.coral]];
 
 export default function VisitRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -197,26 +197,26 @@ function MapView({ moving, reduce }: { moving: boolean; reduce: boolean }) {
   const halo = useAnimatedProps(() => { const p = along(travel.value); return { cx: p.x, cy: p.y }; });
   const dot = useAnimatedProps(() => { const p = along(travel.value); return { cx: p.x, cy: p.y }; });
   return (
-    <View style={{ height: 300, backgroundColor: '#EEEAE3', overflow: 'hidden' }}>
+    <View style={{ height: 300, backgroundColor: colors.mapBg, overflow: 'hidden' }}>
       <Svg viewBox="0 0 390 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} accessibilityLabel="Map showing your Care Pro’s route to your home">
-        <G stroke="#FFFFFF" strokeWidth={14} fill="none" strokeLinecap="round">
+        <G stroke={colors.mapRoad} strokeWidth={14} fill="none" strokeLinecap="round">
           <Path d="M-10 90H400" /><Path d="M-10 210H400" /><Path d="M90 -10V310" /><Path d="M250 -10V310" /><Path d="M330 -10V310" />
         </G>
-        <G fill="#E2DCD3">
+        <G fill={colors.mapBlock}>
           <Rect x={108} y={108} width={124} height={84} rx={10} /><Rect x={268} y={108} width={44} height={84} rx={10} />
           <Rect x={108} y={228} width={124} height={70} rx={10} /><Rect x={-10} y={108} width={82} height={84} rx={10} />
         </G>
-        <Rect x={268} y={228} width={44} height={60} rx={10} fill="#D3E3D5" />
+        <Rect x={268} y={228} width={44} height={60} rx={10} fill={colors.mapGreen} />
         <AnimatedPath d={ROUTE} fill="none" stroke={colors.coral} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="10 14" animatedProps={reduce ? undefined : dash} />
         <G transform="translate(290 218)">
           <Circle r={22} fill={colors.coral} opacity={0.18} />
           <Circle r={12} fill={colors.coral} />
-          <Path d="M-5 -1L0 -6L5 -1V5H-5z" fill="#FFFFFF" />
+          <Path d="M-5 -1L0 -6L5 -1V5H-5z" fill={colors.onFill} />
         </G>
         {moving ? (
           <>
-            <AnimatedCircle r={16} fill="#232326" opacity={0.2} animatedProps={halo} />
-            <AnimatedCircle r={10} fill="#232326" stroke="#FFFFFF" strokeWidth={3} animatedProps={dot} />
+            <AnimatedCircle r={16} fill={colors.inverse} opacity={0.2} animatedProps={halo} />
+            <AnimatedCircle r={10} fill={colors.inverse} stroke={colors.onFill} strokeWidth={3} animatedProps={dot} />
           </>
         ) : null}
       </Svg>
@@ -264,7 +264,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
               <Image source={samplePhotos(visit)[i % samplePhotos(visit).length].source} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
               <LinearGradient colors={['rgba(35,35,38,0)', 'rgba(35,35,38,.55)']} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
               <View style={{ flex: 1, justifyContent: 'flex-end', padding: 12, paddingBottom: 30 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' }}>{label}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>{label}</Text>
               </View>
             </Pressable>
           ))}
@@ -282,7 +282,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
         {r.badges.map((b, i) => (
           <Animated.View key={b.label} entering={reduce ? undefined : ZoomIn.duration(550).delay(400 + i * 180)} style={styles.badge}>
             <View style={[styles.badgeIcon, { backgroundColor: b.color }]}>
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><Path d={b.path} /></Svg>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.onFill} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><Path d={b.path} /></Svg>
             </View>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, textAlign: 'center', lineHeight: 15, color: colors.charcoal }}>{b.label}</Text>
           </Animated.View>
@@ -293,7 +293,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
 
       <View style={styles.ringNote}>
         <Svg width={34} height={34} viewBox="0 0 36 36">
-          <Circle cx={18} cy={18} r={14} fill="none" stroke="#D3E3D5" strokeWidth={5} />
+          <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.mapGreen} strokeWidth={5} />
           <AnimatedCircle cx={18} cy={18} r={14} fill="none" stroke={colors.sage} strokeWidth={5} strokeLinecap="round" strokeDasharray="88" animatedProps={ring} rotation={-90} origin="18, 18" />
         </Svg>
         <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>

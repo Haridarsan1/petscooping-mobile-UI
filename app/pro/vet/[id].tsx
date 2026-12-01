@@ -50,7 +50,7 @@ export default function VetVisitScreen() {
 
       <View style={detailStyles.box}>
         <Text style={detailStyles.h}>Visit notes</Text>
-        <TextInput accessibilityLabel="Visit notes" multiline value={note} onChangeText={setNote} placeholder={`Exam notes for ${visit.petName}`} placeholderTextColor="#8A858C" style={detailStyles.input} />
+        <TextInput accessibilityLabel="Visit notes" multiline value={note} onChangeText={setNote} placeholder={`Exam notes for ${visit.petName}`} placeholderTextColor={colors.placeholder} style={detailStyles.input} />
         <Button label="Save visit notes" variant="dark" height={48} fontSize={14} disabled={!canNote || !petId || !note.trim()} onPress={() => { if (petId) { addVetNote(petId, note); setNote(''); setMsg('Visit notes saved to the health wallet'); } }} />
         {notes.map((n) => <Text key={n.id} style={detailStyles.muted}>{n.time} · {n.text}</Text>)}
       </View>

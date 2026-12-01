@@ -41,7 +41,7 @@ export function ClockPanel() {
 
 const s = StyleSheet.create({
   clock: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 12, gap: 2 },
-  label: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
+  label: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.coral },
   time: { fontFamily: fonts.heading, fontSize: 24, color: colors.charcoal },
   next: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   sc: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 10 },

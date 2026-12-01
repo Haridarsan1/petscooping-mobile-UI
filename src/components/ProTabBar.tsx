@@ -71,7 +71,7 @@ export function ProTabBar({ state, navigateToTab }: BottomTabBarProps) {
             style={styles.item}
           >
             {def.draw(color, focused)}
-            <Text style={{ fontSize: 12, color, fontFamily: focused ? fonts.bodyXBold : fonts.bodyBold }}>{def.label}</Text>
+            <Text style={{ fontSize: 13, color, fontFamily: focused ? fonts.bodyXBold : fonts.bodyBold }}>{def.label}</Text>
           </Pressable>
         );
       })}

@@ -40,7 +40,7 @@ export function ProgressRing({ value, total, size = 92, stroke = 10, track, colo
         </Animated.View>
       )}
       <Text style={{ fontFamily: fonts.headingBold, fontSize: size * 0.26, color: colors.charcoal }}>{label ?? `${value}/${total}`}</Text>
-      {sub ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{sub}</Text> : null}
+      {sub ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{sub}</Text> : null}
     </View>
   );
 }

@@ -35,6 +35,12 @@ export const LIGHT = {
   sky: '#2B78BE', skyLip: '#1D5589', skyTint: '#E1F0FC', skyInk: '#1B5185',
   purple: '#7B5BC4', purpleLip: '#563B9C', purpleTint: '#EEE8FA', purpleInk: '#4E3590',
   coralLip: '#8F2740', pinkLip: '#D997A4', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#D5CFD2',
+  /** fixed colours that must not flip in dark mode: white on fills, dark ink on bright fills, brand blocks */
+  onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
+  placeholder: '#8A858C', goldSoft: '#E6C473',
+  /** illustrated maps (checkout, live visit) and the Care Pro route map */
+  mapBg: '#EEEAE3', mapRoad: '#FFFFFF', mapBlock: '#E2DCD3', mapGreen: '#D3E3D5',
+  routeBg: '#2E2E33', routeRoad: '#43434A', routeIdle: '#525058',
 } as const;
 
 export type ColorKey = keyof typeof LIGHT;
@@ -69,6 +75,10 @@ export const DARK: Record<ColorKey, string> = {
   sky: '#2B78BE', skyLip: '#1B4F80', skyTint: '#1B2A38', skyInk: '#9CCBF0',
   purple: '#7B5BC4', purpleLip: '#4D3490', purpleTint: '#2B2438', purpleInk: '#CDB9F3',
   coralLip: '#8F2740', pinkLip: '#5E2937', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#14110F',
+  onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
+  placeholder: '#A39D98', goldSoft: '#9C7A2A',
+  mapBg: '#2F2B29', mapRoad: '#3F3A38', mapBlock: '#38332F', mapGreen: '#33443A',
+  routeBg: '#2E2E33', routeRoad: '#43434A', routeIdle: '#525058',
 };
 
 export const COLOR_KEYS = Object.keys(LIGHT) as ColorKey[];

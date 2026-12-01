@@ -184,7 +184,7 @@ export default function Welcome() {
             {coverage?.covered && (
               <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 16 }}>
                 <View style={styles.okCard} accessibilityLiveRegion="polite">
-                  <View style={styles.okDot}><CheckIcon size={18} color="#fff" /></View>
+                  <View style={styles.okDot}><CheckIcon size={18} color={colors.onFill} /></View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>Great news, we’re in {coverage.city}</Text>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>All six services available in your area.</Text>
@@ -239,7 +239,7 @@ export default function Welcome() {
           <View style={styles.preview}>
             <Image source={petImages[previewImg]} style={{ width: 56, height: 56, borderRadius: 16 }} accessibilityLabel="" />
             <View style={{ gap: 2 }}>
-              <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: '#fff' }}>{displayName}</Text>
+              <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.onFill }}>{displayName}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>
                 {kind === 'dog' ? 'Dog' : 'Cat'} · {STAGES.find(([id]) => id === stage)?.[1]}
               </Text>
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   speciesImg: { width: 84, height: 84, borderRadius: 42 },
   nameInput: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
   preview: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inverse, borderRadius: 22, padding: 14 },
-  passportTag: { position: 'absolute', right: 14, top: 14, fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.pink },
+  passportTag: { position: 'absolute', right: 14, top: 14, fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink },
   avatarBox: { alignSelf: 'center', width: 120, height: 120, marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 60, borderWidth: 3, borderStyle: 'dashed', borderColor: colors.pink },
   avatar: { width: 100, height: 100, borderRadius: 50 },
   planItem: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },

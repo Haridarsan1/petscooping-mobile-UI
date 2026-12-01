@@ -107,7 +107,7 @@ export function Demo3() {
       {stats.map(([a, b]) => (
         <View key={a} style={styles.stat}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.charcoal }}>{a}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text3 }}>{b}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{b}</Text>
         </View>
       ))}
     </Animated.View>

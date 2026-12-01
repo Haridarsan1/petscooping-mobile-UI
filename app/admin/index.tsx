@@ -16,7 +16,7 @@ import { colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
-const CHIP: Record<DispatchKind, [string, string]> = { issue: [colors.pinkTint, colors.coralPressed], done: [colors.sageLight, colors.sageDark], live: [colors.inverse, '#fff'], sched: [colors.surface, colors.text2] };
+const CHIP: Record<DispatchKind, [string, string]> = { issue: [colors.pinkTint, colors.coralPressed], done: [colors.sageLight, colors.sageDark], live: [colors.inverse, colors.onFill], sched: [colors.surface, colors.text2] };
 type Filter = 'all' | 'live' | 'issues';
 
 export default function AdminDashboard() {
@@ -36,7 +36,7 @@ export default function AdminDashboard() {
           <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>Today’s operations</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <View style={styles.demo}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.goldDark }}>Demo data</Text></View>
+          <View style={styles.demo}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>Demo data</Text></View>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: storm, disabled: !canStorm }} disabled={!canStorm} onPress={() => setStorm(!storm)} style={[styles.stormBtn, !canStorm ? { opacity: 0.5 } : null]}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{!canStorm ? 'Storm mode: admin only' : storm ? 'Turn off storm mode' : 'Weather reschedule'}</Text>
           </Pressable>
@@ -46,7 +46,7 @@ export default function AdminDashboard() {
       {storm ? (
         <Animated.View entering={FadeInDown.duration(400)} style={styles.storm} accessibilityLiveRegion="polite">
           <View style={{ flex: 1, minWidth: 240, gap: 2 }}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: '#fff' }}>Storm mode on for Austin south</Text>
+            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.onFill }}>Storm mode on for Austin south</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>
               The next yard visit for each household moves to the next free slot. Owners get one message with the new time. Farewell households are excluded.
             </Text>
@@ -97,7 +97,7 @@ export default function AdminDashboard() {
                         <View style={COLS[4]}>
                           <View style={[styles.status, { backgroundColor: CHIP[r.kind][0] }]}>
                             {r.kind === 'live' ? <LiveDot reduce={reduce} /> : null}
-                            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: CHIP[r.kind][1] }}>{r.status}</Text>
+                            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: CHIP[r.kind][1] }}>{r.status}</Text>
                           </View>
                         </View>
                       </Pressable>
@@ -113,7 +113,7 @@ export default function AdminDashboard() {
                   <View key={i.title} style={[styles.issue, { backgroundColor: i.urgent ? colors.pinkTint : colors.surface }]}>
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: i.urgent ? colors.coralPressed : colors.charcoal }}>{i.title}</Text>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>{i.body}</Text>
-                    {i.foot ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text2 }}>{i.foot}</Text> : null}
+                    {i.foot ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text2 }}>{i.foot}</Text> : null}
                   </View>
                 ))}
               </View>
@@ -126,7 +126,7 @@ export default function AdminDashboard() {
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text2 }}>Coordinator assigned · home vet visit being arranged with an independent licensed veterinarian</Text>
                   </View>
                 </View>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 18, color: colors.sageDark }}>Messages, reminders and promotions for this pet are paused automatically.</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.sageDark }}>Messages, reminders and promotions for this pet are paused automatically.</Text>
               </View>
               <View style={[styles.panel, { padding: 18, gap: 8 }]}>
                 <Text accessibilityRole="header" style={styles.h2}>Waitlist demand</Text>
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, padding: 4, gap: 4 },
   tab: { minHeight: 44, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center' },
   tr: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 8 },
-  th: { paddingVertical: 10, fontFamily: fonts.bodyXBold, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.7, color: colors.text3 },
+  th: { paddingVertical: 10, fontFamily: fonts.bodyXBold, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.7, color: colors.text3 },
   td: { paddingVertical: 14, fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.charcoal },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },

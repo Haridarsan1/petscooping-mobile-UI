@@ -90,7 +90,7 @@ export default function AdminCustomer() {
             {[...visits.today, ...visits.upcoming].length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>None scheduled.</Text> : null}
             {[...visits.today, ...visits.upcoming].map((v) => (
               <LinkRow key={v.id} label={v.title} sub={`${v.when} · ${v.time} · ${staffLabel(v.proId)}${v.status === 'done' ? ' · completed' : ''}`}
-                right={canMove && v.status !== 'done' ? <Button label="Reschedule" variant="outline" height={44} fontSize={12} onPress={() => setPickVisit(pickVisit === v.id ? null : v.id)} /> : undefined} />
+                right={canMove && v.status !== 'done' ? <Button label="Reschedule" variant="outline" height={44} fontSize={13} onPress={() => setPickVisit(pickVisit === v.id ? null : v.id)} /> : undefined} />
             ))}
             {move ? (
               <View style={{ gap: 8, backgroundColor: colors.surface, borderRadius: 14, padding: 12 }}>
@@ -113,7 +113,7 @@ export default function AdminCustomer() {
           <Panel title="Chat">
             {hasChat ? thread.slice(-5).map((m) => (
               <View key={m.id} style={{ gap: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{m.from === 'me' ? 'Customer' : (m.by ?? CHAT_ROLES[m.from as ChatRole].label)} · {m.time}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>{m.from === 'me' ? 'Customer' : (m.by ?? CHAT_ROLES[m.from as ChatRole].label)} · {m.time}</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.charcoal }}>{m.text}</Text>
               </View>
             )) : <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>This example household has no chat in the demo.</Text>}
@@ -146,14 +146,14 @@ export default function AdminCustomer() {
           <Panel title="Timeline">
             {timelineFor(key).slice(0, 14).map((t) => (
               <View key={t.id} style={{ gap: 1, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.text3 }}>{t.at} · {t.actor}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>{t.at} · {t.actor}</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19, color: colors.charcoal }}>{t.text}</Text>
               </View>
             ))}
           </Panel>
         </View>
       </View>
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Demonstration pricing and data. {serviceName('vet')} is provided by independent licensed veterinarians.</Text>
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demonstration pricing and data. {serviceName('vet')} is provided by independent licensed veterinarians.</Text>
     </AdminShell>
   );
 }

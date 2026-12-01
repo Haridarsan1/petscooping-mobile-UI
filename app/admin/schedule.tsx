@@ -62,7 +62,7 @@ export default function AdminSchedule() {
               const bad = !canPerform(st.id, open.service);
               return (
                 <Pressable key={st.id} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: !canMove }} accessibilityLabel={`${st.label}${bad ? ', cannot perform this service' : ''}`} disabled={!canMove} onPress={() => setPro(st.id)} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, justifyContent: 'center', opacity: bad ? 0.55 : 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.charcoal }}>{st.label}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.onFill : colors.charcoal }}>{st.label}</Text>
                 </Pressable>
               );
             })}
@@ -73,7 +73,7 @@ export default function AdminSchedule() {
               const on = !!date && sameDate(date, d);
               return (
                 <Pressable key={`${d.m}-${d.d}`} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: !canMove }} accessibilityLabel={dateLabel(d)} disabled={!canMove} onPress={() => setDate(d)} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, justifyContent: 'center' }}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? '#fff' : colors.charcoal }}>{dateLabel(d)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: on ? colors.onFill : colors.charcoal }}>{dateLabel(d)}</Text>
                 </Pressable>
               );
             })}
@@ -99,7 +99,7 @@ export default function AdminSchedule() {
         {(['yard', 'litter', 'groom', 'vet', 'train'] as const).map((sv) => (
           <View key={sv} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: SERVICE_COLOR[sv] }} />
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text2 }}>{serviceName(sv)}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 }}>{serviceName(sv)}</Text>
           </View>
         ))}
       </View>

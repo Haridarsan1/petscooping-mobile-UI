@@ -45,7 +45,7 @@ export default function TrainerSession() {
     <StaffDetail title="Training session" who={session.who} image={session.image} meta={`${session.time} · ${session.topic}`}>
       <View style={detailStyles.box}>
         <Text style={detailStyles.h}>Session notes</Text>
-        <TextInput accessibilityLabel="Session notes" multiline value={note} onChangeText={setNote} placeholder={`How did ${session.petName} do?`} placeholderTextColor="#8A858C" style={detailStyles.input} />
+        <TextInput accessibilityLabel="Session notes" multiline value={note} onChangeText={setNote} placeholder={`How did ${session.petName} do?`} placeholderTextColor={colors.placeholder} style={detailStyles.input} />
         <Button label="Save notes" variant="dark" height={48} fontSize={14} disabled={!canNote || !note.trim()} onPress={() => { addTrainerNote(session.id, note); setNote(''); setSaved('Notes saved'); }} />
         {saved ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.sageDark }}>{saved}</Text> : null}
         {notes.map((n) => (
@@ -68,13 +68,13 @@ export default function TrainerSession() {
                 onPress={() => setPick(o.slug)}
                 style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: on ? colors.charcoal : colors.border, backgroundColor: on ? colors.inverse : colors.card, paddingHorizontal: 14, justifyContent: 'center' }}
               >
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? '#fff' : colors.charcoal }}>{o.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: on ? colors.textOnDark2 : colors.text3 }}>{o.meta}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? colors.onFill : colors.charcoal }}>{o.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: on ? colors.textOnDark2 : colors.text3 }}>{o.meta}</Text>
               </Pressable>
             );
           })}
         </View>
-        <TextInput accessibilityLabel="Note for the owner" value={hwNote} onChangeText={setHwNote} placeholder="Optional note for the owner" placeholderTextColor="#8A858C" style={[detailStyles.input, { minHeight: 52 }]} />
+        <TextInput accessibilityLabel="Note for the owner" value={hwNote} onChangeText={setHwNote} placeholder="Optional note for the owner" placeholderTextColor={colors.placeholder} style={[detailStyles.input, { minHeight: 52 }]} />
         <Button
           label={hh ? `Assign “${opt.title}”` : 'Owner is not a demo account'}
           height={52}

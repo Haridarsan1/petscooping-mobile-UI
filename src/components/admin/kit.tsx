@@ -27,7 +27,7 @@ export function Pill({ text, tone = 'grey' }: { text: string; tone?: keyof typeo
   const [bg, fg] = TONES[tone];
   return (
     <View style={[s.pill, { backgroundColor: bg }]}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: fg }}>{text}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: fg }}>{text}</Text>
     </View>
   );
 }
@@ -35,10 +35,10 @@ export function Pill({ text, tone = 'grey' }: { text: string; tone?: keyof typeo
 export function KV({ k, v, sub }: { k: string; v: string; sub?: string }) {
   return (
     <View style={s.kv}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text3, minWidth: 96 }}>{k}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3, minWidth: 96 }}>{k}</Text>
       <View style={{ flex: 1, gap: 1 }}>
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{v}</Text>
-        {sub ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text3 }}>{sub}</Text> : null}
+        {sub ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{sub}</Text> : null}
       </View>
     </View>
   );
@@ -49,7 +49,7 @@ export function LinkRow({ label, sub, href, right }: { label: string; sub?: stri
     <View style={s.link}>
       <View style={{ flex: 1, gap: 1 }}>
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{label}</Text>
-        {sub ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.text3 }}>{sub}</Text> : null}
+        {sub ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text3 }}>{sub}</Text> : null}
       </View>
       {right}
     </View>

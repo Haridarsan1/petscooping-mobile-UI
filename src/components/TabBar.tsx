@@ -134,5 +134,5 @@ const styles = StyleSheet.create({
   item: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
   slider: { position: 'absolute', top: 0, left: 0, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },
   indicatorUnused: { position: 'absolute', top: -8, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },
-  label: { fontSize: 12 },
+  label: { fontSize: 13 },
 });

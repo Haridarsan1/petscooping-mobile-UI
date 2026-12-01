@@ -186,7 +186,7 @@ export default function YourPlan() {
                           onPress={() => setOption(d, i)}
                           style={[styles.segBtn, !canEdit ? { opacity: 0.6 } : null, on ? { backgroundColor: i === 0 ? colors.card : colors.inverse } : null]}
                         >
-                          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? (i === 0 ? colors.charcoal : '#fff') : colors.text2 }}>{lab}</Text>
+                          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: on ? (i === 0 ? colors.charcoal : colors.onFill) : colors.text2 }}>{lab}</Text>
                         </Pressable>
                       );
                     })}
@@ -228,7 +228,7 @@ export default function YourPlan() {
           <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>
             {quote.serviceCount} {quote.serviceCount === 1 ? 'service' : 'services'} · per month
           </Text>
-          <Text accessibilityLabel={`${quote.total} dollars per month`} style={{ fontFamily: fonts.heading, fontSize: 26, color: '#fff' }}>${shown}</Text>
+          <Text accessibilityLabel={`${quote.total} dollars per month`} style={{ fontFamily: fonts.heading, fontSize: 26, color: colors.onFill }}>${shown}</Text>
         </View>
         <Button label="Review plan" height={52} fontSize={16} onPress={() => setSheet(true)} />
       </View>
