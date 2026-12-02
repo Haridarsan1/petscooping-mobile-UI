@@ -9,7 +9,7 @@ import { useReduceMotion } from '../../theme/useReduceMotion';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-/** Animated progress ring with a centre label (e.g. "3/5"). The arc grows to its value; instant with reduce motion. */
+/** Animated progress ring with a center label (e.g. "3/5"). The arc grows to its value; instant with reduce motion. */
 export function ProgressRing({ value, total, size = 92, stroke = 10, track, color = colors.sage, label, sub }: { value: number; total: number; size?: number; stroke?: number; track?: string; color?: string; label?: string; sub?: string }) {
   const reduce = useReduceMotion();
   const r = (size - stroke) / 2;

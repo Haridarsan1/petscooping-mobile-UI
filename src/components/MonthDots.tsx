@@ -20,7 +20,7 @@ type Props = {
   animateKey?: string | number;
 };
 
-/** Mini month calendar with coloured dots under the days that have a visit. */
+/** Mini month calendar with colored dots under the days that have a visit. */
 export function MonthDots({ year = 2026, month = 12, marks, today, animateKey }: Props) {
   const first = new Date(year, month - 1, 1).getDay();
   const count = new Date(year, month, 0).getDate();

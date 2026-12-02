@@ -47,7 +47,7 @@ describe('resetDemo', () => {
 describe('tour and presenter notes', () => {
   it('has about ten stops, each with a title and body', () => {
     expect(TOUR_STEPS.length).toBeGreaterThanOrEqual(9);
-    expect(TOUR_STEPS.length).toBeLessThanOrEqual(14);
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(16);
     for (const s of TOUR_STEPS) expect(s.title && s.body && s.route).toBeTruthy();
   });
   it('every tour route has presenter notes with 1–3 bullets', () => {

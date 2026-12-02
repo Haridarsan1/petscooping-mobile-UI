@@ -5,7 +5,7 @@ export type ThemePref = 'system' | 'light' | 'dark';
 const block = (map: Record<string, string>) => COLOR_KEYS.map((k) => `--pk-${k}:${map[k]};`).join('');
 
 /**
- * Web: colours are CSS variables, so switching Light / Dark / System repaints everything instantly,
+ * Web: colors are CSS variables, so switching Light / Dark / System repaints everything instantly,
  * including styles created once at startup. Does nothing outside a browser.
  */
 export function installWebTheme() {

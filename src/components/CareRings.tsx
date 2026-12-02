@@ -56,7 +56,7 @@ type Props = {
   play: number;
   image: number;
   accessibilityLabel: string;
-  /** increment to bump the centre photo and fire the paw burst */
+  /** increment to bump the center photo and fire the paw burst */
   burstKey?: number;
   /** increment when a ring closes: a soft glow pulses behind the rings */
   glowKey?: number;

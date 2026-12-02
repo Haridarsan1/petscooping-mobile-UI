@@ -1,4 +1,6 @@
 import { resetTips } from './tips';
+import { resetRecords } from './petRecords';
+import { resetTraining } from './trainingPlans';
 import { resetApiState } from './api';
 import { farewellStore, notifInitial, notifStore } from './appState';
 import { resetChat } from './chatStore';
@@ -64,6 +66,8 @@ export function resetDemo() {
   resetProOps();
   resetWellness();
   resetTips();
+  resetRecords();
+  resetTraining();
   resetSession();
   demoStore.set({ tourActive: false, tourStep: 0 });
 }

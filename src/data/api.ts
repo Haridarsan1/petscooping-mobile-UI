@@ -61,6 +61,8 @@ import {
   TodayCard,
   Story,
 } from './types';
+import { graduatedFor } from './trainingPlans';
+import { HOUSEHOLD_PETS } from './accounts';
 
 /**
  * Mock API. Every function is async and returns plain JSON-shaped objects so it can be replaced by
@@ -270,7 +272,8 @@ export const api = {
   async getPassport(): Promise<{ stamps: StampDef[]; recap: typeof RECAP }> {
     const lee = currentHouseholdId() === 'lee';
     const quest: StampDef = { id: 'quests', title: 'Quest day', date: 'Nov 27', hint: 'Daily quests', earned: allQuestsDone(), color: colors.sky, rot: 4, how: 'Finish all three daily quests in one day. Demo only, no rewards.' };
-    return wait(lee ? { stamps: [...PASSPORT_STAMPS_LEE, quest], recap: RECAP_LEE } : { stamps: [...PASSPORT_STAMPS, quest], recap: RECAP });
+    const grads: StampDef[] = HOUSEHOLD_PETS[currentHouseholdId()].flatMap(graduatedFor).map((m, i) => ({ id: `grad-${m.id}`, title: m.title.slice(0, 18), date: 'Nov 27', hint: 'Graduated', earned: true, color: colors.coral, rot: i % 2 ? 5 : -5, how: `Graduated by the trainer: ${m.title}.` }));
+    return wait(lee ? { stamps: [...PASSPORT_STAMPS_LEE, quest, ...grads], recap: RECAP_LEE } : { stamps: [...PASSPORT_STAMPS, quest, ...grads], recap: RECAP });
   },
 
   /** Property-manager inquiry. The only promise is that the team follows up; no prices or terms are given. */

@@ -1,3 +1,4 @@
+import { Portal } from '../overlay/SheetHost';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
@@ -71,6 +72,7 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
   };
 
   return (
+    <Portal layer="sheet">
     <Animated.View entering={FadeIn.duration(reduce ? 80 : 160)} exiting={FadeOut.duration(120)} style={s.scrim}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close search" onPress={onClose} style={StyleSheet.absoluteFill} />
       <Animated.View entering={reduce ? undefined : ZoomIn.duration(180)} accessibilityViewIsModal accessibilityLabel="Command palette" style={s.panel}>
@@ -97,11 +99,12 @@ export function CommandPalette({ visible, onClose }: { visible: boolean; onClose
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, paddingHorizontal: 6 }}>↑↓ to move · Enter to open · Esc to close</Text>
       </Animated.View>
     </Animated.View>
+    </Portal>
   );
 }
 
 const s = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim, alignItems: 'center', paddingTop: 90, paddingHorizontal: 16, zIndex: 40 },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim, alignItems: 'center', paddingTop: 90, paddingHorizontal: 16 },
   panel: { width: '100%', maxWidth: 560, backgroundColor: colors.cream, borderRadius: radius.xl, padding: 12, gap: 8, borderWidth: 1, borderColor: colors.border },
   input: { height: 52, borderRadius: 14, paddingHorizontal: 16, fontSize: 16, fontFamily: fonts.bodyBold, color: colors.charcoal, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.borderStrong },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 12 },

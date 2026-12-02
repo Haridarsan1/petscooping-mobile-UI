@@ -5,6 +5,7 @@ import { Button } from '../Button';
 import { PawBurst } from '../PawBurst';
 import { CountUp } from '../motion/CountUp';
 import { useQuiet } from '../motion/QuietMotion';
+import { Portal } from '../overlay/SheetHost';
 import { Pip } from '../pip/Pip';
 import { Text } from '../ScaledText';
 import { playSfx } from '../../data/sound';
@@ -22,10 +23,10 @@ const FLOOD: Record<CelebrationTone, { bg: string; fg: string; btn: 'green' | 's
 };
 
 /**
- * Full-screen celebration: the colour floods in from the centre, paw confetti bursts, a big stamp slams down, a big
+ * Full-screen celebration: the color floods in from the center, paw confetti bursts, a big stamp slams down, a big
  * number counts up and a Continue button waits. Used for lesson complete, ring closed, quest complete, stamp earned,
  * first visit booked (pending) and visit report arrived. Never used in farewell screens (it renders nothing there).
- * With reduce motion the colour simply fades in and everything shows at once.
+ * With reduce motion the color simply fades in and everything shows at once.
  */
 export function Celebration({
   visible, tone = 'leaf', title, subtitle, stamp, number, unit, onContinue, continueLabel = 'Continue', mascot = true,
@@ -34,7 +35,7 @@ export function Celebration({
 }) {
   const quiet = useQuiet();
   if (!visible || quiet) return null;
-  return <Body mascot={mascot} tone={tone} title={title} subtitle={subtitle} stamp={stamp} number={number} unit={unit} onContinue={onContinue} continueLabel={continueLabel} />;
+  return <Portal layer="celebration"><Body mascot={mascot} tone={tone} title={title} subtitle={subtitle} stamp={stamp} number={number} unit={unit} onContinue={onContinue} continueLabel={continueLabel} /></Portal>;
 }
 
 function Body({ mascot, tone, title, subtitle, stamp, number, unit, onContinue, continueLabel }: Omit<Parameters<typeof Celebration>[0], 'visible'> & { continueLabel: string }) {
@@ -84,7 +85,7 @@ function Body({ mascot, tone, title, subtitle, stamp, number, unit, onContinue, 
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFill, zIndex: 60, justifyContent: 'center' },
+  wrap: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 24 },
   title: { fontFamily: fonts.headingBold, fontSize: 32, textAlign: 'center' },
   stamp: { borderWidth: 4, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 10 },

@@ -19,6 +19,8 @@ import { go } from '../nav';
 import { colors, fonts, radius, type } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
 import { Badge } from './Badge';
+import { PetIdCard } from './health/PetIdCard';
+import { GuidanceSections } from './health/GuidanceSections';
 import { EmptyState } from './EmptyState';
 import { useScreenState } from '../data/demoState';
 
@@ -156,6 +158,9 @@ export function PetProfileView({ petId, showBack = true }: Props) {
             </View>
           ) : null}
 
+          <PetIdCard petId={pet.id} image={pet.image} breed={pet.breed} />
+          <GuidanceSections petId={pet.id} petName={pet.name} />
+
           <View accessibilityRole="tablist" style={styles.tabs}>
             {(['timeline', 'about'] as const).map((t) => {
               const on = tab === t;
@@ -224,7 +229,8 @@ export function PetProfileView({ petId, showBack = true }: Props) {
 
           <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <LinkCard title="Health wallet" sub="" onPress={() => go('/health')} />
+              <LinkCard title="Health & records" sub="" onPress={() => go(`/health?pet=${pet.id}`)} />
+              <LinkCard title="Pet resume" sub="" onPress={() => go(`/pets/${pet.id}/resume`)} />
               <LinkCard title="Farewell care" sub="" onPress={() => go(`/pets/${pet.id}/farewell`)} />
             </View>
           </Animated.View>

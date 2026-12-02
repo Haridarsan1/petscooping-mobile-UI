@@ -29,6 +29,7 @@ import { Button } from '../../src/components/Button';
 import { CareRings } from '../../src/components/CareRings';
 import { Chip } from '../../src/components/Chip';
 import { PipTip } from '../../src/components/pip/PipTip';
+import { NeedsAttentionCard } from '../../src/components/health/NeedsAttentionCard';
 import { StoryViewer } from '../../src/components/StoryViewer';
 import { SwipeCard, SwipeCardHandle } from '../../src/components/SwipeCard';
 import { api } from '../../src/data/api';
@@ -225,6 +226,7 @@ function Home() {
           ) : null}
         </Animated.View>
 
+        <NeedsAttentionCard householdId={householdId} />
         <PipTip householdId={householdId} />
 
         {/* Care rings */}
@@ -363,7 +365,10 @@ function Home() {
 
       <BottomSheet visible={!!menuPet} onClose={() => setMenuPet(null)} title={menuPet?.name ?? ''}>
         <Button label="Open profile" variant="dark" height={52} fontSize={16} onPress={() => { const id = menuPet?.id; setMenuPet(null); if (id) go(`/pets/${id}`); }} />
-        <Button label="Health wallet" variant="outline" height={48} fontSize={15} onPress={() => { setMenuPet(null); go('/health'); }} />
+        <Button label="Health & records" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?pet=${id}`); }} />
+        <Button label="Pet ID" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/pets/${id}`); }} />
+        <Button label="Documents" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?tab=documents&pet=${id}`); }} />
+        <Button label="Log a symptom" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?tab=monitoring&pet=${id}`); }} />
         <Button label="Add a photo" variant="outline" height={48} fontSize={15} onPress={() => { setMenuPet(null); comingSoon('Adding photos'); }} />
         <Button label="Share passport" variant="outline" height={48} fontSize={15} onPress={() => { setMenuPet(null); go('/passport'); }} />
       </BottomSheet>

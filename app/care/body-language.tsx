@@ -86,7 +86,7 @@ function Explore({ parts, onQuiz }: { parts: BodyPart[]; onQuiz: () => void }) {
           <Text style={{ fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: colors.charcoal }}>{info[0]}</Text>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{info[1]}</Text>
         </Animated.View>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Guidance only. If behaviour changes suddenly, message your Care Coordinator or an independent licensed vet.</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Guidance only. If behavior changes suddenly, message your Care Coordinator or an independent licensed vet.</Text>
         <View style={{ marginTop: 'auto' }}>
           <Button label="Test yourself: swipe quiz" onPress={onQuiz} />
         </View>
@@ -171,7 +171,7 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
           </View>
         </RingStamp>
         <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(400)} accessibilityRole="header" style={[type.h1, { textAlign: 'center' }]}>
-          {score >= 3 ? 'You read pets well' : 'Nice start, keep practising'}
+          {score >= 3 ? 'You read pets well' : 'Nice start, keep practicing'}
         </Animated.Text>
         <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>
           Reading small signals early helps you calm things down before stress builds. You’re one lesson closer to the Pet whisperer stamp.

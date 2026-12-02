@@ -51,8 +51,8 @@ describe('demo clock', () => {
 
 describe('scenarios', () => {
   const run = (id: string) => { const sc = scenarioById(id)!; sc.start?.(); sc.steps.forEach((_, i) => applyStep(id, i)); };
-  it('has three scenarios of five steps, each on an account allowed to open its route', () => {
-    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-visit', 'storm-day', 'senior-care']);
+  it('has four scenarios of five steps, each on an account allowed to open its route', () => {
+    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-visit', 'storm-day', 'senior-care', 'vaccine-day']);
     for (const s of SCENARIOS) expect(s.steps).toHaveLength(5);
   });
   it('Bella’s first visit: Ops assigns, the Pro completes, Maya sees the report', () => {

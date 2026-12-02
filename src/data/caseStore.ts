@@ -10,7 +10,7 @@ export const CASE_STEPS = [
   { id: 'call', label: 'Call completed', owner: 'We spoke with you and listened to your wishes.' },
   { id: 'visit', label: 'Home visit arranged with an independent vet', owner: 'A home visit is arranged with an independent licensed veterinarian.' },
   { id: 'aftercare', label: 'Aftercare explained', owner: 'We explained the aftercare options, with no pressure.' },
-  { id: 'plan', label: 'Plan changes confirmed by owner', owner: 'Your plan changes are confirmed. Nothing is cancelled without you.' },
+  { id: 'plan', label: 'Plan changes confirmed by owner', owner: 'Your plan changes are confirmed. Nothing is canceled without you.' },
   { id: 'memorial', label: 'Memorial offered', owner: 'A memory page is ready whenever you want it.' },
 ] as const;
 export type CaseStepId = (typeof CASE_STEPS)[number]['id'];

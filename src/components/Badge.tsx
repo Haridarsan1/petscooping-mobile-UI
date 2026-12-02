@@ -23,11 +23,11 @@ type Props = {
   label: string;
   tone?: BadgeTone;
   icon?: React.ReactNode;
-  /** small coloured dot before the label */
+  /** small colored dot before the label */
   dot?: boolean;
   /** compact size for dense rows */
   small?: boolean;
-  /** one-off colours (e.g. a service tint); the lip defaults to the ink */
+  /** one-off colors (e.g. a service tint); the lip defaults to the ink */
   custom?: { bg: string; ink: string; lip?: string };
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;

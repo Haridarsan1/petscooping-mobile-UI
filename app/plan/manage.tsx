@@ -47,7 +47,7 @@ export default function ManagePlan() {
   const inVac = (v: UpcomingVisit) => !!vacSet && v.month === 12 && v.day >= vacSet[0] && v.day <= vacSet[1];
 
   const status: [string, string, string] = cancelled
-    ? ['Cancelling', colors.surface, colors.text2]
+    ? ['Canceling', colors.surface, colors.text2]
     : paused
       ? ['Paused', colors.goldTint, colors.goldDark]
       : vacSet
@@ -142,7 +142,7 @@ export default function ManagePlan() {
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{v.when}</Text>
               </View>
               {held ? (
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>{cancelled ? 'Cancelled' : inPause(v) ? 'Paused' : 'Vacation'}</Text>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>{cancelled ? 'Canceled' : inPause(v) ? 'Paused' : 'Vacation'}</Text>
               ) : (
                 <Chip label={skip ? 'Undo' : 'Skip'} selected={skip} onPress={() => setSkipped({ ...skipped, [v.id]: !skip })} />
               )}

@@ -1,3 +1,4 @@
+import { Portal } from './overlay/SheetHost';
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
@@ -71,6 +72,7 @@ export function StoryViewer({ stories, startIndex, onClose, onSeen }: Props) {
   const prev = () => setI(Math.max(0, i - 1));
 
   return (
+    <Portal layer="celebration">
     <Animated.View entering={FadeIn.duration(250)} style={styles.root} accessibilityViewIsModal accessibilityLabel="Story">
       <Photo story={story} reduce={reduce} />
       <View style={styles.bars}>
@@ -101,11 +103,12 @@ export function StoryViewer({ stories, startIndex, onClose, onSeen }: Props) {
         <Text style={styles.body}>{story.body}</Text>
       </Animated.View>
     </Animated.View>
+    </Portal>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFill, backgroundColor: '#000', zIndex: 30 },
+  root: { ...StyleSheet.absoluteFill, backgroundColor: '#000' },
   bars: { position: 'absolute', left: 12, right: 12, top: 50, flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 3, backgroundColor: 'rgba(255,255,255,.35)', overflow: 'hidden' },
   barFill: { height: 3, backgroundColor: colors.card },

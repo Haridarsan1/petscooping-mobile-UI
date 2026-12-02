@@ -27,16 +27,16 @@ const server = http.createServer((q, r) => {
 }).listen(0);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const CUSTOMER = ['/', '/services', '/services/yard', '/services/groom', '/plan', '/plan/manage', '/checkout', '/care', '/care/lesson/sit', '/care/body-language', '/health', '/notifications', '/chat', '/passport', '/pets', '/pets/new', '/visits', '/visits/v_001', '/profile', '/wellness', '/pets/pepper/farewell', '/services/quiz'];
+const CUSTOMER = ['/', '/services', '/services/yard', '/services/groom', '/plan', '/plan/manage', '/checkout', '/care', '/care/lesson/sit', '/care/body-language', '/health', '/notifications', '/chat', '/passport', '/pets', '/pets/new', '/visits', '/visits/v_001', '/profile', '/wellness', '/pets/pepper/farewell', '/services/quiz', '/care/training', '/pets/bella/resume'];
 const ROUTES = {
   maya: CUSTOMER,
   alex: ['/', '/plan', '/services/yard', '/profile', '/visits'],
   ruth: ['/', '/care', '/care/lesson/gentle-play', '/health', '/pets', '/wellness', '/pets/pepper/farewell', '/visits'],
   'pro-a07': ['/pro', '/pro/schedule', '/pro/issues', '/pro/me', '/pro/visit/s2'],
-  'trainer-t01': ['/pro', '/pro/me', '/pro/session/ts2'],
-  'vet-v03': ['/pro', '/pro/me', '/pro/vet/vv1'],
-  coordinator: ['/admin/inbox', '/admin/customers', '/admin/customers/rivera', '/admin/schedule', '/admin/staff', '/admin/areas', '/admin/pricing', '/admin/reports', '/admin/farewell'],
-  admin: ['/admin', '/admin/inbox', '/admin/customers', '/admin/customers/lee', '/admin/schedule', '/admin/staff', '/admin/staff/pro-a07', '/admin/areas', '/admin/pricing', '/admin/reports', '/admin/farewell', '/admin/lessons'],
+  'trainer-t01': ['/pro', '/pro/me', '/pro/session/ts2', '/pro/training', '/pro/training/bella'],
+  'vet-v03': ['/pro', '/pro/me', '/pro/vet/vv1', '/pro/patients', '/pro/patient/bella'],
+  coordinator: ['/admin/inbox', '/admin/customers', '/admin/customers/rivera', '/admin/schedule', '/admin/staff', '/admin/areas', '/admin/pricing', '/admin/reports', '/admin/farewell', '/admin/verification'],
+  admin: ['/admin', '/admin/inbox', '/admin/customers', '/admin/customers/lee', '/admin/schedule', '/admin/staff', '/admin/staff/pro-a07', '/admin/areas', '/admin/pricing', '/admin/reports', '/admin/farewell', '/admin/lessons', '/admin/verification'],
 };
 
 const SELECTOR = '[role=button],[role=link],[role=tab],[role=radio],[role=checkbox],[role=switch],a[href],button';

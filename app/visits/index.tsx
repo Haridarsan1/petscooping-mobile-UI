@@ -22,6 +22,7 @@ import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
 import { Chip } from '../../src/components/Chip';
 import { Badge } from '../../src/components/Badge';
+import { VerifiedBadge } from '../../src/components/CareTeamSheet';
 
 type Sheet = { kind: 'reschedule' | 'skip' | 'message'; visit: CustomerVisit } | null;
 
@@ -63,6 +64,7 @@ export default function Visits() {
             <Text style={s.title}>{x.title}</Text>
             <Text style={s.sub}>{x.when.includes(x.time) ? x.when : `${x.when} · ${x.time}`}{x.status === 'done' ? ' · completed' : x.status === 'onway' ? ' · on the way' : x.status === 'arrived' ? ' · arrived' : x.status === 'soon' ? ' · on the way soon' : ''}</Text>
             <Text style={s.sub}>{x.service === 'vet' ? 'Independent vet' : staffLabel(x.proId)}</Text>
+            <VerifiedBadge staffId={x.service === 'vet' ? 'vet-v03' : x.proId} />
           </View>
         </View>
         {pend ? <Badge label={pend.label} tone="gold" /> : null}

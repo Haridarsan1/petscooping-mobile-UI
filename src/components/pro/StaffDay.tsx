@@ -28,7 +28,7 @@ export type DayItem = {
 };
 
 /** "Today" list for the trainer and the independent vet: dark header, one card per appointment. */
-export function StaffDay({ heading, subline, items, footnote, kind }: { heading: string; subline: string; items: DayItem[]; footnote?: string; kind?: 'trainer' | 'vet' }) {
+export function StaffDay({ heading, subline, items, footnote, kind, extra }: { heading: string; subline: string; items: DayItem[]; footnote?: string; kind?: 'trainer' | 'vet'; extra?: React.ReactNode }) {
   const top = useTopPad(4);
   const reduce = useReduceMotion();
   const me = useAccount();
@@ -47,6 +47,7 @@ export function StaffDay({ heading, subline, items, footnote, kind }: { heading:
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{subline}</Text>
         </View>
         <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 10 }}>
+          {extra}
           {kind && me ? <DayStart kind={kind} proId={me.id} label="Start day" onStart={() => startDay(me.id)} /> : null}
           {items.map((it, i) => (
             <Animated.View key={it.id} entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(80 + i * 35)} style={[styles.card, it.done ? { opacity: 0.75 } : null]}>

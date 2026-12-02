@@ -101,7 +101,7 @@ export type TrainerSession = {
   tags: string[];
 };
 export const TRAINER_SESSIONS: TrainerSession[] = [
-  { id: 'ts1', time: '10:45', who: 'Luna · Brooks household', petName: 'Luna', topic: 'Recall in the garden', tags: ['In session'] },
+  { id: 'ts1', time: '10:45', who: 'Luna · Brooks household', petName: 'Luna', topic: 'Recall in the yard', tags: ['In session'] },
   { id: 'ts2', time: '2:00', who: 'Bella · Rivera household', image: 'bella', household: 'rivera', petName: 'Bella', topic: 'Leash manners, session 3', tags: ['Pulls on the leash'] },
   { id: 'ts3', time: '4:15', who: 'Scout · Nguyen household', image: 'scout', petName: 'Scout', topic: 'Settle on the mat', tags: ['Escape risk'] },
 ];

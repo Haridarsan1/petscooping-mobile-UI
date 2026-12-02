@@ -25,7 +25,9 @@ export type Permission =
   | 'storm.toggle' | 'pricing.edit' | 'areas.edit' | 'lessons.edit'
   | 'customers.view' | 'customers.message' | 'customers.note' | 'customers.reschedule' | 'schedule.view' | 'schedule.reassign' | 'staff.view' | 'staff.invite' | 'reports.view'
   // customer extras
-  | 'visits.manage' | 'visits.rate' | 'wellness.checkin';
+  | 'visits.manage' | 'visits.rate' | 'wellness.checkin'
+  // records, documents and verification
+  | 'documents.manage' | 'vet.chart' | 'training.plan' | 'verification.view' | 'verification.approve';
 
 export type Avatar =
   | { kind: 'pet'; image: Pet['image'] }
@@ -55,7 +57,7 @@ export type Account = {
 
 const CUSTOMER_VIEW: Permission[] = ['plan.view', 'visits.view', 'lessons.view', 'chat.use', 'health.view', 'visits.rate', 'wellness.checkin'];
 const CUSTOMER_OWNER: Permission[] = [
-  ...CUSTOMER_VIEW, 'visits.manage', 'visits.rate', 'wellness.checkin', 'plan.edit', 'payment.manage', 'pets.add', 'pets.remove', 'members.invite', 'account.delete', 'farewell.manage',
+  ...CUSTOMER_VIEW, 'visits.manage', 'visits.rate', 'wellness.checkin', 'plan.edit', 'payment.manage', 'pets.add', 'pets.remove', 'members.invite', 'account.delete', 'farewell.manage', 'documents.manage',
 ];
 
 export const ACCOUNTS: Account[] = [
@@ -82,24 +84,24 @@ export const ACCOUNTS: Account[] = [
   {
     id: 'trainer-t01', role: 'trainer', app: 'pro', group: 'Care team', name: 'Trainer T-01', firstName: 'Trainer T-01', roleLabel: 'Trainer',
     blurb: 'Today’s training sessions: add notes and assign a homework lesson to the owner.',
-    avatar: { kind: 'initials', text: 'T1', bg: colors.goldTint, fg: colors.goldDark }, home: '/pro', permissions: ['training.view', 'training.notes', 'homework.assign'],
+    avatar: { kind: 'initials', text: 'T1', bg: colors.goldTint, fg: colors.goldDark }, home: '/pro', permissions: ['training.view', 'training.notes', 'homework.assign', 'training.plan'],
   },
   {
     id: 'vet-v03', role: 'vet', app: 'pro', group: 'Care team', name: 'Independent vet V-03', firstName: 'Vet V-03', roleLabel: 'Independent licensed vet',
     blurb: 'Home vet visits: add visit notes and vaccine records. Independent licensed veterinarians provide the clinical care.',
-    avatar: { kind: 'initials', text: 'V3', bg: colors.sageLight, fg: colors.sageDark }, home: '/pro', permissions: ['vet.view', 'vet.notes', 'vaccine.add'],
+    avatar: { kind: 'initials', text: 'V3', bg: colors.sageLight, fg: colors.sageDark }, home: '/pro', permissions: ['vet.view', 'vet.notes', 'vaccine.add', 'vet.chart'],
   },
   {
     id: 'coordinator', role: 'coordinator', app: 'admin', group: 'PawKeep team', name: 'Care Coordinator', firstName: 'Care Coordinator', roleLabel: 'Coordinator',
     blurb: 'Inbox of household chats, issues and farewell cases. Pricing and service areas are locked.',
     avatar: { kind: 'initials', text: 'CC', bg: colors.sageLight, fg: colors.sageDark }, home: '/admin/inbox',
-    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'staff.view', 'reports.view'],
+    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'staff.view', 'reports.view', 'verification.view'],
   },
   {
     id: 'admin', role: 'admin', app: 'admin', group: 'PawKeep team', name: 'Operations admin', firstName: 'Operations admin', roleLabel: 'Admin',
     blurb: 'Full operations panel: dispatch, storm mode, pricing, service areas, lesson studio and the inbox.',
     avatar: { kind: 'initials', text: 'OP', bg: colors.pink, fg: colors.coralPressed }, home: '/admin',
-    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view'],
+    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view', 'verification.view', 'verification.approve'],
   },
 ];
 

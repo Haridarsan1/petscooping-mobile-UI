@@ -10,9 +10,11 @@ import { useCan } from '../../../src/data/session';
 import { STAFF, StaffRole, inviteStaff, staffStore } from '../../../src/data/staff';
 import { serviceName } from '../../../src/data/schedule';
 import { colors, fonts, type } from '../../../src/theme';
+import { staffCheckLabel, useRecords } from '../../../src/data/petRecords';
 
 /** Staff and partners: the care team by ID, with checks, services, areas and demo ratings. */
 export default function AdminStaff() {
+  useRecords();
   const canInvite = useCan('staff.invite');
   const [sheet, setSheet] = useState(false);
   const [email, setEmail] = useState('');
@@ -46,6 +48,7 @@ export default function AdminStaff() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>Staff & partners</Text>
           <DemoTag />
+        <Pill text="Demo verification" tone="grey" />
         </View>
         <Button label="Invite team member" variant="outline" height={44} fontSize={14} disabled={!canInvite} onPress={() => { setSent(null); setSheet(true); }} />
       </View>
@@ -60,7 +63,7 @@ export default function AdminStaff() {
             href={`/admin/staff/${s.id}`}
             label={`${s.label} · ${s.role}`}
             sub={`${s.services.map(serviceName).join(', ')} · ZIPs ${s.areas.join(', ')} · ${s.org}\n${s.weeklyVisits} visits a week${s.rating ? ` · rating ${s.rating} (demo)` : ' · no visits yet'}`}
-            right={<View style={{ gap: 4, alignItems: 'flex-end' }}><Pill text={`Docs: ${s.docs}`} tone={checkTone(s.docs)} /><Pill text={`Background: ${s.background}`} tone={checkTone(s.background)} /></View>}
+            right={<View style={{ gap: 4, alignItems: 'flex-end' }}><Pill text={`Docs: ${staffCheckLabel(s.id, 'docs', s.docs)}`} tone={checkTone(staffCheckLabel(s.id, 'docs', s.docs))} /><Pill text={`Background: ${staffCheckLabel(s.id, 'background', s.background)}`} tone={checkTone(staffCheckLabel(s.id, 'background', s.background))} /></View>}
           />
         ))}
         {invites.map((i) => <LinkRow key={i.id} label={`${i.email} · ${i.role}`} sub={i.note} right={<Pill text="Invited" tone="gold" />} />)}

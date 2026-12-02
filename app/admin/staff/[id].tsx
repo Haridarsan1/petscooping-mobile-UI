@@ -8,9 +8,11 @@ import { Text } from '../../../src/components/ScaledText';
 import { TODAY, dateLabel, routeFor, serviceName, useSchedule, visitsForPro } from '../../../src/data/schedule';
 import { staffById } from '../../../src/data/staff';
 import { colors, fonts, type } from '../../../src/theme';
+import { staffCheckLabel, useRecords } from '../../../src/data/petRecords';
 
 /** One team member: services, areas, checks, availability and the visits they have this week. */
 export default function AdminStaffDetail() {
+  useRecords();
   const { id } = useLocalSearchParams<{ id: string }>();
   const st = staffById(String(id));
   const { visits } = useSchedule();
@@ -31,6 +33,7 @@ export default function AdminStaffDetail() {
         <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>{st.label}</Text>
         <Pill text={st.role} tone="sage" />
         <DemoTag />
+        <Pill text="Demo verification" tone="grey" />
       </View>
       <Panel title="Profile">
         <KV k="Provider" v={st.org} sub={st.org.startsWith('Demo partner') ? 'A demo partner business. The provider model is not decided.' : undefined} />
@@ -38,8 +41,8 @@ export default function AdminStaffDetail() {
         <KV k="Service areas" v={st.areas.join(', ')} />
         <KV k="Rating" v={st.rating ? `${st.rating} of 5` : 'No visits yet'} sub={`${st.weeklyVisits} visits a week · demo data`} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 6 }}>
-          <Pill text={`Documents: ${st.docs}`} tone={checkTone(st.docs)} />
-          <Pill text={`Background check: ${st.background}`} tone={checkTone(st.background)} />
+          <Pill text={`Documents: ${staffCheckLabel(st.id, 'docs', st.docs)}`} tone={checkTone(staffCheckLabel(st.id, 'docs', st.docs))} />
+          <Pill text={`Background check: ${staffCheckLabel(st.id, 'background', st.background)}`} tone={checkTone(staffCheckLabel(st.id, 'background', st.background))} />
         </View>
       </Panel>
       <Panel title="Availability">

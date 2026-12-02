@@ -111,7 +111,7 @@ export const LESSONS: Record<string, LessonContent> = {
       { title: 'Hold a treat at her nose', body: 'Let Bella sniff a small treat held right at nose level. Stay standing and relaxed.', comfort: 'Use tiny, soft treats so she can eat quickly and stay focused.', caption: 'Treat right at her nose' },
       { title: 'Move it slowly up and back', body: 'Raise the treat slowly over her head. As her nose follows it up, her bottom naturally lowers.', comfort: 'Too fast and she’ll jump. Slow is the secret, and you can’t do it wrong.', caption: 'Slowly up and back' },
       { title: 'Reward the moment she sits', body: 'The instant her bottom touches the floor, say “Yes!” and give the treat. Timing matters more than the word.', comfort: 'Missed the moment? No problem. Simply try again; every repetition counts.', caption: '' },
-      { title: 'Keep sessions short and happy', body: 'Practise for two minutes, three times a day. Stop while she’s still keen.', comfort: 'Ending on a success builds her confidence, and yours.', caption: '' },
+      { title: 'Keep sessions short and happy', body: 'Practice for two minutes, three times a day. Stop while she’s still keen.', comfort: 'Ending on a success builds her confidence, and yours.', caption: '' },
     ],
     quiz: [
       { text: 'Bella jumps up instead of sitting. What helps?', options: ['Say “Sit” louder', 'Hold the treat lower and move slower'], right: 1, why: 'A low, slow treat keeps her paws down so her bottom lowers instead.' },
@@ -119,7 +119,7 @@ export const LESSONS: Record<string, LessonContent> = {
     ],
     tips: [
       { q: 'She jumps up instead', a: 'Hold the treat lower and closer to her nose, and move it more slowly.' },
-      { q: 'She backs away', a: 'Practise with her back near a wall or in a corner so she can’t step back.' },
+      { q: 'She backs away', a: 'Practice with her back near a wall or in a corner so she can’t step back.' },
       { q: 'She loses interest', a: 'Try a tastier treat, or stop and try again after a nap.' },
     ],
   },
@@ -148,7 +148,7 @@ LESSONS['gentle-play'] = {
     { text: 'Which toy movement suits an older dog?', options: ['Fast throws and jumps', 'Slow, low movements at her pace'], right: 1, why: 'Slow, low play protects joints and keeps it enjoyable.' },
   ],
   tips: [
-    { q: 'She isn’t interested', a: 'Try a softer toy or a favourite treat, or simply sit together and try again later.' },
+    { q: 'She isn’t interested', a: 'Try a softer toy or a favorite treat, or simply sit together and try again later.' },
     { q: 'She seems stiff afterwards', a: 'End play sooner next time. If stiffness continues, mention it at her wellness check-in.' },
     { q: 'She slips on the floor', a: 'Play on a rug or non-slip mat instead of a smooth floor.' },
   ],
@@ -158,11 +158,11 @@ export type BodyPartKey = 'ears' | 'eyes' | 'whiskers' | 'paws' | 'tail';
 export type BodyPart = { key: BodyPartKey; name: string; x: number; y: number; calm: [string, string]; stress: [string, string] };
 /** x/y are positions in a 390×300 photo frame (converted to percentages when drawn). */
 export const BODY_PARTS: BodyPart[] = [
-  { key: 'ears', name: 'Ears', x: 163, y: 32, calm: ['Upright and facing forward', 'Relaxed ears point up and a little forward. Milo is alert and comfortable.'], stress: ['Flattened sideways or back', '“Airplane ears” mean worry or irritation. Give space and speak softly.'] },
-  { key: 'eyes', name: 'Eyes', x: 119, y: 88, calm: ['Soft gaze and slow blinks', 'A slow blink is a sign of trust. Try slowly blinking back.'], stress: ['Wide pupils, hard stare', 'Big pupils in normal light can signal fear or overstimulation.'] },
-  { key: 'whiskers', name: 'Whiskers', x: 189, y: 126, calm: ['Loose and out to the sides', 'Relaxed whiskers sit naturally away from the face.'], stress: ['Pulled back flat', 'Whiskers pressed against the cheeks often mean fear.'] },
-  { key: 'paws', name: 'Posture', x: 78, y: 256, calm: ['The “loaf”: paws tucked in', 'Tucked paws mean Milo feels safe enough not to need a quick escape.'], stress: ['Crouched, weight shifted back', 'A low crouch means ready to bolt. Don’t reach in; let them come to you.'] },
-  { key: 'tail', name: 'Body & tail', x: 262, y: 194, calm: ['Soft body, tail loose or wrapped', 'A loose, still body is a content cat.'], stress: ['Tail thrashing or tucked, fur puffed', 'A lashing tail means irritation building. Pause the petting.'] },
+  { key: 'ears', name: 'Ears', x: 163, y: 32, calm: ['Upright and facing forward', 'Relaxed ears point up and a little forward. Milo is alert and comfortable.'], stress: ['Flattened sideways or back', '“Airplane ears” can be a sign of worry or irritation. Give space and speak softly.'] },
+  { key: 'eyes', name: 'Eyes', x: 119, y: 88, calm: ['Soft gaze and slow blinks', 'A slow blink is a sign of trust. Try slowly blinking back.'], stress: ['Wide pupils, hard stare', 'Big pupils in bright light can be a sign of fear or overexcitement.'] },
+  { key: 'whiskers', name: 'Whiskers', x: 189, y: 126, calm: ['Loose and out to the sides', 'Relaxed whiskers sit naturally away from the face.'], stress: ['Pulled back flat', 'Whiskers pressed against the cheeks can be a sign of fear.'] },
+  { key: 'paws', name: 'Posture', x: 78, y: 256, calm: ['The “loaf”: paws tucked in', 'Tucked paws can mean Milo feels relaxed.'], stress: ['Crouched, weight shifted back', 'A low crouch can mean a cat wants to move away. Don’t reach in; let them come to you.'] },
+  { key: 'tail', name: 'Body & tail', x: 262, y: 194, calm: ['Soft body, tail loose or wrapped', 'A loose, still body can be a sign of a content cat.'], stress: ['Tail thrashing or tucked, fur puffed', 'A lashing tail can mean irritation is building. Pause the petting.'] },
 ];
 
 export type SwipeQuizCard = { image: Pet['image']; who: string; text: string; answer: 'calm' | 'stress'; why: string };
@@ -206,7 +206,7 @@ export type RecapType = typeof RECAP;
 export const PASSPORT_STAMPS_LEE: StampDef[] = [
   { id: 'hello', title: 'Hello Pepper', date: 'Mar 2', hint: 'Joined', earned: true, color: colors.charcoal, rot: -6, how: 'Earned when Pepper joined PawKeep.' },
   { id: 'groom', title: 'Gentle groom', date: 'Nov 18', hint: 'Groom day', earned: true, color: colors.coral, rot: 5, how: 'Earned after Pepper’s first gentler grooming visit.' },
-  { id: 'rest', title: 'Cosy spot', date: 'Nov 24', hint: 'Lesson', earned: true, color: colors.sageDark, rot: -3, how: 'Earned by finishing the Comfortable resting spots lesson.' },
+  { id: 'rest', title: 'Cozy spot', date: 'Nov 24', hint: 'Lesson', earned: true, color: colors.sageDark, rot: -3, how: 'Earned by finishing the Comfortable resting spots lesson.' },
   { id: 'vet', title: 'Vet check', date: 'Jun 9', hint: 'Wellness', earned: true, color: colors.goldDark, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
   { id: 'play', title: 'Gentle play', date: 'Lesson 2', hint: 'Today’s lesson', earned: false, how: 'Finish the Gentle play for older legs lesson and one practice session.' },
   { id: 'week', title: 'Steady week', date: '3 of 5', hint: '2 more care days', earned: false, how: 'Care for Pepper on 5 days in one week. Rest days count too.' },
@@ -222,7 +222,7 @@ export const RECAP_LEE: typeof RECAP = {
   topSkill: 'finding comfortable resting spots',
   newStamps: [
     { label: ['GENTLE', 'GROOM'], color: colors.coral, rot: -8 },
-    { label: ['COSY', 'SPOT'], color: colors.sageDark, rot: 6 },
+    { label: ['COZY', 'SPOT'], color: colors.sageDark, rot: 6 },
   ],
   next: 'Next up: “Gentle play” and Pepper’s wellness check-in.',
 };

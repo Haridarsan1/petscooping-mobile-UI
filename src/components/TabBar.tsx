@@ -4,6 +4,8 @@ import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
 import { Text } from './ScaledText';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { needsAttention, useRecords } from '../data/petRecords';
+import { useHouseholdId } from '../data/session';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import * as Haptics from 'expo-haptics';
 import { useT } from '../data/i18n';
@@ -80,6 +82,9 @@ function Bounce({ on, children }: { on: boolean; children: React.ReactNode }) {
 
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const t = useT();
+  useRecords();
+  const hh = useHouseholdId();
+  const attention = needsAttention(hh).length;
   const reduce = useReduceMotion();
   const [w, setW] = useState(0);
   const count = state.routes.filter((r) => TABS[r.name]).length || 1;
@@ -111,7 +116,10 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             accessibilityState={{ selected: focused }}
             style={styles.item}
           >
-            <Bounce on={focused}><def.Icon color={color} active={focused} /></Bounce>
+            <View>
+              <Bounce on={focused}><def.Icon color={color} active={focused} /></Bounce>
+              {route.name === 'pets' && attention > 0 ? <View accessibilityLabel={`${attention} health items need attention`} style={styles.count}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{attention > 9 ? '9+' : attention}</Text></View> : null}
+            </View>
             <Text style={[styles.label, { color, fontFamily: focused ? fonts.bodyXBold : fonts.bodyBold }]}>{t(def.label)}</Text>
           </Pressable>
         );
@@ -131,6 +139,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 22,
   },
+  count: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },
   item: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
   slider: { position: 'absolute', top: 0, left: 0, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },
   indicatorUnused: { position: 'absolute', top: -8, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },

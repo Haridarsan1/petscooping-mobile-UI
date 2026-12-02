@@ -21,6 +21,7 @@ import { go, useTopPad } from '../src/nav';
 import { colors, fonts } from '../src/theme';
 import { useLoop } from '../src/theme/useLoop';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
+import { VerifiedBadge } from '../src/components/CareTeamSheet';
 
 export default function Chat() {
   const top = useTopPad();
@@ -114,6 +115,7 @@ function Thread({ top }: { top: number }) {
               {role ? <View style={[styles.av, { backgroundColor: role.bg }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: role.fg }}>{role.initials}</Text></View> : null}
               <View style={{ gap: 4, maxWidth: '76%' }}>
                 {role ? <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, paddingLeft: 4 }}>{m.by ?? role.label}</Text> : null}
+                {m.from === 'trainer' || m.from === 'vet' ? <VerifiedBadge staffId={m.from === 'trainer' ? 'trainer-t01' : 'vet-v03'} /> : null}
                 <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
                   <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 22, color: mine ? colors.onFill : colors.charcoal }}>{m.text}</Text>
                 </View>

@@ -45,8 +45,8 @@ export const DEMO_PROFILES: Record<string, ProfileBase> = {
     timeline: [
       { id: 'e1', tag: 'In progress', tone: 'coral', date: 'Today', title: 'Yard care visit', note: 'Your Care Pro is on the way. Live updates on Home.' },
       { id: 'e2', tag: 'Milestone', tone: 'gold', date: 'Nov 25', title: 'Bella learned “Name response”', note: 'Lesson 2 of New puppy basics completed in 4 practice sessions.' },
-      { id: 'e3', tag: 'Grooming', tone: 'sage', date: 'Nov 20', title: 'Bath, brush-out and nail trim', note: 'Calm the whole session. Coat looking healthy.' },
-      { id: 'e4', tag: 'Training', tone: 'sage', date: 'Nov 14', title: 'Trainer session 2 of 2', note: 'Great focus around treats. Homework: practise “Sit” daily.' },
+      { id: 'e3', tag: 'Grooming', tone: 'sage', date: 'Nov 20', title: 'Bath, brush-out and nail trim', note: 'Calm the whole session. Coat brushed and tidy.' },
+      { id: 'e4', tag: 'Training', tone: 'sage', date: 'Nov 14', title: 'Trainer session 2 of 2', note: 'Great focus around treats. Homework: practice “Sit” daily.' },
       { id: 'e5', tag: 'Home vet', tone: 'sage', date: 'Nov 2', title: 'Wellness exam', note: 'Puppy vaccine series updated by an independent licensed veterinarian.' },
       { id: 'e6', tag: 'Welcome', tone: 'neutral', date: 'Oct 18', title: 'Bella joined PawKeep', note: 'Starter plan and New puppy basics path set up.' },
     ],
@@ -106,14 +106,14 @@ export const DEMO_RINGS: Record<string, { learn: number; care: number; play: num
 export const DEMO_CARDS: Record<string, TodayCard[]> = {
   bella: [
     { id: 'b1', tag: 'Live now', meta: 'Yard care', title: 'Your Care Pro is 8 min away', body: 'Follow along on the map and get a photo report when it’s done.', cta: 'Track visit', href: '/visits/v_001', theme: 'dark' },
-    { id: 'b2', tag: 'Lesson · 3 min', meta: '3 of 8', title: 'Teach “Sit” today', body: 'Animated steps, a quick check, then practise together.', cta: 'Start lesson', href: '/care/lesson/sit', theme: 'sage' },
-    { id: 'b3', tag: 'Reminder', meta: 'Sun, Nov 29', title: 'Heartworm dose due', body: 'Log it when given and Bella’s Care ring fills.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'b2', tag: 'Lesson · 3 min', meta: '3 of 8', title: 'Teach “Sit” today', body: 'Animated steps, a quick check, then practice together.', cta: 'Start lesson', href: '/care/lesson/sit', theme: 'sage' },
+    { id: 'b3', tag: 'Reminder', meta: 'Sun, Nov 29', title: 'Heartworm reminder', body: 'From your vet’s schedule. Log it when given and Bella’s Care ring fills.', cta: 'Open wallet', href: '/health', theme: 'gold' },
     { id: 'b4', tag: 'Did you know', meta: 'Puppy tip', title: 'Short sessions win', body: 'Two-minute training bursts keep puppies keen and learning faster.', cta: 'More tips', href: '/care/lesson/sit', theme: 'pink' },
   ],
   milo: [
     { id: 'm1', tag: 'Scheduled', meta: 'Thu, Dec 3', title: 'Litter care visit', body: 'Weekly scoop, refill and box wash. We’ll text you when we’re on the way.', cta: 'View visit', href: '/visits/v_002', theme: 'dark' },
     { id: 'm2', tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Reading tail signals', body: 'Swipe through real cat poses and learn what Milo is telling you.', cta: 'Start lesson', href: '/care/body-language', theme: 'sage' },
-    { id: 'm3', tag: 'Reminder', meta: 'Tue, Dec 1', title: 'Flea & tick treatment', body: 'Log it when given to keep Milo’s Care ring full.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'm3', tag: 'Reminder', meta: 'Tue, Dec 1', title: 'Flea & tick reminder', body: 'From your vet’s schedule. Log it when given to keep Milo’s Care ring full.', cta: 'Open wallet', href: '/health', theme: 'gold' },
   ],
 };
 
@@ -181,7 +181,7 @@ DEMO_CARDS.pepper = [
 
 export const DEMO_STORIES_LEE: Story[] = [
   { id: 'ls1', label: 'Tip of the week', image: 'rosie', who: 'PawKeep Care', when: 'This week', tag: 'Winter care tip', title: 'Wipe paws after walks', body: 'Salted winter sidewalks can irritate paws. A quick wipe at the door helps.', alt: 'Corgi puppy looking up', seen: false },
-  { id: 'ls2', label: 'Pepper', image: 'pepper', who: 'Pepper', when: 'Nov 24', tag: 'Senior comfort', title: 'A cosy spot found', body: 'Comfortable resting spots lesson done. Pepper approved the new bed.', alt: 'Pepper, a beagle, looking up softly', seen: false },
+  { id: 'ls2', label: 'Pepper', image: 'pepper', who: 'Pepper', when: 'Nov 24', tag: 'Senior comfort', title: 'A cozy spot found', body: 'Comfortable resting spots lesson done. Pepper approved the new bed.', alt: 'Pepper, a beagle, looking up softly', seen: false },
 ];
 
 export const DEMO_UPCOMING_LEE: UpcomingVisit[] = [

@@ -5,7 +5,7 @@ import { colors } from '../theme';
 export const CARD_LIP = 4;
 
 /**
- * Card3D: a thick rounded card with a darker bottom lip. Use `tone` for a coloured card
+ * Card3D: a thick rounded card with a darker bottom lip. Use `tone` for a colored card
  * (leaf, sunny, sky, purple, coral, pink) or leave it neutral. Pass `onPress` through a Pressable wrapper
  * when the card is tappable (the lip stays put; the card content animates).
  */
@@ -30,7 +30,7 @@ export function Card3D({ children, tone = 'neutral', style, radius = 22, lip = C
   );
 }
 
-/** A big round icon tile in a hue (service colours, quests, path nodes). */
+/** A big round icon tile in a hue (service colors, quests, path nodes). */
 export function IconTile({ children, tone = 'sunny', size = 56 }: { children: React.ReactNode; tone?: Tone; size?: number }) {
   const t = TONES[tone];
   return (

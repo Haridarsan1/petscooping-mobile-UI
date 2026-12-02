@@ -1,5 +1,5 @@
 /**
- * Colour tokens, light and dark. The brand stays the same (cream, charcoal, coral, sage, gold); dark uses warm
+ * Color tokens, light and dark. The brand stays the same (cream, charcoal, coral, sage, gold); dark uses warm
  * charcoal surfaces (never pure black) and coral / sage lifted for AA contrast. `coralFill` is the coral used
  * for backgrounds that carry white text; `coral` is the coral used for text and icons on the page.
  */
@@ -35,7 +35,7 @@ export const LIGHT = {
   sky: '#2B78BE', skyLip: '#1D5589', skyTint: '#E1F0FC', skyInk: '#1B5185',
   purple: '#7B5BC4', purpleLip: '#563B9C', purpleTint: '#EEE8FA', purpleInk: '#4E3590',
   coralLip: '#8F2740', pinkLip: '#D997A4', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#D5CFD2',
-  /** fixed colours that must not flip in dark mode: white on fills, dark ink on bright fills, brand blocks */
+  /** fixed colors that must not flip in dark mode: white on fills, dark ink on bright fills, brand blocks */
   onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
   placeholder: '#8A858C', goldSoft: '#E6C473',
   /** illustrated maps (checkout, live visit) and the Care Pro route map */
@@ -83,7 +83,7 @@ export const DARK: Record<ColorKey, string> = {
 
 export const COLOR_KEYS = Object.keys(LIGHT) as ColorKey[];
 
-/** WCAG contrast ratio between two #RRGGBB colours. */
+/** WCAG contrast ratio between two #RRGGBB colors. */
 export function contrast(a: string, b: string): number {
   const lum = (hex: string) => {
     const n = parseInt(hex.slice(1), 16);

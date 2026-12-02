@@ -77,8 +77,8 @@ export const SERVICES: ServiceContent[] = [
     species: SERVICE_SPECIES.yard,
     optionTitle: 'How often?',
     hero: 'yardAfter',
-    heroAlt: 'A dog in a sunny garden after a yard visit',
-    second: { image: 'yardBefore', alt: 'A dog waiting in the garden' },
+    heroAlt: 'A dog in a sunny yard after a yard visit',
+    second: { image: 'yardBefore', alt: 'A dog waiting in the yard' },
     bookable: true,
     beforeAfter: false,
     vetNote: false,
@@ -156,7 +156,7 @@ export const SERVICES: ServiceContent[] = [
     ],
     included: ['Bath and brush-out', 'Nail trim', 'Photo report after each visit', 'Your pet’s notes followed'],
     notIncluded: ['Medical treatment', 'Services for pets that are unwell', 'Veterinary advice'],
-    sampleReport: ['Bath, brush-out and nail trim.', 'Calm the whole session.', 'Coat looking healthy.'],
+    sampleReport: ['Bath, brush-out and nail trim.', 'Calm the whole session.', 'Coat brushed and tidy.'],
     faqs: [
       { q: 'Which pets is it for?', a: 'Dogs and cats. Price is per eligible pet per session.' },
       { q: 'My pet is nervous with dryers.', a: 'Add it to your pet notes. Your Care Pro sees it before the visit.' },
@@ -213,13 +213,13 @@ export const SERVICES: ServiceContent[] = [
     steps: [
       { title: 'Meet and plan', body: 'Your trainer reads your pet’s notes and sets small goals.' },
       { title: 'Warm-up', body: 'A short settle-in so your dog is relaxed.' },
-      { title: 'Practise', body: 'Short, positive sessions of about an hour, with treats.' },
-      { title: 'Homework', body: 'You get a simple task, like practising “Sit” daily.' },
+      { title: 'Practice', body: 'Short, positive sessions of about an hour, with treats.' },
+      { title: 'Homework', body: 'You get a simple task, like practicing “Sit” daily.' },
       { title: 'Report', body: 'Notes and the next lesson are added to the app.' },
     ],
     included: ['Two 60-minute sessions a month', 'Animated lessons in the app', 'Trainer notes after each session', 'Trainer replies in chat'],
-    notIncluded: ['Behaviour or medical diagnosis', 'Services for cats (training is for dogs)'],
-    sampleReport: ['Trainer session 2 of 2.', 'Great focus around treats.', 'Homework: practise “Sit” daily.'],
+    notIncluded: ['Behavior or medical diagnosis', 'Services for cats (training is for dogs)'],
+    sampleReport: ['Trainer session 2 of 2.', 'Great focus around treats.', 'Homework: practice “Sit” daily.'],
     faqs: [
       { q: 'Is training for cats?', a: 'No. Training is for dogs only. Cats can still use the lessons in the Care tab.' },
       { q: 'What happens between sessions?', a: 'Short animated lessons in the Care tab, and your trainer can reply in chat.' },
@@ -252,7 +252,7 @@ export const SERVICES: ServiceContent[] = [
     sampleReport: [],
     faqs: [
       { q: 'Is this something I buy?', a: 'No. It’s care, not a product. There’s no price and nothing to add to your plan. Your Care Coordinator will talk it through with you.' },
-      { q: 'What changes in the app?', a: 'Celebrations, promotions and reminders for that pet are switched off. Nothing is cancelled without you.' },
+      { q: 'What changes in the app?', a: 'Celebrations, promotions and reminders for that pet are switched off. Nothing is canceled without you.' },
       { q: 'Who provides the veterinary care?', a: 'Independent licensed veterinarians.' },
     ],
   },
@@ -277,7 +277,7 @@ export const HOW_IT_WORKS = [
   { title: 'Photo report', body: 'You get photos and notes after every visit.' },
 ];
 
-/** One brand colour per bookable service, used by the plan breakdown bar and calendar dots. */
+/** One brand color per bookable service, used by the plan breakdown bar and calendar dots. */
 export const SERVICE_COLOR: Record<'yard' | 'litter' | 'groom' | 'vet' | 'train', string> = {
   yard: colors.leaf,
   litter: colors.sunny,
@@ -286,9 +286,9 @@ export const SERVICE_COLOR: Record<'yard' | 'litter' | 'groom' | 'vet' | 'train'
   train: colors.coralFill,
 };
 
-/** One colour per service, used on cards, visits, calendar dots and the admin schedule. */
+/** One color per service, used on cards, visits, calendar dots and the admin schedule. */
 export const SERVICE_HUE = { yard: 'leaf', litter: 'sunny', groom: 'pink', vet: 'sky', train: 'coral' } as const;
 export type ServiceHue = (typeof SERVICE_HUE)[keyof typeof SERVICE_HUE];
 export const serviceHue = (id: string): ServiceHue | 'sage' => (SERVICE_HUE as Record<string, ServiceHue>)[id] ?? 'sage';
-/** solid colour for dots and stripes */
+/** solid color for dots and stripes */
 export const serviceDot = (id: string): string => (SERVICE_COLOR as Record<string, string>)[id] ?? colors.sage;

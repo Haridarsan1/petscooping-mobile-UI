@@ -6,6 +6,7 @@ import { Button } from '../../../src/components/Button';
 import { api } from '../../../src/data/api';
 import { proStore } from '../../../src/data/proStore';
 import { useApi } from '../../../src/data/useApi';
+import { CredentialCards } from '../../../src/components/health/CredentialCards';
 import { Avatar, RoleBadge } from '../../../src/components/Avatar';
 import { ThemeChoice } from '../../../src/components/ThemeChoice';
 import { BadgeStamps } from '../../../src/components/pro/BadgeStamps';
@@ -41,6 +42,7 @@ function ProMe() {
           <RoleBadge account={me} />
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{isPro ? data.profile.route : me.blurb}</Text>
         </View>
+        <CredentialCards staffId={me.id} role={me.role} />
         <View style={styles.card}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Earnings per visit</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>

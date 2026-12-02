@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Text } from '../ScaledText';
+import { Portal } from '../overlay/SheetHost';
 import { AnimatedPressable } from './AnimatedPressable';
 import { fonts } from '../../theme';
 import { spring } from '../../theme/motion';
@@ -81,6 +82,7 @@ export function PhotoViewer({ photos, start = 0, onClose }: { photos: ViewerPhot
     return () => document.removeEventListener('keydown', onKey);
   });
   return (
+    <Portal layer="celebration">
     <Animated.View entering={FadeIn.duration(reduce ? 80 : 220)} exiting={FadeOut.duration(reduce ? 60 : 180)} style={s.root} accessibilityViewIsModal accessibilityLabel="Photo viewer">
       <View style={[s.stage, { width: W }]}>
         <ScrollView ref={pager} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16} onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / W))} style={{ width: W }}>
@@ -98,12 +100,13 @@ export function PhotoViewer({ photos, start = 0, onClose }: { photos: ViewerPhot
         </View>
       ) : null}
     </Animated.View>
+    </Portal>
   );
 }
 void withTiming;
 
 const s = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFill, zIndex: 1100, backgroundColor: 'rgba(10,10,12,.94)', alignItems: 'center', justifyContent: 'center' },
+  root: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(10,10,12,.94)', alignItems: 'center', justifyContent: 'center' },
   stage: { alignItems: 'center', justifyContent: 'center' },
   cap: { fontFamily: fonts.bodyBold, fontSize: 13, color: '#fff', paddingTop: 8 },
   top: { position: 'absolute', top: 52, right: 16 },

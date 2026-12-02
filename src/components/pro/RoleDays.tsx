@@ -5,6 +5,10 @@ import { TODAY, minutesOf, serviceName, useSchedule, routeFor } from '../../data
 import { TRAINER_SESSIONS, VET_VISITS } from '../../data/proContent';
 import { directoryFor } from '../../data/households';
 import { VET_NOTE } from '../../data/servicesContent';
+import { patientsFor } from '../../data/vetPatients';
+import { dogsWithPlans } from '../../data/trainingPlans';
+import { Button } from '../Button';
+import { go } from '../../nav';
 
 const petImage = (household: string, petId?: string) => directoryFor(household)?.pets.find((p) => p.id === petId)?.image;
 
@@ -16,7 +20,7 @@ export function TrainerToday() {
     id: v.id, time: v.time, title: v.who.split(' · ')[0], sub: `${v.who} · ${TRAINER_SESSIONS.find((t) => t.id === v.id)?.topic ?? serviceName(v.service)}`,
     image: petImage(v.household, v.petId), tags: v.status === 'arrived' ? ['In session'] : TRAINER_SESSIONS.find((t) => t.id === v.id)?.tags, done: v.status === 'done', href: `/pro/session/${v.id}`, cta: 'Open session',
   }));
-  return <StaffDay heading={`${items.length} sessions today`} subline="Trainer T-01 · add notes and assign homework" items={items} kind="trainer" />;
+  return <StaffDay heading={`${items.length} sessions today`} subline="Trainer T-01 · add notes and assign homework" items={items} kind="trainer" extra={<Button label={`Training plans (${dogsWithPlans().length})`} variant="dark" height={52} fontSize={15} onPress={() => go('/pro/training')} />} />;
 }
 
 /** Independent vet: today's home vet visits, with the independent licensed vet note. */
@@ -31,5 +35,6 @@ export function VetToday() {
       }))
     : [];
   void minutesOf;
-  return <StaffDay heading={`${items.length} home vet visits`} subline="Independent vet V-03 · notes and vaccine records" items={items} footnote={VET_NOTE} kind="vet" />;
+  const patients = patientsFor(me?.id ?? 'vet-v03').length;
+  return <StaffDay heading={`${items.length} home vet visits`} subline="Independent vet V-03 · notes and vaccine records" items={items} footnote={VET_NOTE} kind="vet" extra={<Button label={`Patients (${patients})`} variant="dark" height={52} fontSize={15} onPress={() => go('/pro/patients')} />} />;
 }

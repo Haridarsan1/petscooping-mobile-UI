@@ -4,6 +4,7 @@ import { AdminShell } from '../../src/components/AdminShell';
 import { BarChart, Donut, LineChart } from '../../src/components/admin/Charts';
 import { Bars, DemoTag, KV, Panel } from '../../src/components/admin/kit';
 import { Text } from '../../src/components/ScaledText';
+import { complianceReport, useRecords } from '../../src/data/petRecords';
 import { coverageStore } from '../../src/data/coverage';
 import { proStore } from '../../src/data/proStore';
 import { reportFigures } from '../../src/data/reports';
@@ -18,8 +19,9 @@ const Stat = ({ label, value, note }: { label: string; value: string; note: stri
   </View>
 );
 
-/** Reports: figures computed from the demo schedule and stores. Every figure is labelled Demo data. */
+/** Reports: figures computed from the demo schedule and stores. Every figure is labeled Demo data. */
 export default function AdminReports() {
+  useRecords();
   useSchedule();
   proStore.use();
   coverageStore.use();
@@ -45,6 +47,10 @@ export default function AdminReports() {
         <Panel title="Visits by day" style={{ alignSelf: 'flex-start' }}>
           <BarChart label="Visits by day" data={r.week.map((d) => ({ label: d.label.replace(' ', ' '), value: d.count }))} width={cw} />
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data</Text>
+        </Panel>
+        <Panel title="Pet compliance" style={{ alignSelf: 'flex-start', maxWidth: 420 }}>
+          {complianceReport().length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>No pets with expiring rabies or licenses.</Text> : complianceReport().map((r) => <KV key={r.petId} k={r.petId.charAt(0).toUpperCase() + r.petId.slice(1)} v={r.issues.map((i) => i.label).join(' · ')} sub={`${r.household} household`} />)}
+          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo data. Licensing rules vary by city or county.</Text>
         </Panel>
         <Panel title="Completion today" style={{ alignItems: 'flex-start' }}>
           <Donut pct={r.completionRate} label="Completion rate today" />

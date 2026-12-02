@@ -7,10 +7,10 @@ import { colors, fonts } from '../../theme';
 import { spring } from '../../theme/motion';
 import { useReduceMotion } from '../../theme/useReduceMotion';
 
-type Props<T extends string> = { options: [T, string][]; value: T; onChange: (v: T) => void; label: string; dark?: boolean };
+type Props<T extends string> = { options: [T, string][]; value: T; onChange: (v: T) => void; label: string; dark?: boolean; /** tighter segments, for five or more options */ compact?: boolean };
 
 /** Segmented control whose highlight slides to the chosen segment (instant with reduce motion). */
-export function SlidingSegmentedControl<T extends string>({ options, value, onChange, label }: Props<T>) {
+export function SlidingSegmentedControl<T extends string>({ options, value, onChange, label, compact }: Props<T>) {
   const reduce = useReduceMotion();
   const [rects, setRects] = useState<Record<string, { x: number; w: number }>>({});
   const x = useSharedValue(0);
@@ -36,7 +36,7 @@ export function SlidingSegmentedControl<T extends string>({ options, value, onCh
     <View accessibilityRole="tablist" accessibilityLabel={label} style={s.track}>
       <Animated.View pointerEvents="none" style={[s.pill, pill]} />
       {options.map(([id, l]) => (
-        <AnimatedPressable key={id} accessibilityRole="tab" accessibilityState={{ selected: value === id }} onLayout={onLay(id)} onPress={() => onChange(id)} haptic="select" scaleTo={0.96} style={s.seg}>
+        <AnimatedPressable key={id} accessibilityRole="tab" accessibilityState={{ selected: value === id }} onLayout={onLay(id)} onPress={() => onChange(id)} haptic="select" scaleTo={0.96} style={[s.seg, compact ? { paddingHorizontal: 9 } : null]}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: value === id ? colors.charcoal : colors.text3 }}>{l}</Text>
         </AnimatedPressable>
       ))}

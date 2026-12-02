@@ -10,8 +10,8 @@ import { styles } from './styles';
 /** "It's not working" sheet with the lesson's troubleshooting tips. */
 export function HelpSheet({ lesson, visible, onClose }: { lesson: LessonContent; visible: boolean; onClose: () => void }) {
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="That’s completely normal">
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>Most puppies need several short sessions. Pick what you’re seeing:</Text>
+    <BottomSheet visible={visible} onClose={onClose} title="That’s okay. Let’s try another way.">
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>Short sessions often help. Pick what you’re seeing:</Text>
       {lesson.tips.map((t) => (
         <View key={t.q} style={styles.tip}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{t.q}</Text>

@@ -10,7 +10,7 @@ import { completeStop } from './moments';
 /**
  * The shared demo clock. "Advance" moves the world forward for every role at once through the same stores
  * the screens already read: the Pro starts the route, Bella's visit goes on the way, arrives, completes
- * with a report, Maya says thanks, and the day is summarised. Starts at 8:30 AM on Friday, Nov 27.
+ * with a report, Maya says thanks, and the day is summarized. Starts at 8:30 AM on Friday, Nov 27.
  */
 export type ClockStep = { id: string; at: number; label: string; story: string; apply: () => void };
 const m = (h: number, min: number) => h * 60 + min;

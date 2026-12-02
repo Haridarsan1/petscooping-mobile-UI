@@ -59,7 +59,7 @@ function FarewellScreen() {
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>{FAREWELL.subtitle}</Text>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.headingMedium, fontSize: 24, lineHeight: 31, color: colors.charcoal }}>We’re here with you, every step.</Text>
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24, color: colors.text2 }}>
-              There’s no rush and nothing you need to organise alone. Your Care Coordinator will guide you through what happens next.
+              There’s no rush and nothing you need to organize alone. Your Care Coordinator will guide you through what happens next.
             </Text>
           </Animated.View>
 

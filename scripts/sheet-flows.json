@@ -1,0 +1,475 @@
+[
+ {
+  "title": "When to call the vet",
+  "account": "maya",
+  "route": "/pets",
+  "steps": [
+   "When to call the vet"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Emergency help",
+  "account": "maya",
+  "route": "/",
+  "steps": [
+   "Emergency help"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Switch account",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "Switch account"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Sign out of PawKeep?",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "Sign out"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Pet menu (long press)",
+  "account": "maya",
+  "route": "/",
+  "steps": [
+   "hold:Bella"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Vaccine proof",
+  "account": "maya",
+  "route": "/health",
+  "steps": [
+   "Share vaccine proof"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Pet ID",
+  "account": "maya",
+  "route": "/health",
+  "steps": [
+   "Pet ID"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Emergency card",
+  "account": "maya",
+  "route": "/health",
+  "steps": [
+   "Emergency card"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Vaccine certificate",
+  "account": "maya",
+  "route": "/health?tab=vaccines",
+  "steps": [
+   "/Open certificate/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Care team member",
+  "account": "maya",
+  "route": "/health?tab=vaccines",
+  "steps": [
+   "/DHPP.*Open certificate/",
+   "/^View /"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Add a document",
+  "account": "maya",
+  "route": "/health?tab=documents",
+  "steps": [
+   "Add a document"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Scanning",
+  "account": "maya",
+  "route": "/health?tab=documents",
+  "steps": [
+   "Scan a certificate"
+  ],
+  "manual": true,
+  "settle": 500
+ },
+ {
+  "title": "Check the details",
+  "account": "maya",
+  "route": "/health?tab=documents",
+  "steps": [
+   "Add a document",
+   "Choose a file"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Document view",
+  "account": "maya",
+  "route": "/health?tab=documents",
+  "steps": [
+   "/^DHPP certificate/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Share this document",
+  "account": "maya",
+  "route": "/health?tab=documents",
+  "steps": [
+   "/^DHPP certificate/",
+   "Share with an expiry"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Delete this document",
+  "account": "maya",
+  "route": "/health?tab=documents",
+  "steps": [
+   "/^DHPP certificate/",
+   "Delete"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Log a symptom",
+  "account": "maya",
+  "route": "/health?tab=monitoring",
+  "steps": [
+   "Log a symptom"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Ask the vet",
+  "account": "maya",
+  "route": "/health?tab=monitoring",
+  "steps": [
+   "Ask a question"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Renew the license",
+  "account": "maya",
+  "route": "/health",
+  "steps": [
+   "/^(Renew|Renewal checklist)/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "What should we tell you",
+  "account": "maya",
+  "route": "/notifications",
+  "steps": [
+   "Notification settings"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Edit phone number",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "/^Edit/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Invite member",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "Invite member"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Add card",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "Add card"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Remove pet",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "/^Remove/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Delete account",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "Delete account"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Terms and privacy",
+  "account": "maya",
+  "route": "/profile",
+  "steps": [
+   "Terms and privacy"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Reset your password",
+  "account": "",
+  "route": "/sign-in",
+  "steps": [
+   "/Forgot|Olvidaste/i"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Share a practice clip",
+  "account": "maya",
+  "route": "/care/training",
+  "steps": [
+   "Share a practice clip"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Your monthly plan",
+  "account": "maya",
+  "route": "/plan",
+  "steps": [
+   "Review plan"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Plan: pause",
+  "account": "maya",
+  "route": "/plan/manage",
+  "steps": [
+   "/^Pause/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Plan: vacation",
+  "account": "maya",
+  "route": "/plan/manage",
+  "steps": [
+   "/^Vacation/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Plan: cancel",
+  "account": "maya",
+  "route": "/plan/manage",
+  "steps": [
+   "/^Cancel/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Reschedule visit",
+  "account": "maya",
+  "route": "/visits",
+  "steps": [
+   "/^Reschedule/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Skip this visit",
+  "account": "maya",
+  "route": "/visits",
+  "steps": [
+   "/^Skip/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Message Care Pro",
+  "account": "maya",
+  "route": "/visits",
+  "steps": [
+   "Message Care Pro"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Property inquiry",
+  "account": "maya",
+  "route": "/services",
+  "steps": [
+   "Send an inquiry"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Ask the account owner",
+  "account": "alex",
+  "route": "/profile",
+  "steps": [
+   "Add card"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Resume share",
+  "account": "maya",
+  "route": "/pets/bella/resume",
+  "steps": [
+   "Share with an expiring link"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Help (lesson)",
+  "account": "maya",
+  "route": "/care/lesson/sit",
+  "steps": [
+   "?Next step",
+   "?Next step",
+   "?Next step",
+   "?Next step",
+   "Quick check",
+   "answer",
+   "?/^(Next question|Start practice)/",
+   "answer",
+   "?/^(Next question|Start practice)/",
+   "answer",
+   "?/^(Next question|Start practice)/",
+   "answer",
+   "?/^(Next question|Start practice)/",
+   "It\u2019s not working"
+  ],
+  "manual": true,
+  "settle": 450
+ },
+ {
+  "title": "Review document",
+  "account": "admin",
+  "route": "/admin/verification",
+  "steps": [
+   "/Review\\.?$/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Reassign visit",
+  "account": "admin",
+  "route": "/admin/schedule",
+  "steps": [
+   "/Opens reassign/"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Invite team member",
+  "account": "admin",
+  "route": "/admin/staff",
+  "steps": [
+   "Invite team member"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Record a vaccine",
+  "account": "vet-v03",
+  "route": "/pro/patient/bella",
+  "steps": [
+   "Record a vaccine"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Weight and body condition",
+  "account": "vet-v03",
+  "route": "/pro/patient/bella",
+  "steps": [
+   "Weight and BCS"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Healthy weight range",
+  "account": "vet-v03",
+  "route": "/pro/patient/bella",
+  "steps": [
+   "Healthy range"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Add a medication",
+  "account": "vet-v03",
+  "route": "/pro/patient/bella",
+  "steps": [
+   "Add medication"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Follow-up task",
+  "account": "vet-v03",
+  "route": "/pro/patient/bella",
+  "steps": [
+   "Follow-up"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Request records",
+  "account": "vet-v03",
+  "route": "/pro/patient/bella",
+  "steps": [
+   "Request records"
+  ],
+  "manual": true
+ },
+ {
+  "title": "Reject with a reason",
+  "account": "admin",
+  "route": "/admin/verification",
+  "steps": [
+   "/Review\\.?$/",
+   "/^Reject/"
+  ],
+  "manual": true,
+  "noEscape": true
+ },
+ {
+  "title": "Request an update",
+  "account": "admin",
+  "route": "/admin/verification",
+  "steps": [
+   "/Review\\.?$/",
+   "/^Request/"
+  ],
+  "manual": true,
+  "noEscape": true
+ }
+]

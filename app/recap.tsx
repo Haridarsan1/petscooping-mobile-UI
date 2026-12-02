@@ -15,7 +15,7 @@ import { back } from '../src/nav';
 import { colors, fonts } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 
-const BGS = [colors.onBright, colors.brandPink, colors.coralFill, colors.brandSage, colors.onBright]; // story slides keep their brand colour blocks in both themes
+const BGS = [colors.onBright, colors.brandPink, colors.coralFill, colors.brandSage, colors.onBright]; // story slides keep their brand color blocks in both themes
 const DARK_BARS = [1, 3];
 const N = 5;
 
@@ -75,7 +75,7 @@ function Recap({ recap, slide, setSlide, top, reduce }: { recap: RecapData; slid
       )}
       {slide === 2 && (
         <View style={[styles.slide, { top: 190, gap: 10 }]} pointerEvents="none">
-          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.lead, { color: fg }]}>You practised together for</Animated.Text>
+          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.lead, { color: fg }]}>You practiced together for</Animated.Text>
           <Animated.Text entering={ZoomIn.duration(800).delay(200)} style={[styles.big, { color: fg, fontSize: 110, lineHeight: 110 }]}>{recap.minutes}</Animated.Text>
           <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={[styles.lead, { color: fg }]}>minutes</Animated.Text>
           <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(800)} style={[styles.small, { color: fg, opacity: 0.9 }]}>Across {recap.lessons} lessons. Top skill: {recap.topSkill}.</Animated.Text>

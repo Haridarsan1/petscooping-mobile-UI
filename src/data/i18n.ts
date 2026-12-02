@@ -6,6 +6,33 @@ import { Lang, useSettings } from './settings';
  * {name}. Translations are demo copy and should be reviewed by a native speaker before launch.
  */
 export const ES: Record<string, string> = {
+  // --- health hub, records and guidance (demo copy)
+  'Needs attention': 'Requiere atención',
+  'See all {n}': 'Ver los {n}',
+  'Health': 'Salud',
+  'Help': 'Ayuda',
+  'Overview': 'Resumen',
+  'Vaccines': 'Vacunas',
+  'Meds': 'Medicinas',
+  'Monitoring': 'Seguimiento',
+  'Documents': 'Documentos',
+  'Docs': 'Docs',
+  'Health sections': 'Secciones de salud',
+  'Search {name}’s records': 'Buscar en los registros de {name}',
+  'Records come from independent licensed vets. This app does not give medical advice.': 'Los registros vienen de veterinarios independientes con licencia. Esta app no da consejos médicos.',
+  'Pet ID': 'ID de mascota',
+  'Emergency card': 'Tarjeta de emergencia',
+  'Mark given': 'Marcar como dada',
+  'Given today': 'Dada hoy',
+  'Log a symptom': 'Registrar un síntoma',
+  'Add a document': 'Agregar un documento',
+  'Scan a certificate': 'Escanear un certificado',
+  'Share with an expiry': 'Compartir con vencimiento',
+  'When to call the vet': 'Cuándo llamar al veterinario',
+  'Demo verification': 'Verificación de demostración',
+  'Verified care team': 'Equipo de cuidado verificado',
+  'Rules vary by city or county; check yours.': 'Las reglas varían según la ciudad o el condado; consulta las tuyas.',
+  'Reviewed by a vet advisor': 'Revisado por un asesor veterinario',
   // --- shared
   'Cancel': 'Cancelar',
   'Close': 'Cerrar',

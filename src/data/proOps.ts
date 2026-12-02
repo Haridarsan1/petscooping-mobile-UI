@@ -18,7 +18,7 @@ export const SUPPLIES: Record<'pro' | 'trainer' | 'vet', { id: string; label: st
   pro: [
     { id: 'bags', label: 'Waste bags', needed: true },
     { id: 'gloves', label: 'Gloves', needed: true },
-    { id: 'sanitiser', label: 'Hand sanitiser', needed: true },
+    { id: 'sanitiser', label: 'Hand sanitizer', needed: true },
     { id: 'groomkit', label: 'Grooming kit (only if grooming today)', needed: false },
   ],
   trainer: [

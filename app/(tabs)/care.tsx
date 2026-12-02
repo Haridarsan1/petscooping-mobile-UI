@@ -26,6 +26,8 @@ import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { Badge } from '../../src/components/Badge';
 import { Chip } from '../../src/components/Chip';
+import { VerifiedBadge } from '../../src/components/CareTeamSheet';
+import { TrainingPlanCard } from '../../src/components/health/TrainingPlanCard';
 
 const CARE_HOME = {
   rivera: { pet: 'Bella', image: 'bella' as const, learn: 60, path: 'puppy', hero: { slug: 'sit', title: 'Teach “Sit”', min: 3 } },
@@ -119,9 +121,12 @@ function CareHub() {
 
         <View style={{ marginHorizontal: 20 }}><QuestsCard petName={info.pet} onLessonPress={showCurrent} /></View>
 
+        <TrainingPlanCard petId={info.pet.toLowerCase()} />
+
         {homework.length > 0 ? (
           <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(90)} style={{ marginHorizontal: 20, gap: 8 }}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Assigned by your trainer</Text>
+            <VerifiedBadge staffId="trainer-t01" />
             {homework.map((h) => (
               <Pressable key={h.id} accessibilityRole="link" accessibilityLabel={`${h.title}. Homework assigned by your trainer.${h.note ? ` Note: ${h.note}.` : ''}`} onPress={() => go(`/care/lesson/${h.slug}`)} style={styles.homework}>
                 <View style={{ flex: 1, gap: 2 }}>

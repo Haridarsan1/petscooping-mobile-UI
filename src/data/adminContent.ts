@@ -50,6 +50,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { id: 'customers', label: 'Customers', href: '/admin/customers', perm: 'customers.view' },
   { id: 'schedule', label: 'Schedule', href: '/admin/schedule', perm: 'schedule.view' },
   { id: 'staff', label: 'Staff & partners', href: '/admin/staff', perm: 'staff.view' },
+  { id: 'verification', label: 'Verification', href: '/admin/verification', perm: 'verification.view' },
   { id: 'areas', label: 'Service areas', href: '/admin/areas', perm: 'areas.edit', lockedOpens: true },
   { id: 'pricing', label: 'Pricing', href: '/admin/pricing', perm: 'pricing.edit', lockedOpens: true },
   { id: 'reports', label: 'Reports', href: '/admin/reports', perm: 'reports.view' },

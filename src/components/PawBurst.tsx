@@ -32,7 +32,7 @@ function Particle({ i, count, spread, delay }: { i: number; count: number; sprea
 
 type Props = { active: boolean; count?: number; spread?: number; delay?: number; top?: `${number}%` };
 
-/** Confetti of paw prints from the centre of its parent. Renders nothing when reduce-motion is on. */
+/** Confetti of paw prints from the center of its parent. Renders nothing when reduce-motion is on. */
 export function PawBurst({ active, count = 12, spread = 62, delay = 0, top = '50%' }: Props) {
   const reduce = useReduceMotion();
   if (!active || reduce) return null;

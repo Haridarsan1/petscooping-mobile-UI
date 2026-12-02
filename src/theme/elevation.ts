@@ -1,8 +1,8 @@
 import { Platform, ViewStyle } from 'react-native';
 
 /**
- * Four elevation levels. On the web the shadow colour comes from a CSS variable (--pk-shadow-rgb), so the same
- * style is a soft warm-grey shadow in light mode and a deeper black one in dark mode. On phones the colour is
+ * Four elevation levels. On the web the shadow color comes from a CSS variable (--pk-shadow-rgb), so the same
+ * style is a soft warm-grey shadow in light mode and a deeper black one in dark mode. On phones the color is
  * resolved at launch like the rest of the theme.
  */
 export type Level = 0 | 1 | 2 | 3;

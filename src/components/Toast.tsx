@@ -4,6 +4,7 @@ import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
 import { Text } from './ScaledText';
 import { SwipeDismiss } from './motion/SwipeDismiss';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { Portal } from './overlay/SheetHost';
 import { colors, fonts, shadows } from '../theme';
 
 type Props = {
@@ -28,6 +29,7 @@ export function Toast({ id, message, actionLabel, onAction, onDismiss, durationM
 
   if (!message) return null;
   return (
+    <Portal layer="toast">
     <Animated.View
       key={id}
       entering={FadeInDown.springify().damping(10).stiffness(170)}
@@ -53,6 +55,7 @@ export function Toast({ id, message, actionLabel, onAction, onDismiss, durationM
       ) : null}
       </SwipeDismiss>
     </Animated.View>
+    </Portal>
   );
 }
 

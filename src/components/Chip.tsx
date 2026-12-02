@@ -28,7 +28,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Chip3D: a chunky chip with a lip that presses down. Selected chips fill with the dark colour. */
+/** Chip3D: a chunky chip with a lip that presses down. Selected chips fill with the dark color. */
 export function Chip({ label, selected, onPress, onLongPress, left, square, flex, tilt, role = 'button', height = 44, style }: Props) {
   const reduce = useReduceMotion();
   const quiet = useQuiet();

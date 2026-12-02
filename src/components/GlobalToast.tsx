@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-re
 import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
 import { SwipeDismiss } from './motion/SwipeDismiss';
 import { Text } from './ScaledText';
+import { Portal } from './overlay/SheetHost';
 import { dismissToast, toastStore } from '../data/ui';
 import { colors, fonts } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
@@ -35,12 +36,14 @@ export function GlobalToast() {
   const { items } = toastStore.use();
   if (!items.length) return null;
   return (
-    <View pointerEvents="box-none" style={s.wrap}>
-      {items.map((t) => <ToastRow key={t.id} id={t.id} message={t.message} action={t.action} />)}
-    </View>
+    <Portal layer="toast">
+      <View pointerEvents="box-none" style={s.wrap}>
+        {items.map((t) => <ToastRow key={t.id} id={t.id} message={t.message} action={t.action} />)}
+      </View>
+    </Portal>
   );
 }
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFill, zIndex: 1300, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 100, gap: 8 },
+  wrap: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 100, gap: 8 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inverse, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12, maxWidth: 320 },
 });

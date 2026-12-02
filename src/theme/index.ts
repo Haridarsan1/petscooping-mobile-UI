@@ -5,8 +5,8 @@ import { COLOR_KEYS, ColorKey, DARK, LIGHT } from './tokens';
 import { installWebTheme } from './webTheme';
 
 /**
- * Theme colours. On the web every colour is a CSS variable (see webTheme.ts) so the theme switches instantly.
- * On phones the colours are resolved once at launch from the system setting; a changed choice applies after a restart.
+ * Theme colors. On the web every color is a CSS variable (see webTheme.ts) so the theme switches instantly.
+ * On phones the colors are resolved once at launch from the system setting; a changed choice applies after a restart.
  */
 const IS_WEB = Platform.OS === 'web';
 if (IS_WEB) installWebTheme();

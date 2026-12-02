@@ -7,6 +7,8 @@ import { AccountSwitcher } from './AccountSwitcher';
 import { GlobalToast } from './GlobalToast';
 import { AskOwnerSheet } from './AskOwnerSheet';
 import { EmergencySheet } from './EmergencySheet';
+import { CareTeamSheet } from './CareTeamSheet';
+import { AppLayer, SheetHost, SheetProvider } from './overlay/SheetHost';
 import { RouteGuard } from './RouteGuard';
 import { SignOutSheet } from './SignOutSheet';
 import { SwitchTransition } from './SwitchTransition';
@@ -16,7 +18,7 @@ import { TourOverlay } from './demo/TourOverlay';
 import { ScenarioOverlay } from './demo/ScenarioOverlay';
 
 /**
- * On wide web screens the app is centred in a 390x844 rounded phone frame; on phones it fills the screen.
+ * On wide web screens the app is centered in a 390x844 rounded phone frame; on phones it fills the screen.
  * Wider than 1000 px a presenter panel sits beside the phone. The admin console (/admin) is a desktop
  * layout and is never framed. The tree keeps the same shape in every mode so navigating between the
  * customer, Care Pro and admin apps never remounts the router.
@@ -31,19 +33,22 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
   const scale = framed ? Math.min(1, (height - 32) / (PHONE.height + 16)) : 1;
 
   return (
+    <SheetProvider>
     <View style={framed ? styles.stage : styles.fill}>
       <View style={framed ? styles.slot : styles.fill}>
         <View style={framed ? [styles.phone, scale < 1 ? ({ transform: [{ scale }] } as object) : null] : styles.fill}>
-          {children}
+          <AppLayer>{children}</AppLayer>
           <RouteGuard />
           <AccountSwitcher />
           <SignOutSheet />
           <AskOwnerSheet />
           <EmergencySheet />
+          <CareTeamSheet />
           <TourOverlay />
           <ScenarioOverlay />
           <GlobalToast />
           <SwitchTransition />
+          <SheetHost />
           {!framed && !admin ? <DemoMenu edge /> : null}
         </View>
       </View>
@@ -51,6 +56,7 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
       {framed && !panel ? <DemoMenu bottom={24} /> : null}
       {web && admin && width > 520 ? <DemoMenu bottom={24} right /> : null}
     </View>
+    </SheetProvider>
   );
 }
 

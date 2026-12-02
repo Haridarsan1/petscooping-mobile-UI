@@ -14,7 +14,7 @@ export function Switch({ value, onValueChange, accessibilityLabel, disabled }: P
   useEffect(() => {
     p.value = reduce ? (value ? 1 : 0) : withTiming(value ? 1 : 0, { duration: 220 });
   }, [value, reduce, p]);
-  // Cross-fade a sage layer over the grey track (CSS-variable colours can't be interpolated).
+  // Cross-fade a sage layer over the grey track (CSS-variable colors can't be interpolated).
   const on = useAnimatedStyle(() => ({ opacity: p.value }));
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * 20 }] }));
   return (

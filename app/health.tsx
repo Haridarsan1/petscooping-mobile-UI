@@ -1,161 +1,170 @@
-import React, { useState } from 'react';
-import { questEvent } from '../src/data/quests';
-import { announce } from '../src/a11y';
-import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
-import { Text } from '../src/components/ScaledText';
+import React, { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ChevronRight } from '../src/components/Icons';
 import { BackButton } from '../src/components/BackButton';
 import { BottomSheet } from '../src/components/BottomSheet';
 import { Button } from '../src/components/Button';
-import { Switch } from '../src/components/Switch';
-import { Badge } from '../src/components/Badge';
 import { Chip } from '../src/components/Chip';
 import { EmptyState } from '../src/components/EmptyState';
-import { useScreenState } from '../src/data/demoState';
+import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
+import { Text } from '../src/components/ScaledText';
+import { SlidingSegmentedControl } from '../src/components/motion/SlidingSegmentedControl';
+import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
+import { DocumentsTab } from '../src/components/health/DocumentsTab';
+import { Card, Note, Row, Strong, Sub } from '../src/components/health/kit';
+import { MedsTab } from '../src/components/health/MedsTab';
+import { MonitoringTab } from '../src/components/health/MonitoringTab';
+import { OverviewTab } from '../src/components/health/OverviewTab';
+import { EmergencyCardSheet, PetIdCard } from '../src/components/health/PetIdCard';
+import { VaccinesTab } from '../src/components/health/VaccinesTab';
+import { HEALTH_TABS, HealthTab, isHealthTab } from '../src/components/health/useHealthPet';
 import { api } from '../src/data/api';
+import { HOUSEHOLD_PETS } from '../src/data/accounts';
+import { useScreenState } from '../src/data/demoState';
+import { useT } from '../src/data/i18n';
 import { petImages } from '../src/data/images';
+import { searchRecords, useRecords } from '../src/data/petRecords';
+import { useCan, useHouseholdId } from '../src/data/session';
 import { useApi } from '../src/data/useApi';
 import { openEmergency } from '../src/data/ui';
 import { go, useTopPad } from '../src/nav';
-import { colors, fonts, radius, type } from '../src/theme';
+import { colors, fonts, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
+import { DemoQr } from '../src/components/health/kit';
 
-const N = 17;
-const CELL = 9;
-
-/** Finder squares in three corners, pseudo-random fill elsewhere (a decorative demo code, not scannable). */
-function demoCell(r: number, c: number): boolean {
-  const inBox = (r0: number, c0: number) => r >= r0 && r < r0 + 5 && c >= c0 && c < c0 + 5;
-  const ring = (r0: number, c0: number) => inBox(r0, c0) && !(r > r0 && r < r0 + 4 && c > c0 && c < c0 + 4);
-  const core = (r0: number, c0: number) => r === r0 + 2 && c === c0 + 2;
-  for (const [r0, c0] of [[0, 0], [0, N - 5], [N - 5, 0]]) {
-    if (inBox(r0, c0)) return ring(r0, c0) || core(r0, c0);
-  }
-  return (r * 7 + c * 13 + r * c) % 5 < 2;
-}
-
-export default function HealthWallet() {
+/**
+ * Health hub: Overview, Vaccines, Meds, Monitoring and Documents for each pet. Due dates and healthy ranges are
+ * only what a vet entered. Nothing here is medical advice.
+ */
+export default function HealthHub() {
   const top = useTopPad();
   const reduce = useReduceMotion();
-  const data = useApi(() => api.getHealthWallet(), []);
-  const [on, setOn] = useState<Record<string, boolean>>({ heart: true, flea: true });
-  const [share, setShare] = useState(false);
-  const [given, setGiven] = useState<Record<string, boolean>>({});
-  const [note, setNote] = useState<string | null>(null);
+  const hh = useHouseholdId();
+  const tr = useT();
+  const params = useLocalSearchParams<{ tab?: string; pet?: string }>();
+  const household = useApi(() => api.getHousehold(), []);
   const mode = useScreenState();
-  const narrow = useWindowDimensions().width < 360;
-  if (!data || mode === 'loading') return <ScreenSkeleton variant="health" />;
+  const winW = useWindowDimensions().width;
+  const narrow = winW < 360;
+  const canLog = useCan('health.view');
+  useRecords();
+  const petIds = HOUSEHOLD_PETS[hh];
+  const [petId, setPetId] = useState(petIds.includes(String(params.pet)) ? String(params.pet) : petIds[0]);
+  const [tab, setTab] = useState<HealthTab>(isHealthTab(params.tab) ? params.tab : 'overview');
+  const [q, setQ] = useState('');
+  const tabScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [tabBox, setTabBox] = useState({ view: 0, content: 0, x: 0 });
+  const tabsMore = tabBox.content > tabBox.view + 2 && tabBox.x < tabBox.content - tabBox.view - 6;
+  const [proof, setProof] = useState(false);
+  const [idSheet, setIdSheet] = useState(false);
+  const [emg, setEmg] = useState(false);
+  // follow the ?tab= and ?pet= links (Needs attention, search, scenarios) when they change while the screen is open
+  const [seen, setSeen] = useState({ tab: params.tab, pet: params.pet });
+  if (seen.tab !== params.tab || seen.pet !== params.pet) {
+    setSeen({ tab: params.tab, pet: params.pet });
+    if (isHealthTab(params.tab)) setTab(params.tab);
+    if (params.pet && petIds.includes(String(params.pet))) setPetId(String(params.pet));
+  }
+
+  if (!household || mode === 'loading') return <ScreenSkeleton variant="health" />;
+  const pet = household.pets.find((p) => p.id === petId) ?? household.pets[0];
+  const hits = searchRecords(petId, q);
+  const stageLabel = pet.stage === 'young' ? 'New pet stage' : pet.stage === 'senior' ? 'Senior stage' : 'Adult stage';
 
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 16 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <View style={s.root}>
+      <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 48, gap: 14 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <Row>
           <BackButton label="Back to Home" fallback="/" />
-          <Text accessibilityRole="header" style={[type.h1, { flex: 1 }]}>Health wallet</Text>
-          <Chip label={narrow ? 'Help' : 'Emergency'} onPress={openEmergency} />
-        </View>
-        {mode === 'empty' ? (
-          <EmptyState title="No health records yet" body="Vaccines and medicine reminders show up here." action="Message your Care Coordinator" onAction={() => go('/chat')} />
-        ) : null}
-        {mode === 'empty' ? null : <>
+          <Text accessibilityRole="header" style={[type.h1, { flex: 1 }]}>{tr('Health')}</Text>
+          <Chip label={narrow ? tr('Help') : tr('Emergency')} onPress={openEmergency} />
+        </Row>
 
-        <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)} style={styles.card}>
-          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-            <Image source={petImages[data.petImage]} style={{ width: 56, height: 56, borderRadius: 18 }} accessibilityLabel={data.petName} />
-            <View style={{ gap: 2, flex: 1, minWidth: 0 }}>
-              <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.onFill }}>{data.petName}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{data.subtitle}</Text>
-            </View>
+        {petIds.length > 1 ? (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {household.pets.filter((p) => petIds.includes(p.id)).map((p) => <Chip key={p.id} role="radio" label={p.name} selected={p.id === petId} onPress={() => { setPetId(p.id); setQ(''); }} left={<Image source={petImages[p.image]} style={{ width: 28, height: 28, borderRadius: 14 }} accessibilityLabel="" />} />)}
           </View>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            {data.stats.map(([v, l]) => (
-              <View key={l} style={styles.stat}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.onFill }}>{v}</Text>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textOnDark2 }}>{l}</Text>
+        ) : null}
+
+        <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170)}>
+          <Card tone="dark">
+            <Row>
+              <Image source={petImages[pet.image]} style={{ width: 52, height: 52, borderRadius: 16 }} accessibilityLabel={pet.name} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.onFill }}>{pet.name}</Text>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{pet.breed}{pet.ageLabel ? ` · ${pet.ageLabel}` : ''}</Text>
               </View>
-            ))}
-          </View>
-          <Button label="Share vaccine proof" variant="light" height={48} fontSize={16} style={{ borderWidth: 0 }} onPress={() => setShare(true)} />
+            </Row>
+          </Card>
         </Animated.View>
 
-        <Text style={styles.h2}>Vaccines</Text>
-        {data.vaccines.map((v, i) => (
-          <Animated.View key={v.name} entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(200 + i * 35)} style={styles.row}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{v.name}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{v.note}</Text>
-            </View>
-            <Badge label={v.status} tone={v.ok ? 'sage' : 'gold'} />
-          </Animated.View>
-        ))}
+        <TextInput accessibilityLabel={`Search ${pet.name}'s records`} value={q} onChangeText={setQ} placeholder={`Search ${pet.name}’s records`} placeholderTextColor={colors.placeholder} style={s.search} returnKeyType="search" />
+        {q.trim() ? (
+          <Card>
+            <Strong>{hits.length} result{hits.length === 1 ? '' : 's'}</Strong>
+            {hits.length === 0 ? <Sub>Nothing matches “{q}”.</Sub> : hits.map((h) => (
+              <Pressable key={h.id} accessibilityRole="link" accessibilityLabel={`${h.group}: ${h.title}. ${h.sub}`} onPress={() => { setTab(h.tab); setQ(''); }} style={{ minHeight: 52, justifyContent: 'center' }}>
+                <Strong style={{ fontSize: 15 }}>{h.title}</Strong>
+                <Note>{h.group} · {h.sub}</Note>
+              </Pressable>
+            ))}
+          </Card>
+        ) : null}
 
-        <Text style={styles.h2}>Medicine reminders</Text>
-        {data.meds.map((m) => (
-          <View key={m.id} style={[styles.row, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{m.name}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{m.note}</Text>
-              </View>
-              <Switch value={on[m.id]} onValueChange={(v) => setOn({ ...on, [m.id]: v })} accessibilityLabel={m.aria} />
-            </View>
-            <Button label={given[m.id] ? 'Given' : 'Mark given'} variant={given[m.id] ? 'green' : 'outline'} height={44} fontSize={14} radius={14} disabled={!!given[m.id]} onPress={() => { setGiven({ ...given, [m.id]: true }); questEvent('medicine'); announce(`${m.name} marked as given`); }} />
-          </View>
-        ))}
-
-        <Text style={styles.h2}>Records</Text>
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 4 }}>
-          {data.records.map((r, i) => (
-            <View key={r.title} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, gap: 8 }, i === 0 ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null]}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{r.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{r.note}</Text>
-              </View>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 }}>PDF</Text>
-            </View>
-          ))}
+        <View>
+          <ScrollView ref={tabScroll} horizontal showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
+            onLayout={(e) => setTabBox((t) => ({ ...t, view: e.nativeEvent.layout.width }))}
+            onContentSizeChange={(w) => setTabBox((t) => ({ ...t, content: w }))}
+            onScroll={(e) => setTabBox((t) => ({ ...t, x: e.nativeEvent.contentOffset.x }))}>
+            <View style={{ width: Math.max(winW - 40, 330) }}><SlidingSegmentedControl compact label={tr('Health sections')} options={HEALTH_TABS.map(([id, l]) => [id, winW < 420 && id === 'documents' ? tr('Docs') : tr(l)] as [HealthTab, string])} value={tab} onChange={setTab} /></View>
+          </ScrollView>
+          {tabsMore ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Show more sections" onPress={() => tabScroll.current?.scrollToEnd({ animated: !reduce })} style={s.tabFade}>
+              <LinearGradient pointerEvents="none" colors={['transparent', colors.cream]} start={{ x: 0, y: 0 }} end={{ x: 0.55, y: 0 }} style={StyleSheet.absoluteFill} />
+              <ChevronRight size={18} color={colors.text2} strokeWidth={2.6} />
+            </Pressable>
+          ) : null}
         </View>
-        <Pressable accessibilityRole="button" onPress={() => setNote('Uploads arrive with the live app. Nothing was saved.')} style={styles.upload}>
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.text2 }}>Upload a record</Text>
-        </Pressable>
-        {note ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{note}</Text> : null}
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Records come from independent licensed vets.</Text>
-        <Button label="Message your Care Coordinator" variant="outline" height={48} fontSize={15} onPress={() => go('/chat')} />
-        </>}
+
+        {mode === 'empty' ? (
+          <EmptyState title="No health records yet" body="Vaccines and medicine reminders show up here." action="Message the care team" onAction={() => go('/chat')} />
+        ) : (
+          <Animated.View key={`${tab}-${petId}`} entering={reduce ? undefined : FadeInDown.duration(220)} style={{ gap: 14 }}>
+            {tab === 'overview' ? <OverviewTab petId={petId} petName={pet.name} setTab={setTab} onShareProof={() => setProof(true)} onPetId={() => setIdSheet(true)} onEmergencyCard={() => setEmg(true)} /> : null}
+            {tab === 'vaccines' ? <VaccinesTab petId={petId} petName={pet.name} /> : null}
+            {tab === 'meds' ? <MedsTab petId={petId} petName={pet.name} /> : null}
+            {tab === 'monitoring' ? <MonitoringTab petId={petId} petName={pet.name} stageLabel={stageLabel} ageLabel={pet.ageLabel} canLog={canLog} /> : null}
+            {tab === 'documents' ? <DocumentsTab petId={petId} petName={pet.name} /> : null}
+          </Animated.View>
+        )}
+
+        <Note>{tr('Records come from independent licensed vets. This app does not give medical advice.')}</Note>
+        <Button label={tr('Message the care team')} variant="outline" height={48} fontSize={15} onPress={() => go('/chat')} />
       </ScrollView>
 
-      <BottomSheet visible={share} onClose={() => setShare(false)} title="Bella’s vaccine proof">
+      <BottomSheet visible={proof} onClose={() => setProof(false)} title={`${pet.name}’s vaccine proof`}>
         <View style={{ alignItems: 'center', gap: 14 }}>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3, textAlign: 'center' }}>For daycare, boarding or a groomer. The link works for 7 days.</Text>
-          <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 16 }} accessible accessibilityRole="image" accessibilityLabel="Demo share code, not scannable">
-            {Array.from({ length: N }, (_, r) => (
-              <View key={r} style={{ flexDirection: 'row' }}>
-                {Array.from({ length: N }, (_, c) => (
-                  <Animated.View
-                    key={c}
-                    entering={reduce ? undefined : ZoomIn.duration(350).delay((r + c) * 15)}
-                    style={{ width: CELL, height: CELL, margin: 0.5, borderRadius: 2, backgroundColor: demoCell(r, c) ? colors.charcoal : 'transparent' }}
-                  />
-                ))}
-              </View>
-            ))}
-          </View>
-          <Button label="Copy share link" height={52} fontSize={16} style={{ alignSelf: 'stretch' }} onPress={() => setNote('Demo only: no real link was created.')} />
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Demo code, not a working link</Text>
+          <Sub style={{ textAlign: 'center' }}>For daycare, boarding or a groomer. The link works for 7 days.</Sub>
+          <DemoQr />
+          <Button label="Copy share link" height={52} fontSize={16} style={{ alignSelf: 'stretch' }} onPress={() => setProof(false)} />
+          <Note>Demo code, not a working link</Note>
         </View>
       </BottomSheet>
+      <BottomSheet visible={idSheet} onClose={() => setIdSheet(false)} title={`${pet.name}’s Pet ID`}>
+        <PetIdCard petId={petId} image={pet.image} breed={pet.breed} />
+      </BottomSheet>
+      <EmergencyCardSheet petId={petId} visible={emg} onClose={() => setEmg(false)} />
     </View>
   );
 }
+void ZoomIn;
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  card: { backgroundColor: colors.inverse, borderRadius: 26, padding: 20, gap: 16 },
-  stat: { flex: 1, minWidth: 0, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 7, gap: 2 },
-  h2: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal, marginTop: 6 },
-  row: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  upload: { minHeight: 48, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  tabFade: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 56, alignItems: 'flex-end', justifyContent: 'center', paddingRight: 8 },
+  search: { height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.charcoal },
 });

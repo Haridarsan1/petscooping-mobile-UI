@@ -20,6 +20,7 @@ import { timelineStore } from '../../../src/data/timeline';
 import { planStore } from '../../../src/data/planStore';
 import { useAccount, useCan } from '../../../src/data/session';
 import { HouseholdId } from '../../../src/data/accounts';
+import { complianceFor, flaggedSymptoms, licenceOf, profileOf, useRecords } from '../../../src/data/petRecords';
 import { BackButton } from '../../../src/components/BackButton';
 import { colors, fonts, type } from '../../../src/theme';
 
@@ -37,7 +38,7 @@ export default function AdminCustomer() {
   const [note, setNote] = useState('');
   const [pickVisit, setPickVisit] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
-  scheduleStore.use(); chatStore.use(); notesStore.use(); caseStore.use(); proStore.use(); timelineStore.use(); profileStore.use(); planStore.get();
+  useRecords(); scheduleStore.use(); chatStore.use(); notesStore.use(); caseStore.use(); proStore.use(); timelineStore.use(); profileStore.use(); planStore.get();
 
   if (!dir) {
     return (
@@ -78,6 +79,15 @@ export default function AdminCustomer() {
 
           <Panel title="Pets">
             {dir.pets.map((p) => <KV key={p.id} k={p.stage === 'senior' ? 'Senior' : p.stage === 'young' ? 'New pet' : 'Adult'} v={`${p.name} · ${p.breed}`} sub={p.note} />)}
+          </Panel>
+
+          <Panel title="Pet compliance" right={<Pill text="Demo data" tone="gold" />}>
+            {dir.pets.filter((p) => profileOf(p.id)).length === 0 ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>No health records for this household in the demo.</Text> : null}
+            {dir.pets.filter((p) => profileOf(p.id)).map((p) => {
+              const issues = complianceFor(p.id);
+              return <KV key={p.id} k={p.name} v={issues.length ? issues.map((i) => i.label).join(' · ') : 'Rabies and license current'} sub={licenceOf(p.id) ? `License ${licenceOf(p.id)!.number} · rules vary by city or county` : 'No license on file'} />;
+            })}
+            {flaggedSymptoms().filter((f) => dir.pets.some((p) => p.id === f.petId)).map((f) => <KV key={f.id} k="Flagged" v={`${f.kinds.join(', ')}${f.note ? `: ${f.note}` : ''}`} sub="Owner symptom log · not medical advice" />)}
           </Panel>
 
           <Panel title="Current plan" right={<Pill text="Demonstration pricing" tone="gold" />}>

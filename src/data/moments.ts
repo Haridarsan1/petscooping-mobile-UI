@@ -6,6 +6,7 @@ import { createStore } from './createStore';
 import { directoryFor, DIRECTORY, HouseholdKey } from './households';
 import { STORM_MOVE, applyStorm, clearStorm, dateLabel, getVisit, serviceName, upcomingVisits, whenLabel, setStatus } from './schedule';
 import { logEvent } from './timeline';
+import { recordVaccine } from './petRecords';
 import { STOP_TO_CUSTOMER_VISIT } from './proContent';
 import type { UpcomingVisit } from './types';
 
@@ -73,6 +74,8 @@ export function addVaccine(petId: string, name: string, by = 'Independent vet V-
   if (!h) return;
   const id = `vac-${petId}-${name.toLowerCase()}`;
   momentsStore.set((s) => ({ vaccines: [...s.vaccines.filter((v) => v.id !== id), { id, petId, name, given: 'Nov 27', by }] }));
+  // keep the Health hub's records in step with the legacy wallet (the notification and timeline entry below are the only ones sent)
+  recordVaccine({ petId, name, product: '', lot: '', expiresOn: '2027-11-30', nextDue: '2027-11-27', silent: true });
   pushNotif({
     id: `n-${id}`, pet: petId, household: h, group: TODAY, time: 'Just now',
     title: `${name} added to ${petName(petId)}’s health wallet`, body: 'Recorded today by an independent licensed veterinarian.',
