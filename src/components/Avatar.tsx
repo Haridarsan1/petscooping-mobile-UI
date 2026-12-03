@@ -21,7 +21,7 @@ export function Avatar({ account, size = 40 }: { account: Account; size?: number
 }
 
 const ROLE_TONE: Record<Role, BadgeTone> = {
-  owner: 'sage', member: 'neutral', pro: 'coral', trainer: 'gold', vet: 'sky', coordinator: 'leaf', admin: 'dark',
+  owner: 'sage', member: 'neutral', pro: 'coral', trainer: 'gold', vet: 'sky', coordinator: 'leaf', admin: 'dark', bizowner: 'sunny', finance: 'sky', partner: 'purple',
 };
 export function RoleBadge({ account }: { account: Account }) {
   return <Badge small label={account.roleLabel} tone={ROLE_TONE[account.role]} />;

@@ -47,7 +47,7 @@ describe('can(): every role', () => {
   });
   it('staff are roles or IDs, never invented names', () => {
     const staff = ACCOUNTS.filter((a) => a.app !== 'customer').map((a) => a.name);
-    expect(staff).toEqual(['Pro A-07', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin']);
+    expect(staff).toEqual(['Pro A-07', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin', 'Owner', 'Finance']);
     expect(JSON.stringify(ACCOUNTS).toLowerCase()).not.toContain('partner vet');
   });
 });
@@ -173,5 +173,17 @@ describe('applicants and programs', () => {
     expect(can(A('coordinator'), 'programs.review')).toBe(false);
     expect(guardRedirect(A('coordinator'), '/admin/programs')).toBeNull();
     expect(guardRedirect(A('trainer-t01'), '/admin/programs')).toBe('/pro');
+  });
+});
+
+describe('Money', () => {
+  it('only the Owner and Finance roles see it', () => {
+    for (const id of ['bizowner', 'finance']) { expect(can(A(id), 'money.view')).toBe(true); expect(guardRedirect(A(id), '/admin/money')).toBeNull(); }
+    for (const id of ['admin', 'coordinator']) { expect(can(A(id), 'money.view')).toBe(false); expect(guardRedirect(A(id), '/admin/money')).toBe(A(id)!.home); }
+    for (const id of ['maya', 'pro-a07', 'trainer-t01', 'vet-v03']) expect(guardRedirect(A(id), '/admin/money')).toBe(A(id)!.home);
+  });
+  it('Finance lands on Money and cannot approve credentials or edit pricing', () => {
+    expect(A('finance')!.home).toBe('/admin/money');
+    for (const p of ['verification.approve', 'pricing.edit', 'programs.review', 'storm.toggle'] as Permission[]) { expect(can(A('finance'), p)).toBe(false); expect(can(A('bizowner'), p)).toBe(false); }
   });
 });

@@ -55,6 +55,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { id: 'programs', label: 'Programs', href: '/admin/programs', perm: 'verification.view' },
   { id: 'areas', label: 'Service areas', href: '/admin/areas', perm: 'areas.edit', lockedOpens: true },
   { id: 'pricing', label: 'Pricing', href: '/admin/pricing', perm: 'pricing.edit', lockedOpens: true },
+  { id: 'money', label: 'Money', href: '/admin/money', perm: 'money.view' },
+  { id: 'partners', label: 'Partners', href: '/admin/partners', perm: 'partners.view' },
   { id: 'reports', label: 'Reports', href: '/admin/reports', perm: 'reports.view' },
   { id: 'farewell', label: 'Farewell cases', href: '/admin/farewell', badge: { n: 1, bg: colors.sage }, perm: 'farewell.cases' },
   { id: 'lessons', label: 'Lesson studio', href: '/admin/lessons', perm: 'lessons.edit' },

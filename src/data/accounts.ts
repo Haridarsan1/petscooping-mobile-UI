@@ -5,10 +5,10 @@ import { colors } from '../theme';
  * Demo accounts. Everything here is local demo data: no real people, passwords, keys or network calls.
  * Staff appear as roles or IDs only (never invented names).
  */
-export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin';
+export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner';
 export type AppKind = 'customer' | 'pro' | 'admin';
 export type HouseholdId = 'rivera' | 'lee' | 'carter';
-export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'pro-n01' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin';
+export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'pro-n01' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner-store';
 
 export type Permission =
   // customers
@@ -31,7 +31,9 @@ export type Permission =
   // records, documents and verification
   | 'documents.manage' | 'vet.chart' | 'training.plan' | 'verification.view' | 'verification.approve'
   // applying to join, and programs (a trainer or vet creates one; Operations reviews it)
-  | 'apply.submit' | 'programs.create' | 'programs.review';
+  | 'apply.submit' | 'programs.create' | 'programs.review'
+  // money and partners (Owner and Finance only), and a partner store's own screen
+  | 'money.view' | 'partners.view' | 'partner.store';
 
 export type Avatar =
   | { kind: 'pet'; image: Pet['image'] }
@@ -118,6 +120,22 @@ export const ACCOUNTS: Account[] = [
     permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view', 'verification.view', 'verification.approve', 'programs.review'],
   },
 ];
+
+export const ADMIN_BASE: Permission[] = ['admin.access', 'dispatch.view', 'customers.view', 'schedule.view', 'staff.view', 'reports.view', 'verification.view'];
+ACCOUNTS.push(
+  {
+    id: 'bizowner', role: 'bizowner', app: 'admin', group: 'PawKeep team', name: 'Owner', firstName: 'Owner', roleLabel: 'Owner',
+    blurb: 'The business owner: everything Operations sees, plus Money (how each payment is split) and Partners. Only Owner and Finance see Money.',
+    avatar: { kind: 'initials', text: 'OW', bg: colors.goldTint, fg: colors.goldDark }, home: '/admin',
+    permissions: [...ADMIN_BASE, 'money.view', 'partners.view'],
+  },
+  {
+    id: 'finance', role: 'finance', app: 'admin', group: 'PawKeep team', name: 'Finance', firstName: 'Finance', roleLabel: 'Finance',
+    blurb: 'Finance: the Money page (month summary and the split of every payment) and Partners. Everything is demo data and nothing moves money.',
+    avatar: { kind: 'initials', text: 'FN', bg: colors.sageLight, fg: colors.sageDark }, home: '/admin/money',
+    permissions: ['admin.access', 'reports.view', 'customers.view', 'money.view', 'partners.view'],
+  },
+);
 
 export const ACCOUNT_GROUPS: AccountGroup[] = ['Customers', 'Care team', 'PawKeep team'];
 export const accountById = (id: string | null | undefined): Account | null => ACCOUNTS.find((a) => a.id === id) ?? null;
