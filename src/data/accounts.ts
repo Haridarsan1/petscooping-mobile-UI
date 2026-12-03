@@ -8,7 +8,7 @@ import { colors } from '../theme';
 export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin';
 export type AppKind = 'customer' | 'pro' | 'admin';
 export type HouseholdId = 'rivera' | 'lee' | 'carter';
-export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin';
+export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'pro-n01' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin';
 
 export type Permission =
   // customers
@@ -29,7 +29,9 @@ export type Permission =
   // everyday care: anyone in the household can log; only the owner changes the routine
   | 'care.log' | 'routine.edit'
   // records, documents and verification
-  | 'documents.manage' | 'vet.chart' | 'training.plan' | 'verification.view' | 'verification.approve';
+  | 'documents.manage' | 'vet.chart' | 'training.plan' | 'verification.view' | 'verification.approve'
+  // applying to join, and programs (a trainer or vet creates one; Operations reviews it)
+  | 'apply.submit' | 'programs.create' | 'programs.review';
 
 export type Avatar =
   | { kind: 'pet'; image: Pet['image'] }
@@ -89,14 +91,19 @@ export const ACCOUNTS: Account[] = [
     avatar: { kind: 'initials', text: 'A7', bg: colors.pinkTint, fg: colors.coralPressed }, home: '/pro', permissions: ['route.view', 'visit.complete'],
   },
   {
+    id: 'pro-n01', role: 'pro', app: 'pro', group: 'Care team', name: 'Pro N-01', firstName: 'Pro N-01', roleLabel: 'New applicant',
+    blurb: 'A new groomer, trainer or vet applying to join: eight steps from application to going live. Everything is simulated.',
+    avatar: { kind: 'initials', text: 'N1', bg: colors.surface, fg: colors.text2 }, home: '/pro/apply', permissions: ['apply.submit'],
+  },
+  {
     id: 'trainer-t01', role: 'trainer', app: 'pro', group: 'Care team', name: 'Trainer T-01', firstName: 'Trainer T-01', roleLabel: 'Trainer',
     blurb: 'Today’s training sessions: add notes and assign a homework lesson to the owner.',
-    avatar: { kind: 'initials', text: 'T1', bg: colors.goldTint, fg: colors.goldDark }, home: '/pro', permissions: ['training.view', 'training.notes', 'homework.assign', 'training.plan'],
+    avatar: { kind: 'initials', text: 'T1', bg: colors.goldTint, fg: colors.goldDark }, home: '/pro', permissions: ['training.view', 'training.notes', 'homework.assign', 'training.plan', 'programs.create'],
   },
   {
     id: 'vet-v03', role: 'vet', app: 'pro', group: 'Care team', name: 'Independent vet V-03', firstName: 'Vet V-03', roleLabel: 'Independent licensed vet',
     blurb: 'Home vet visits: add visit notes and vaccine records. Independent licensed veterinarians provide the clinical care.',
-    avatar: { kind: 'initials', text: 'V3', bg: colors.sageLight, fg: colors.sageDark }, home: '/pro', permissions: ['vet.view', 'vet.notes', 'vaccine.add', 'vet.chart'],
+    avatar: { kind: 'initials', text: 'V3', bg: colors.sageLight, fg: colors.sageDark }, home: '/pro', permissions: ['vet.view', 'vet.notes', 'vaccine.add', 'vet.chart', 'programs.create'],
   },
   {
     id: 'coordinator', role: 'coordinator', app: 'admin', group: 'PawKeep team', name: 'Care Coordinator', firstName: 'Care Coordinator', roleLabel: 'Coordinator',
@@ -108,7 +115,7 @@ export const ACCOUNTS: Account[] = [
     id: 'admin', role: 'admin', app: 'admin', group: 'PawKeep team', name: 'Operations admin', firstName: 'Operations admin', roleLabel: 'Admin',
     blurb: 'Full operations panel: dispatch, storm mode, pricing, service areas, lesson studio and the inbox.',
     avatar: { kind: 'initials', text: 'OP', bg: colors.pink, fg: colors.coralPressed }, home: '/admin',
-    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view', 'verification.view', 'verification.approve'],
+    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view', 'verification.view', 'verification.approve', 'programs.review'],
   },
 ];
 

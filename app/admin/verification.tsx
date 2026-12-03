@@ -7,7 +7,8 @@ import { DemoTag, Field, KV, Panel, Pill, Segmented } from '../../src/components
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
 import { DemoVerified, Note } from '../../src/components/health/kit';
 import { Text } from '../../src/components/ScaledText';
-import { CRED_KIND_LABEL, CRED_LABEL, CredDisplay, QueueItem, expiryAlerts, fmtDate, reviewCredential, useRecords, verificationQueue } from '../../src/data/petRecords';
+import { CRED_KIND_LABEL, CRED_LABEL, CredDisplay, QueueItem, fmtDate, reviewCredential, useRecords, verificationQueue } from '../../src/data/petRecords';
+import { APPLY_KINDS, approveApplication, checksFor, remindersFor, reminderText, submittedApplications, usePros } from '../../src/data/pros';
 import { useAccount, useCan } from '../../src/data/session';
 import { staffLabel } from '../../src/data/staff';
 import { openAskOwner, pushToast } from '../../src/data/ui';
@@ -20,6 +21,7 @@ const FILTERS: [Filter, string][] = [['all', 'All'], ['pending', 'Pending'], ['e
 /** Ops verification center: vet licenses, trainer certifications and Care Pro background checks. Simulated: no real lookups. Only the Ops admin approves. */
 export default function Verification() {
   useRecords();
+  usePros();
   const me = useAccount();
   const canApprove = useCan('verification.approve');
   const [filter, setFilter] = useState<Filter>('all');
@@ -27,7 +29,8 @@ export default function Verification() {
   const [mode, setMode] = useState<null | 'update' | 'reject'>(null);
   const [reason, setReason] = useState('');
   const queue = verificationQueue().filter((q) => filter === 'all' || (filter === 'pending' ? ['pending', 'update'].includes(q.display) : q.display === filter));
-  const alerts = expiryAlerts();
+  const alerts = remindersFor();
+  const apps = submittedApplications();
   const live = sel ? verificationQueue().find((q) => q.id === sel.id) ?? sel : null;
   const act = (a: 'approve' | 'update' | 'reject') => {
     if (!live) return;
@@ -51,7 +54,23 @@ export default function Verification() {
       </Text>
       {alerts.length ? (
         <Panel title={`Expiry alerts (${alerts.length})`}>
-          {alerts.map((a) => <KV key={a.id} k={a.display === 'expired' ? 'Expired' : 'Expiring'} v={`${staffLabel(a.staffId)} · ${a.credential}`} sub={`${a.expiresOn ? fmtDate(a.expiresOn) : ''}`} />)}
+          {alerts.map((a) => <KV key={a.id} k={a.days < 0 ? 'Expired' : 'Within 30 days'} v={`${staffLabel(a.staffId)} · ${reminderText(a)}`} sub={fmtDate(a.expiresOn)} />)}
+        </Panel>
+      ) : null}
+      {apps.length ? (
+        <Panel title={`Applications (${apps.length})`}>
+          {apps.map((a) => {
+            const checks = checksFor(a.staffId);
+            const all = checks.every((c) => c.state === 'passed');
+            return (
+              <View key={a.staffId} style={{ gap: 6, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 }}>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{staffLabel(a.staffId)} · {APPLY_KINDS.find(([k]) => k === a.kind)?.[1]} · {a.zip}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{checks.map((c) => <Pill key={c.id} text={`${c.label}: ${c.state === 'passed' ? 'passed' : 'in review'}`} tone={c.state === 'passed' ? 'sage' : 'gold'} />)}</View>
+                <Button label={all ? 'Approved · Verified badge on' : 'Approve application'} height={48} fontSize={15} disabled={all} onPress={() => { if (!canApprove) { openAskOwner('approve an application'); return; } approveApplication(a.staffId, me?.name ?? 'Ops'); pushToast('Approved (demo verification)'); }} />
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Or approve the two items in the queue below one by one. The badge turns on when both are approved.</Text>
+              </View>
+            );
+          })}
         </Panel>
       ) : null}
       <Segmented label="Filter" value={filter} options={FILTERS} onChange={setFilter} />

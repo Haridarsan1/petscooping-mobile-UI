@@ -41,8 +41,8 @@ export function eligiblePros(service: BookableServiceId, zip: string) {
 }
 
 /** Open slots for the next days, each with one available verified Pro (the one with the lightest day). */
-export function slotsFor(service: BookableServiceId, zip: string, visits: OpsVisit[] = scheduleStore.get().visits, days = SLOT_DAYS): Slot[] {
-  const pros = eligiblePros(service, zip);
+export function slotsFor(service: BookableServiceId, zip: string, visits: OpsVisit[] = scheduleStore.get().visits, days = SLOT_DAYS, only?: string): Slot[] {
+  const pros = eligiblePros(service, zip).filter((p) => !only || p.id === only);
   const out: Slot[] = [];
   for (let n = 1; n <= days; n++) {
     const iso = addIsoDays(TODAY_ISO, n);

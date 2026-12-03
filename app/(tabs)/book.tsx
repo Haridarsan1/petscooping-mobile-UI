@@ -59,7 +59,7 @@ function Book() {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: off }}
                 accessibilityLabel={`${t.label}. ${off ? 'Training is for dogs only' : line}`}
-                onPress={() => (off ? undefined : go(`/book/slot?service=${t.id}&pet=${pet.id}`))}
+                onPress={() => (off ? undefined : go(t.id === 'train' || t.id === 'vet' ? `/book/programs?service=${t.id}&pet=${pet.id}` : `/book/slot?service=${t.id}&pet=${pet.id}`))}
                 style={[s.row, params.service === t.id ? { borderColor: colors.coral } : null, off ? { opacity: 0.6 } : null]}
               >
                 <Image source={PHOTO(t.id, pet.species)} style={s.photo} contentFit="cover" accessibilityLabel="" />

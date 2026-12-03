@@ -17,6 +17,7 @@ import { pushToast } from '../../../src/data/ui';
 import { ProgressRing } from '../../../src/components/motion/ProgressRing';
 import { announce } from '../../../src/a11y';
 import { startDay } from '../../../src/data/proOps';
+import { ExpiryBanner } from '../../../src/components/pro/ExpiryBanner';
 import { DayStart, DaySummary, DirectionsButton } from '../../../src/components/pro/DayParts';
 import { api } from '../../../src/data/api';
 import { petImages } from '../../../src/data/images';
@@ -120,6 +121,7 @@ function StaffToday() {
         </View>
 
         <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 10 }}>
+          {me ? <ExpiryBanner staffId={me.id} /> : null}
           <DayStart kind="pro" proId={me?.id ?? 'pro-a07'} label="Start route" onStart={() => startDay(me?.id ?? 'pro-a07')} />
           {data.stops.map((s, i) => {
             const st = status[s.id];

@@ -47,7 +47,7 @@ describe('can(): every role', () => {
   });
   it('staff are roles or IDs, never invented names', () => {
     const staff = ACCOUNTS.filter((a) => a.app !== 'customer').map((a) => a.name);
-    expect(staff).toEqual(['Pro A-07', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin']);
+    expect(staff).toEqual(['Pro A-07', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin']);
     expect(JSON.stringify(ACCOUNTS).toLowerCase()).not.toContain('partner vet');
   });
 });
@@ -152,5 +152,26 @@ describe('session', () => {
     expect(() => signIn('maya')).not.toThrow();
     expect(getAccount()?.id).toBe('maya');
     delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+});
+
+describe('applicants and programs', () => {
+  it('an applicant only has the application until approved', () => {
+    expect(guardRedirect(A('pro-n01'), '/pro/apply')).toBeNull();
+    for (const path of ['/pro', '/pro/schedule', '/pro/visit/s2', '/pro/programs', '/admin', '/']) expect(guardRedirect(A('pro-n01'), path)).toBe('/pro/apply');
+  });
+  it('nobody else opens the application', () => {
+    for (const id of ['pro-a07', 'trainer-t01', 'vet-v03']) expect(guardRedirect(A(id), '/pro/apply')).toBe('/pro');
+  });
+  it('trainers and vets create programs; Care Pros and applicants cannot', () => {
+    expect(guardRedirect(A('trainer-t01'), '/pro/programs')).toBeNull();
+    expect(guardRedirect(A('vet-v03'), '/pro/programs')).toBeNull();
+    expect(guardRedirect(A('pro-a07'), '/pro/programs')).toBe('/pro');
+  });
+  it('only the Operations admin reviews programs; the coordinator can view the queue', () => {
+    expect(can(A('admin'), 'programs.review')).toBe(true);
+    expect(can(A('coordinator'), 'programs.review')).toBe(false);
+    expect(guardRedirect(A('coordinator'), '/admin/programs')).toBeNull();
+    expect(guardRedirect(A('trainer-t01'), '/admin/programs')).toBe('/pro');
   });
 });

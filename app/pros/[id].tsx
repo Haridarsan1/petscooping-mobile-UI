@@ -6,6 +6,8 @@ import { BackButton } from '../../src/components/BackButton';
 import { ProPhoto } from '../../src/components/ProChip';
 import { Text } from '../../src/components/ScaledText';
 import { CHECKS_NOTE, checksFor, isProVerified, proSummary, usePros } from '../../src/data/pros';
+import { programsOf, usePrograms } from '../../src/data/programs';
+import { usd } from '../../src/data/booking';
 import { fmtDate, useRecords } from '../../src/data/petRecords';
 import { VET_NOTE } from '../../src/data/servicesContent';
 import { useTopPad } from '../../src/nav';
@@ -15,13 +17,14 @@ import { colors, fonts, radius, type } from '../../src/theme';
 export default function ProProfile() {
   const top = useTopPad();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  useRecords(); usePros();
+  useRecords(); usePros(); usePrograms();
   const sum = id ? proSummary(String(id)) : null;
   if (!sum) {
     return <View style={[s.root, { paddingTop: top, paddingHorizontal: 20 }]}><BackButton /><Text style={s.line}>We could not find that Pro.</Text></View>;
   }
   const checks = checksFor(sum.id);
   const ok = isProVerified(sum.id);
+  const progs = programsOf(sum.id);
   return (
     <View style={s.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
@@ -53,6 +56,18 @@ export default function ProProfile() {
           ))}
           <Text style={s.small}>{CHECKS_NOTE}</Text>
         </View>
+        {progs.length ? (
+          <View style={s.card}>
+            <Text accessibilityRole="header" style={s.h}>Programs</Text>
+            {progs.map((g) => (
+              <View key={g.id} style={{ gap: 2 }}>
+                <Text style={s.checkT}>{g.name} · {g.sessions} sessions</Text>
+                <Text style={s.line}>{g.audience} · {usd(g.price)} · demo</Text>
+                <Text style={s.line}>{g.goals.join(' · ')}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         {sum.role === 'Independent vet' ? <View style={[s.card, { backgroundColor: colors.sageLight }]}><Text style={[s.small, { color: colors.sageDark }]}>{VET_NOTE}</Text></View> : null}
       </ScrollView>
     </View>

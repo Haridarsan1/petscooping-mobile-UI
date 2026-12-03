@@ -4,7 +4,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
 import { Text } from '../ScaledText';
-import { BOOK_TILES, BookTile, serviceForTile, tileLine } from '../../data/booking';
+import { programsFor, usePrograms } from '../../data/programs';
+import { BOOK_TILES, BookTile, serviceForTile, tileLine, usd } from '../../data/booking';
 import { serviceImages } from '../../data/images';
 import type { HouseholdKey } from '../../data/households';
 import { usePlan } from '../../data/planStore';
@@ -22,12 +23,15 @@ const PHOTO = (tile: BookTile, species: 'dog' | 'cat') =>
 export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; household: HouseholdKey }) {
   const [plan] = usePlan();
   useSchedule();
+  usePrograms();
   const counts = { dogs: pets.filter((p) => p.species === 'dog').length, cats: pets.filter((p) => p.species === 'cat').length };
   return (
     <View accessibilityRole="menu" style={s.grid}>
       {BOOK_TILES.map((t) => {
         const service = serviceForTile(t.id, pet.species);
-        const line = tileLine(t.id, service, plan, household, counts);
+        let line = tileLine(t.id, service, plan, household, counts);
+        const progs = t.id === 'train' ? programsFor('train') : [];
+        if (progs.length && line.startsWith('from')) line = `Programs from ${usd(Math.min(...progs.map((g) => g.price)))} · demo`;
         const off = !service;
         return (
           <Pressable
@@ -35,7 +39,7 @@ export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; 
             accessibilityRole="button"
             accessibilityState={{ disabled: off }}
             accessibilityLabel={`${t.label}. ${line}`}
-            onPress={() => (off ? undefined : go(t.id === 'train' ? `/book?service=train&pet=${pet.id}` : `/book/slot?service=${t.id}&pet=${pet.id}`))}
+            onPress={() => (off ? undefined : go(t.id === 'train' ? `/book/programs?service=train&pet=${pet.id}` : `/book/slot?service=${t.id}&pet=${pet.id}`))}
             style={[s.tile, off ? { opacity: 0.6 } : null]}
           >
             <Image source={PHOTO(t.id, pet.species)} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />

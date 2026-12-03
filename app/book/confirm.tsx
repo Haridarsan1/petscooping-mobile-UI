@@ -5,7 +5,8 @@ import { BackButton } from '../../src/components/BackButton';
 import { Button } from '../../src/components/Button';
 import { ProChip } from '../../src/components/ProChip';
 import { Text } from '../../src/components/ScaledText';
-import { BookTile, bookVisit, quoteBooking, serviceForTile, slotsFor } from '../../src/data/booking';
+import { BookTile, bookVisit, quoteBooking, serviceForTile, slotsFor, usd } from '../../src/data/booking';
+import { bookProgram, perSession, programById, sessionSlots } from '../../src/data/programs';
 import { directoryFor } from '../../src/data/households';
 import { planStore } from '../../src/data/planStore';
 import { serviceName } from '../../src/data/schedule';
@@ -20,11 +21,12 @@ export default function BookConfirm() {
   const top = useTopPad();
   const hh = useHouseholdId();
   const canBook = useCan('visits.manage');
-  const p = useLocalSearchParams<{ service?: string; pet?: string; slot?: string }>();
+  const p = useLocalSearchParams<{ service?: string; pet?: string; slot?: string; program?: string }>();
+  const program = programById(p.program);
   const dir = directoryFor(hh);
   const pet = dir?.pets.find((x) => x.id === p.pet);
   const service = pet ? serviceForTile((p.service as BookTile) ?? 'groom', pet.species) : null;
-  const slot = service && dir ? slotsFor(service, dir.zip).find((x) => x.id === p.slot) : undefined;
+  const slot = service && dir ? slotsFor(service, dir.zip, undefined, undefined, program?.proId).find((x) => x.id === p.slot) : undefined;
   if (!pet || !service || !slot || !dir) {
     return (
       <View style={[s.root, { paddingTop: top, paddingHorizontal: 20, gap: 14 }]}>
@@ -38,7 +40,7 @@ export default function BookConfirm() {
   const quote = quoteBooking(planStore.get(), service, hh, counts);
   const confirm = () => {
     if (!canBook) return openAskOwner('book a visit');
-    const v = bookVisit({ household: hh, petId: pet.id, service, slot, quote });
+    const v = program ? bookProgram({ household: hh, petId: pet.id, program, first: slot })[0] : bookVisit({ household: hh, petId: pet.id, service, slot, quote });
     replace(`/book/done?id=${v.id}`);
   };
   return (
@@ -56,11 +58,17 @@ export default function BookConfirm() {
           <ProChip staffId={slot.proId} />
           {service === 'vet' ? <Text style={s.small}>{VET_NOTE}</Text> : null}
         </View>
-        <View style={[s.card, { backgroundColor: quote.uses === 'included' ? colors.leafTint : colors.sunnyTint }]}>
-          <Text accessibilityRole="header" style={s.price}>{quote.line}</Text>
+        {program ? (
+          <View style={s.card}>
+            <Text style={s.title}>{program.name} · {program.sessions} sessions</Text>
+            {sessionSlots(program, slot).map((x, i) => <Text key={x.id} style={s.line}>Session {i + 1} · {x.dayLabel} · {x.label}</Text>)}
+          </View>
+        ) : null}
+        <View style={[s.card, { backgroundColor: quote.uses === 'included' || program ? colors.leafTint : colors.sunnyTint }]}>
+          <Text accessibilityRole="header" style={s.price}>{program ? `Program: ${usd(program.price)} · demo (${usd(Math.round(perSession(program)))} a session)` : quote.line}</Text>
           <Text style={s.small}>Payment pending. Nothing is charged in this demo.</Text>
         </View>
-        <Button label="Request this booking" variant="primary" onPress={confirm} />
+        <Button label={program ? `Request all ${program.sessions} sessions` : "Request this booking"} variant="primary" onPress={confirm} />
         {!canBook ? <Text style={s.small}>Only the account owner can book. Tapping asks them.</Text> : null}
       </ScrollView>
     </View>

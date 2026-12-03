@@ -22,6 +22,8 @@ export const ROUTE_RULES: { prefix: string; action: Permission }[] = [
   { prefix: '/plan/manage', action: 'plan.edit' },
   { prefix: '/pets/new', action: 'pets.add' },
   { prefix: '/pets/pepper/farewell', action: 'farewell.manage' },
+  { prefix: '/pro/apply', action: 'apply.submit' },
+  { prefix: '/pro/programs', action: 'programs.create' },
   { prefix: '/pro/session', action: 'training.view' },
   { prefix: '/pro/vet', action: 'vet.view' },
   { prefix: '/pro/patients', action: 'vet.chart' },
@@ -34,6 +36,7 @@ export const ROUTE_RULES: { prefix: string; action: Permission }[] = [
   { prefix: '/admin/schedule', action: 'schedule.view' },
   { prefix: '/admin/staff', action: 'staff.view' },
   { prefix: '/admin/verification', action: 'verification.view' },
+  { prefix: '/admin/programs', action: 'verification.view' },
   { prefix: '/admin/reports', action: 'reports.view' },
   { prefix: '/admin/farewell', action: 'farewell.cases' },
   { prefix: '/visits', action: 'visits.view' },
@@ -52,6 +55,8 @@ export function guardRedirect(account: Account | null, pathname: string): string
   if (!account) return isPublicPath(path) ? null : '/sign-in';
   if (isPublicPath(path)) return null;
   if (appOfPath(path) !== account.app) return account.home;
+  // an applicant only has the application until Operations approves it: nothing else in the Pro app
+  if (account.permissions.includes('apply.submit') && !account.permissions.includes('route.view') && !matches(path, '/pro/apply')) return account.home;
   if (/^\/pets\/[^/]+\/edit$/.test(path) && !can(account, 'pets.edit')) return account.home;
   if (/^\/pets\/[^/]+\/routine$/.test(path) && !can(account, 'routine.edit')) return account.home;
   const rule = ROUTE_RULES.find((r) => matches(path, r.prefix));

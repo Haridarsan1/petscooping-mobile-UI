@@ -1,3 +1,4 @@
+import { ExpiryBanner } from './ExpiryBanner';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
@@ -48,6 +49,7 @@ export function StaffDay({ heading, subline, items, footnote, kind, extra }: { h
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{subline}</Text>
         </View>
         <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 10 }}>
+          {me ? <ExpiryBanner staffId={me.id} /> : null}
           {extra}
           {kind && me ? <DayStart kind={kind} proId={me.id} label="Start day" onStart={() => startDay(me.id)} /> : null}
           {items.map((it, i) => (

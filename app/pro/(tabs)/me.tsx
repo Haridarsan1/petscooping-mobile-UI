@@ -17,7 +17,8 @@ import { withAccountKey } from '../../../src/components/withAccountKey';
 import { VET_NOTE } from '../../../src/data/servicesContent';
 import { useAccount } from '../../../src/data/session';
 import { confirmSignOut, openSwitcher } from '../../../src/data/ui';
-import { useTopPad } from '../../../src/nav';
+import { ExpiryBanner } from '../../../src/components/pro/ExpiryBanner';
+import { go, useTopPad } from '../../../src/nav';
 import { colors, fonts, radius, type } from '../../../src/theme';
 
 export default withAccountKey(ProMe);
@@ -42,6 +43,8 @@ function ProMe() {
           <RoleBadge account={me} />
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{isPro ? data.profile.route : me.blurb}</Text>
         </View>
+        <ExpiryBanner staffId={me.id} />
+        {me.permissions.includes('programs.create') ? <Button label="My programs" variant="outline" radius={16} height={52} fontSize={15} onPress={() => go('/pro/programs')} /> : null}
         <CredentialCards staffId={me.id} role={me.role} />
         <View style={styles.card}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Earnings per visit</Text>

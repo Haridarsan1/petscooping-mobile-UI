@@ -26,6 +26,7 @@ import { useHomework } from '../../src/data/moments';
 import { healthSummary, useRecords, vaccinesOf } from '../../src/data/petRecords';
 import { customerVisits } from '../../src/data/schedule';
 import { useCan, useHouseholdId } from '../../src/data/session';
+import { programProgress, usePrograms } from '../../src/data/programs';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
 
@@ -47,6 +48,7 @@ function Pets() {
   const canAdd = useCan('pets.add');
   const quiet = !!farewellStore.use().pets[pet?.id ?? ''];
   useRecords();
+  usePrograms();
   const log = careLogStore.use();
   const items = useTodayItems(pet?.id ?? '');
   const homework = useHomework(hh);
@@ -107,6 +109,16 @@ function Pets() {
                   </View>
                   <ChevronRight size={18} color={colors.text3} />
                 </Pressable>
+                {programProgress(pet.id).map((g) => (
+                  <View key={g.program.id} style={s.card}>
+                    <Text style={s.h}>{g.program.name}</Text>
+                    <Text accessibilityLiveRegion="polite" style={s.sub}>{g.done} of {g.total} sessions done</Text>
+                    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: g.total, now: g.done }} style={{ height: 10, borderRadius: 5, backgroundColor: colors.surface }}>
+                      <View style={{ height: 10, borderRadius: 5, width: `${(g.done / g.total) * 100}%`, backgroundColor: colors.leaf }} />
+                    </View>
+                    <Text style={s.src}>Each session your Pro finishes moves this forward.</Text>
+                  </View>
+                ))}
                 <TrainingPlanCard petId={pet.id} />
                 {homework.length > 0 ? (
                   <View style={{ marginHorizontal: 20, gap: 8 }}>
