@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { TabBar } from '../../src/components/TabBar';
 import { colors } from '../../src/theme';
 
-/** Customer tabs: Home, Visits, Care, Health, Account. */
+/** Customer tabs: Home, Visits, Book (raised center), Pets, Account. Care and Health stay as routes (/care, /health) without a tab. */
 export default function TabsLayout() {
   return (
     <Tabs
@@ -12,9 +12,11 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="visits" options={{ title: 'Visits' }} />
-      <Tabs.Screen name="care" options={{ title: 'Care' }} />
-      <Tabs.Screen name="health" options={{ title: 'Health' }} />
+      <Tabs.Screen name="book" options={{ title: 'Book' }} />
+      <Tabs.Screen name="pets" options={{ title: 'Pets' }} />
       <Tabs.Screen name="account" options={{ title: 'Account' }} />
+      <Tabs.Screen name="care" options={{ title: 'Care', href: null }} />
+      <Tabs.Screen name="health" options={{ title: 'Health', href: null }} />
     </Tabs>
   );
 }

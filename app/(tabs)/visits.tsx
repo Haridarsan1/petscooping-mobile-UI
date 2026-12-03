@@ -5,6 +5,8 @@ import { PullToRefresh } from '../../src/components/motion/PullToRefresh';
 import { SwipeRow, swipeColors } from '../../src/components/motion/SwipeRow';
 import { BottomSheet } from '../../src/components/BottomSheet';
 import { Button } from '../../src/components/Button';
+import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
+import { ChevronRight } from '../../src/components/Icons';
 import { MonthDots } from '../../src/components/MonthDots';
 import { Text } from '../../src/components/ScaledText';
 import { sendFromCustomer } from '../../src/data/chatStore';
@@ -72,6 +74,7 @@ export default function Visits() {
           </View>
         </View>
         {pend ? <Badge label={pend.label} tone="gold" /> : <VerifiedBadge staffId={x.service === 'vet' ? 'vet-v03' : x.proId} />}
+        {x.booking ? <Badge label={`Requested · payment pending${x.booking.uses === 'included' ? ' · included' : ''}`} tone="gold" /> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {past ? <Button label="Open report" variant="outline" height={44} fontSize={14} onPress={() => go(`/visits/pv_${x.id}`)} /> : null}
           {!past && live ? <Button label="Track visit" variant="dark" height={44} fontSize={14} onPress={() => go(`/visits/${live}`)} /> : null}
@@ -111,15 +114,20 @@ export default function Visits() {
           </View>
         </View>
 
+        <Pressable accessibilityRole="link" accessibilityLabel={`${t('Add a service')}. ${t('Yard, litter, grooming, training or a vet visit.')}`} onPress={() => go('/services')} style={s.addCard}>
+          <Illustration name="van" size={40} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.addTitle}>{t('Add a service')}</Text>
+            <Text style={s.sub} numberOfLines={2}>{t('Yard, litter, grooming, training or a vet visit.')}</Text>
+          </View>
+          <ChevronRight size={18} color={colors.text3} />
+        </Pressable>
+
         {v.today.length ? <><Text accessibilityRole="header" style={s.h2}>Today</Text>{v.today.map((x) => <React.Fragment key={x.id}>{row(x)}</React.Fragment>)}</> : null}
         <Text accessibilityRole="header" style={s.h2}>{t('Upcoming')}</Text>
         {v.upcoming.length === 0 && v.today.length === 0 ? <EmptyState title="Nothing coming up" body="Visits you book will appear here." action="Browse services" onAction={() => go('/services')} /> : v.upcoming.map((x) => <React.Fragment key={x.id}>{row(x)}</React.Fragment>)}
         {v.past.length ? <Text accessibilityRole="header" style={s.h2}>{t('Past')}</Text> : null}
         {v.past.map((x) => <React.Fragment key={x.id}>{row(x, true)}</React.Fragment>)}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button label="Browse services" variant="outline" height={44} fontSize={14} onPress={() => go('/services')} />
-          <Button label="Plan" variant="outline" height={44} fontSize={14} onPress={() => go('/plan')} />
-        </View>
         <Text style={s.sub}>Demo data. Changes are requests the care team confirms. Vet visits are by independent licensed vets.</Text>
       </PullToRefresh>
 
@@ -186,6 +194,8 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10 },
+  addCard: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, borderWidth: 2, borderColor: colors.border },
+  addTitle: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   title: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   dot: { width: 12, height: 12, borderRadius: 6 },

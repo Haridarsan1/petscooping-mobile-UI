@@ -34,6 +34,12 @@ export const PlayIcon = ({ size = 18, color = '#FFFFFF' }: P) => (
   </Svg>
 );
 export const ChatIcon = (p: P) => <Stroke strokeWidth={1.8} {...p} d="M4 5h16v11H9l-5 4z" />;
+export const InboxIcon = ({ size = 20, color = colors.charcoal }: P) => (
+  <Svg {...base(size)} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+    <Path d="M4 13h4.5l1 2h5l1-2H20" />
+  </Svg>
+);
 export const BellIcon = ({ size = 19, color = colors.charcoal }: P) => (
   <Svg {...base(size)} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
     <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />

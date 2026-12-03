@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Illustration, IllustrationName } from '../illustrations';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
+import { ProChip } from '../ProChip';
 import { Text } from '../ScaledText';
 import type { NextVisit } from '../../data/homeData';
 import { useT } from '../../data/i18n';
@@ -28,8 +29,9 @@ export function NextVisitCard({ next }: { next: NextVisit }) {
         </View>
         {live ? <Badge label={t('Live')} tone="coral" dot /> : next.moment === 'done' ? <Badge label={t('Report ready')} tone="sage" /> : null}
       </View>
+      <ProChip staffId={next.visit.proId} />
       <View style={s.bottom}>
-        <Text style={s.pro} numberOfLines={1}>{next.proLabel}</Text>
+        <Button label={t('Message')} variant="outline" height={44} fontSize={15} onPress={() => go('/chat')} />
         <Button label={t(next.action)} variant={live || next.moment === 'done' ? 'primary' : 'dark'} height={44} fontSize={15} onPress={() => go(next.href)} />
       </View>
     </View>
@@ -41,7 +43,7 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 22, color: colors.charcoal },
   status: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.text2 },
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 },
   pro: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
 });
 
@@ -54,7 +56,7 @@ export function PendingVisitCard({ petName }: { petName: string }) {
         <Illustration name="van" size={44} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={s.title}>{t('Your first visit is being scheduled')}</Text>
-          <Text style={s.status}>{t('We’ll message you the day. Nothing is booked until we confirm.')}</Text>
+          <Text style={s.status}>{t('We’ll message you.')}</Text>
         </View>
       </View>
       <View style={s.bottom}>

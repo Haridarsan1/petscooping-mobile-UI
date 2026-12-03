@@ -36,6 +36,8 @@ export type OpsVisit = {
   flag?: 'issue';
   /** short note shown with the visit (e.g. moved for storm) */
   note?: string;
+  /** set when the customer booked it in the app: how it is paid for. Payment is always pending (no backend). */
+  booking?: { uses: 'included' | 'addon' | 'program'; price: number; payment: 'pending'; programId?: string; sessionNo?: number };
 };
 
 export const TODAY: VDate = { m: TODAY_MONTH, d: Number(TODAY_ISO.slice(8, 10)) };
@@ -116,6 +118,12 @@ const initial = (): State => ({ visits: seedVisits(), versions: {}, stormOrigina
 export const scheduleStore = createStore<State>(initial());
 export const resetSchedule = () => scheduleStore.set(initial());
 export const useSchedule = () => scheduleStore.use();
+
+/** Adds a visit (a customer booking). Returns the new visit. */
+export function addVisit(v: OpsVisit): OpsVisit {
+  scheduleStore.set((s) => ({ visits: [...s.visits, v] }));
+  return v;
+}
 
 export const getVisit = (id: string) => scheduleStore.get().visits.find((v) => v.id === id);
 const byTime = (a: OpsVisit, b: OpsVisit) => ord(a.date) - ord(b.date) || minutesOf(a.time) - minutesOf(b.time);

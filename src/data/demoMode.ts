@@ -23,6 +23,8 @@ import { resetRequests } from './requests';
 import { assignStore, planStore } from './planStore';
 import { proInitial, proStore } from './proStore';
 import { resetSession } from './session';
+import { resetBooking } from './booking';
+import { resetPros } from './pros';
 
 /**
  * Demo mode: the guided tour and the presenter tools share this one store.
@@ -73,5 +75,7 @@ export function resetDemo() {
   resetCareLog();
   resetTraining();
   resetSession();
+  resetBooking();
+  resetPros();
   demoStore.set({ tourActive: false, tourStep: 0 });
 }

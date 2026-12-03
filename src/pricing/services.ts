@@ -283,3 +283,22 @@ export const PLAN_LABELS: Record<BookableServiceId, string[]> = {
 /** True when a household with these pet counts has at least one pet the service is for. */
 export const householdCanUse = (id: ServiceId, household: Household) =>
   SERVICE_SPECIES[id].some((sp) => (sp === 'dog' ? household.dogs : household.cats) > 0);
+
+/**
+ * Price of ONE extra visit or session booked outside the plan. Derived from the monthly demo prices, never invented:
+ * the monthly price divided by the visits in that month. Grooming and a vet exam are priced per visit already.
+ */
+export function addOnPrice(id: BookableServiceId): number {
+  switch (id) {
+    case 'yard':
+      return YARD_PRICES[1] / visitsPerMonth('yard', 1);
+    case 'litter':
+      return LITTER_PRICES[1] / visitsPerMonth('litter', 1);
+    case 'groom':
+      return GROOM_PER_SESSION;
+    case 'vet':
+      return VET_PRICE;
+    case 'train':
+      return TRAIN_PRICE / visitsPerMonth('train', 1);
+  }
+}
