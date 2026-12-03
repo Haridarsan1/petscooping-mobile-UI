@@ -13,7 +13,7 @@ export type AccountId = 'maya' | 'alex' | 'ruth' | 'pro-a07' | 'trainer-t01' | '
 export type Permission =
   // customers
   | 'plan.view' | 'plan.edit' | 'visits.view' | 'lessons.view' | 'chat.use' | 'health.view'
-  | 'payment.manage' | 'pets.add' | 'pets.remove' | 'members.invite' | 'account.delete' | 'farewell.manage'
+  | 'payment.manage' | 'pets.add' | 'pets.edit' | 'pets.remove' | 'members.invite' | 'account.delete' | 'farewell.manage'
   // Care Pro
   | 'route.view' | 'visit.complete'
   // trainer
@@ -26,6 +26,8 @@ export type Permission =
   | 'customers.view' | 'customers.message' | 'customers.note' | 'customers.reschedule' | 'schedule.view' | 'schedule.reassign' | 'staff.view' | 'staff.invite' | 'reports.view'
   // customer extras
   | 'visits.manage' | 'visits.rate' | 'wellness.checkin'
+  // everyday care: anyone in the household can log; only the owner changes the routine
+  | 'care.log' | 'routine.edit'
   // records, documents and verification
   | 'documents.manage' | 'vet.chart' | 'training.plan' | 'verification.view' | 'verification.approve';
 
@@ -55,9 +57,9 @@ export type Account = {
   permissions: Permission[];
 };
 
-const CUSTOMER_VIEW: Permission[] = ['plan.view', 'visits.view', 'lessons.view', 'chat.use', 'health.view', 'visits.rate', 'wellness.checkin'];
+const CUSTOMER_VIEW: Permission[] = ['plan.view', 'visits.view', 'lessons.view', 'chat.use', 'health.view', 'visits.rate', 'wellness.checkin', 'care.log'];
 const CUSTOMER_OWNER: Permission[] = [
-  ...CUSTOMER_VIEW, 'visits.manage', 'visits.rate', 'wellness.checkin', 'plan.edit', 'payment.manage', 'pets.add', 'pets.remove', 'members.invite', 'account.delete', 'farewell.manage', 'documents.manage',
+  ...CUSTOMER_VIEW, 'visits.manage', 'visits.rate', 'wellness.checkin', 'plan.edit', 'payment.manage', 'pets.add', 'pets.edit', 'pets.remove', 'members.invite', 'account.delete', 'farewell.manage', 'documents.manage', 'routine.edit',
 ];
 
 export const ACCOUNTS: Account[] = [

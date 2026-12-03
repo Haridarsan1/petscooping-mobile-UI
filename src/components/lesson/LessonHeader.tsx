@@ -8,7 +8,7 @@ import { colors, fonts } from '../../theme';
 import { HeartGlyph } from './LessonDemos';
 import { styles } from './styles';
 
-export type Phase = 'learn' | 'quiz' | 'practice' | 'done';
+export type Phase = 'learn' | 'lure' | 'signal' | 'quiz' | 'practice' | 'done';
 
 /** Close button, "path · lesson n of m · phase" label, progress bar and the learn-ring percentage. */
 export function LessonHeader({ top, lesson, phase, prog, reduce }: { top: number; lesson: LessonContent; phase: Phase; prog: number; reduce: boolean }) {
@@ -18,7 +18,7 @@ export function LessonHeader({ top, lesson, phase, prog, reduce }: { top: number
   }, [prog, reduce, progW]);
   const progStyle = useAnimatedStyle(() => ({ width: `${progW.value}%` }));
 
-  const phaseName = { learn: 'learn', quiz: 'quick check', practice: 'practice', done: 'complete' }[phase];
+  const phaseName = { learn: 'learn', lure: 'treat game', signal: 'pick one', quiz: 'quick check', practice: 'practice', done: 'complete' }[phase];
   const learnPct = phase === 'done' ? '80%' : '60%';
 
   return (

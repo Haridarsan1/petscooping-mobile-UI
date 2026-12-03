@@ -16,7 +16,7 @@ function Caption({ text }: { text: string }) {
   if (!text) return null;
   return (
     <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={styles.caption}>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{text}</Text>
+      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onBright }}>{text}</Text>
     </Animated.View>
   );
 }

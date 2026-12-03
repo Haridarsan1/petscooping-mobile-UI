@@ -6,12 +6,16 @@ import { Button } from '../Button';
 import { Chip } from '../Chip';
 import { Card, Field, H, Note, Row, Strong, Sub } from './kit';
 import { Text } from '../ScaledText';
+import { Illustration, IllustrationName } from '../illustrations';
 import { SYMPTOM_KINDS, WORRY_LINE, addSymptom, askVet, bcsOf, fmtDate, petName as nameOf, profileOf, questionsOf, symptomsOf, useRecords, weightsOf } from '../../data/petRecords';
 import { entriesFor, useWellness } from '../../data/wellness';
 import { useScreenState } from '../../data/demoState';
 import { pushToast } from '../../data/ui';
 import { go } from '../../nav';
 import { colors, fonts } from '../../theme';
+
+/** Icons for the symptom chips. Illustrations only: nothing here names or diagnoses a condition. */
+const SYMPTOM_ART: Record<string, IllustrationName> = { Appetite: 'bowl', Energy: 'ball', Vomiting: 'water', Diarrhea: 'poopBag', Itching: 'brush', Limping: 'leash', Other: 'stethoscope' };
 
 /** Weight line with the vet-set healthy band. The band exists only when a vet entered it. */
 function WeightChart({ petId }: { petId: string }) {
@@ -98,7 +102,7 @@ export function MonitoringTab({ petId, petName, stageLabel, ageLabel, canLog }: 
       ) : null}
       <BottomSheet visible={sheet === 'symptom'} onClose={() => setSheet(null)} title={`Log a symptom for ${nameOf(petId)}`}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {SYMPTOM_KINDS.map((k) => <Chip key={k} role="switch" label={k} selected={kinds.includes(k)} onPress={() => setKinds((a) => (a.includes(k) ? a.filter((x) => x !== k) : [...a, k]))} />)}
+          {SYMPTOM_KINDS.map((k) => <Chip key={k} role="switch" label={k} left={<Illustration name={SYMPTOM_ART[k] ?? 'stethoscope'} size={24} />} selected={kinds.includes(k)} onPress={() => setKinds((a) => (a.includes(k) ? a.filter((x) => x !== k) : [...a, k]))} />)}
         </View>
         <Field label="Note (optional)" multiline value={note} onChangeText={setNote} placeholder="What did you notice, and since when?" />
         {sent ? <Card tone={sent === 'flag' ? 'gold' : 'sage'}><Strong style={{ fontSize: 15 }}>{sent === 'flag' ? 'Saved and flagged for the care team' : 'Saved'}</Strong><Sub>If you’re worried, message the care team.</Sub></Card> : null}

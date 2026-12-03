@@ -36,6 +36,8 @@ import { petImages, serviceImages } from '../../src/data/images';
 import { thankPro } from '../../src/data/proOps';
 import { customerVisitStage } from '../../src/data/schedule';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
+import { BeforeAfter, GroomScene, YardScene } from '../../src/components/care/VisitScene';
+import { sceneFor } from '../../src/data/visitScene';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -92,13 +94,14 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
   const reactions = VISIT_REACTIONS(visit.petName);
   const cur = reactions.find((r) => r.id === react);
   const complete = stage === 4;
+  const scene = sceneFor(visit.service);
   const [partyReport, setPartyReport] = useState(false);
   useEffect(() => { questEvent('report'); }, []);
 
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <MapView moving={stage === 1} reduce={reduce} />
+        {scene === 'yard' ? <YardScene stage={stage} /> : scene === 'groom' ? <GroomScene stage={stage} /> : <MapView moving={stage === 1} reduce={reduce} />}
         <BackButton label="Back to Home" fallback="/" style={{ position: 'absolute', left: 16, top: Math.max(52, top - 0) }} />
 
         <View style={styles.sheet}>
@@ -234,6 +237,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
   visit: VisitDef; slide: number; setSlide: (n: number) => void; reduce: boolean; reactions: ReturnType<typeof VISIT_REACTIONS>; react: string | null; flyer: number; cur: string | null; onReact: (id: string) => void; onPhoto: (i: number) => void;
 }) {
   const r = visit.report;
+  const [info, setInfo] = useState(false);
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
   useEffect(() => {
@@ -257,6 +261,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 }}>{r.minutes}</Text>
       </View>
 
+      {/yard/i.test(visit.service) ? <BeforeAfter before={serviceImages.yardBefore} after={serviceImages.yardAfter} /> : null}
       <View style={{ height: 170, borderRadius: 20, overflow: 'hidden' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
         <Animated.View style={[{ flexDirection: 'row', height: 170, width: w * r.slides.length }, track]}>
           {r.slides.map((label, i) => (
@@ -289,7 +294,11 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
         ))}
       </View>
 
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{r.summary}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={info ? 'Hide the notes' : 'Show the Care Pro’s notes'} accessibilityState={{ expanded: info }} onPress={() => setInfo(!info)} style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.headingBold, fontSize: 14, color: colors.charcoal }}>{info ? '×' : 'i'}</Text></View>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text2 }}>Notes</Text>
+      </Pressable>
+      {info ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{r.summary}</Text> : null}
 
       <View style={styles.ringNote}>
         <Svg width={34} height={34} viewBox="0 0 36 36">
@@ -302,7 +311,7 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
       </View>
 
       <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
-        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Send your Care Pro a thank-you</Text>
+        <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Say thanks</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {reactions.map((a) => {
             const on = react === a.id;

@@ -4,6 +4,7 @@ import { createStore } from './createStore';
 import { pushNotif } from './notifFeed';
 import { logEvent } from './timeline';
 import { WEIGHT_HISTORY } from './petFacts';
+import { liveName } from './petNames';
 
 /**
  * Pet health records, documents and licensing. ALL DEMO DATA: microchip, license, lot and policy numbers are
@@ -32,7 +33,7 @@ export const fmtDate = (iso: string | null | undefined) => {
   const [y, m, d] = iso.split('-').map(Number);
   return `${MONTHS[m - 1]} ${d}${y === 2026 ? '' : `, ${y}`}`;
 };
-export const petName = (petId: string) => petId.charAt(0).toUpperCase() + petId.slice(1);
+export const petName = (petId: string) => liveName(petId) ?? petId.charAt(0).toUpperCase() + petId.slice(1);
 export const householdOfPet = (petId: string): HouseholdId | undefined =>
   (Object.keys(HOUSEHOLD_PETS) as HouseholdId[]).find((h) => HOUSEHOLD_PETS[h].includes(petId));
 
@@ -203,7 +204,7 @@ export function licenceCheck(petId: string): LicenceCheck | null {
 }
 export const LICENSE_NOTE = 'Rules vary by city or county; check yours.';
 
-export type AttentionItem = { id: string; petId: string; kind: 'vaccine' | 'license' | 'med' | 'rabies-license'; title: string; sub: string; date: string; status: ItemStatus; href: string; action: string };
+export type AttentionItem = { id: string; petId: string; kind: 'vaccine' | 'license' | 'med' | 'rabies-license'; title: string; /** two or three words for compact rows */ short: string; sub: string; date: string; status: ItemStatus; href: string; action: string };
 const sortDate = (a: AttentionItem, b: AttentionItem) => a.date.localeCompare(b.date);
 /** Everything that needs the owner, sorted by date. A farewell pet gets no reminders at all. */
 export function needsAttentionForPet(petId: string): AttentionItem[] {
@@ -214,17 +215,17 @@ export function needsAttentionForPet(petId: string): AttentionItem[] {
     const st = vaccineStatus(v);
     if (st === 'ok') continue;
     const date = v.nextDue ?? TODAY_ISO;
-    out.push({ id: `a-${v.id}`, petId, kind: 'vaccine', title: `${name}’s ${v.name} ${st === 'expired' ? 'has expired' : st === 'overdue' ? 'is overdue' : 'is due soon'}`, sub: `${st === 'soon' || !v.givenOn ? 'Due' : 'Was due'} ${fmtDate(date)} · set by the vet`, date, status: st, href: '/health?tab=vaccines', action: 'Open vaccines' });
+    out.push({ id: `a-${v.id}`, petId, kind: 'vaccine', short: `${name} · ${v.name}`, title: `${name}’s ${v.name} ${st === 'expired' ? 'has expired' : st === 'overdue' ? 'is overdue' : 'is due soon'}`, sub: `${st === 'soon' || !v.givenOn ? 'Due' : 'Was due'} ${fmtDate(date)} · set by the vet`, date, status: st, href: '/health?tab=vaccines', action: 'Open vaccines' });
   }
   const lc = licenceCheck(petId);
   const l = licenceOf(petId);
   if (l && lc) {
-    if (lc.blocked) out.push({ id: `a-${l.id}-rabies`, petId, kind: 'rabies-license', title: `${name}: many areas need a current rabies vaccine to renew. Check your city’s rules.`, sub: `${name}’s license expires ${fmtDate(l.expiresOn)}`, date: l.expiresOn < TODAY_ISO ? l.expiresOn : (vaccinesOf(petId).find((x) => x.name === 'Rabies')?.nextDue ?? l.expiresOn), status: lc.status, href: '/health?tab=documents', action: 'Open license' });
-    else if (lc.status !== 'ok') out.push({ id: `a-${l.id}`, petId, kind: 'license', title: `${name}’s license ${lc.status === 'expired' ? 'has expired' : 'renews soon'}`, sub: LICENSE_NOTE, date: l.expiresOn, status: lc.status, href: '/health?tab=documents', action: 'Renew' });
+    if (lc.blocked) out.push({ id: `a-${l.id}-rabies`, petId, kind: 'rabies-license', short: `${name} · License`, title: `${name}: many areas need a current rabies vaccine to renew. Check your city’s rules.`, sub: `${name}’s license expires ${fmtDate(l.expiresOn)}`, date: l.expiresOn < TODAY_ISO ? l.expiresOn : (vaccinesOf(petId).find((x) => x.name === 'Rabies')?.nextDue ?? l.expiresOn), status: lc.status, href: '/health?tab=documents', action: 'Open license' });
+    else if (lc.status !== 'ok') out.push({ id: `a-${l.id}`, petId, kind: 'license', short: `${name} · License`, title: `${name}’s license ${lc.status === 'expired' ? 'has expired' : 'renews soon'}`, sub: LICENSE_NOTE, date: l.expiresOn, status: lc.status, href: '/health?tab=documents', action: 'Renew' });
   }
   for (const m of medsOf(petId)) {
     const st = statusOf(m.refillOn, 'due');
-    if (st !== 'ok') out.push({ id: `a-${m.id}`, petId, kind: 'med', title: `${name}’s ${m.name} refill`, sub: `Refill by ${fmtDate(m.refillOn)}`, date: m.refillOn, status: st, href: '/health?tab=meds', action: 'Open meds' });
+    if (st !== 'ok') out.push({ id: `a-${m.id}`, petId, kind: 'med', short: `${name} · ${m.name}`, title: `${name}’s ${m.name} refill`, sub: `Refill by ${fmtDate(m.refillOn)}`, date: m.refillOn, status: st, href: '/health?tab=meds', action: 'Open meds' });
   }
   return out.sort(sortDate);
 }
@@ -334,7 +335,7 @@ export function recordWeight(petId: string, lbs: number, by = V3) {
   if (!(lbs > 0)) return;
   recordsStore.set((s) => ({ weights: [...s.weights, { id: nextId(`w-${petId}`), petId, on: TODAY_ISO, lbs, by }] }));
   const h = householdOfPet(petId);
-  if (h) logEvent({ household: h, petId, actor: 'Independent vet V-03', kind: 'health', text: `Weight recorded: ${lbs} lbs.` });
+  if (h) logEvent({ household: h, petId, actor: by === V3 ? 'Independent vet V-03' : by, kind: 'health', text: `Weight recorded: ${lbs} lbs.` });
 }
 export function recordBcs(petId: string, score: number, by = V3) {
   const s9 = Math.max(1, Math.min(9, Math.round(score)));
@@ -354,6 +355,13 @@ export function logDose(medId: string, on = TODAY_ISO): boolean {
   const m = R().meds.find((x) => x.id === medId);
   if (!m || m.log.includes(on)) return false;
   recordsStore.set((s) => ({ meds: s.meds.map((x) => (x.id === medId ? { ...x, log: [...x.log, on] } : x)) }));
+  return true;
+}
+/** Takes back a dose the owner logged by mistake (the care log's undo). */
+export function unlogDose(medId: string, on = TODAY_ISO): boolean {
+  const m = R().meds.find((x) => x.id === medId);
+  if (!m || !m.log.includes(on)) return false;
+  recordsStore.set((s) => ({ meds: s.meds.map((x) => (x.id === medId ? { ...x, log: x.log.filter((d) => d !== on) } : x)) }));
   return true;
 }
 export const doseGivenToday = (m: Medication) => m.log.includes(TODAY_ISO);

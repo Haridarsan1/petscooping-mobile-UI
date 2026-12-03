@@ -10,7 +10,7 @@ export type QuestDef = { id: QuestId; title: string; goal: number; unit: string;
 
 export const QUESTS: Record<QuestId, QuestDef> = {
   lesson: { id: 'lesson', title: 'Finish a lesson', goal: 1, unit: 'lesson', where: 'Care', href: '/care' },
-  play: { id: 'play', title: 'Log 15 min of play', goal: 15, unit: 'min', where: 'Home', href: '/' },
+  play: { id: 'play', title: 'Log some play time', goal: 1, unit: 'log', where: 'Home', href: '/care/do/play' },
   report: { id: 'report', title: 'Open today’s visit report', goal: 1, unit: 'report', where: 'Visits', href: '/visits' },
   medicine: { id: 'medicine', title: 'Give a medicine', goal: 1, unit: 'dose', where: 'Health', href: '/health' },
 };

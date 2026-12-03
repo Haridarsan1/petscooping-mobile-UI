@@ -45,6 +45,9 @@ import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
 import { Badge } from '../../src/components/Badge';
+import { Illustration, IllustrationName } from '../../src/components/illustrations';
+
+const REC_ART: Record<string, IllustrationName> = { yard: 'yard', litter: 'litterBox', groom: 'brush', vet: 'stethoscope', train: 'treat' };
 import { AvailabilityBadge } from '../../src/components/AvailabilityBadge';
 import { EmptyState } from '../../src/components/EmptyState';
 import { useScreenState } from '../../src/data/demoState';
@@ -144,7 +147,7 @@ function ServicesHub() {
           >
             <View style={styles.pillDot} />
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>
-              {winW < 360 ? t('Plan') : t('Your plan')} · ${shown}/mo
+              {t('Plan')} · ${shown}/mo
             </Text>
             <ChevronRight size={14} color={colors.onFill} strokeWidth={2.4} />
           </Pressable>
@@ -175,7 +178,7 @@ function ServicesHub() {
         {/* recommended */}
         <View style={{ gap: 10 }}>
           <View style={styles.sectionHead}>
-            <Text accessibilityRole="header" style={styles.h2}>{t('Recommended for your household')}</Text>
+            <Text accessibilityRole="header" style={styles.h2}>{t('For you')}</Text>
           </View>
           <Animated.ScrollView
             horizontal
@@ -200,12 +203,12 @@ function ServicesHub() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <Image source={petImages[r.petImage]} style={{ width: 36, height: 36, borderRadius: 18 }} accessibilityLabel="" />
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>For {r.petName}</Text>
+                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{r.petName}</Text>
                         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{s.name}</Text>
                       </View>
-                      <Badge small label={r.inPlan ? t('In your plan') : t('Idea')} custom={{ bg: s.tint.bg, ink: s.tint.ink }} />
+                      <Badge small label={r.inPlan ? t('In plan') : t('Idea')} custom={{ bg: s.tint.bg, ink: s.tint.ink }} />
                     </View>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{r.why}</Text>
+                    <View style={{ alignItems: 'center' }}><Illustration name={REC_ART[r.serviceId] ?? 'house'} size={56} /></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>from ${fromPrice(r.serviceId)}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>/mo</Text></Text>
                     </View>
@@ -220,7 +223,7 @@ function ServicesHub() {
         {/* service cards */}
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
           <Text accessibilityRole="header" style={styles.h2}>{t('Our services')}</Text>
-          <Text style={styles.caption}>{t('From prices, one pet. Demonstration pricing.')}</Text>
+          <Text style={styles.caption}>{t('Demonstration pricing')}</Text>
           <AvailabilityBadge />
           {BOOKABLE_SERVICES.map((s, i) => {
             const e = eligibility(s.id, s.name, pets);

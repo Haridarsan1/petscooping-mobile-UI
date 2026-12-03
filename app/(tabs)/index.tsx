@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
 import { Text } from '../../src/components/ScaledText';
 import Animated, {
@@ -19,14 +19,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Celebration } from '../../src/components/juicy/Celebration';
 import { QuestCelebration, QuestsCard } from '../../src/components/juicy/QuestsCard';
 import { petLevel } from '../../src/data/quests';
 import * as Haptics from 'expo-haptics';
 import { BellIcon, ChatIcon, ChevronRight, PawIcon, PlusIcon } from '../../src/components/Icons';
 import { BottomSheet } from '../../src/components/BottomSheet';
 import { Button } from '../../src/components/Button';
-import { CareRings } from '../../src/components/CareRings';
+import { RoutineCard } from '../../src/components/care/RoutineCard';
 import { Chip } from '../../src/components/Chip';
 import { PipTip } from '../../src/components/pip/PipTip';
 import { NeedsAttentionCard } from '../../src/components/health/NeedsAttentionCard';
@@ -36,7 +35,7 @@ import { api } from '../../src/data/api';
 import { NOTIFS } from '../../src/data/appContent';
 import { farewellStore, notifStore } from '../../src/data/appState';
 import { petImages } from '../../src/data/images';
-import { CardTheme, HomeFeed, Household, PLAY_GOAL_MINUTES, Story } from '../../src/data/types';
+import { CardTheme, HomeFeed, Household, Story } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
 import { go, replace, useTopPad } from '../../src/nav';
 import { chunky, colors, fonts, radius, shadows, type } from '../../src/theme';
@@ -49,12 +48,13 @@ import { CollapsingBar } from '../../src/components/motion/CollapsingBar';
 import { TimeTint } from '../../src/components/motion/TimeTint';
 import { comingSoon, pushToast } from '../../src/data/ui';
 import { PullToRefresh } from '../../src/components/motion/PullToRefresh';
-import { questEvent } from '../../src/data/quests';
 import { greetingFor, useClock } from '../../src/data/clockStore';
 import { useT } from '../../src/data/i18n';
 import { useNotifsFor } from '../../src/data/moments';
 import { currentHouseholdId, useAccount, useCan, useHouseholdId } from '../../src/data/session';
-import { openEmergency, openSwitcher } from '../../src/data/ui';
+import { TodayPath } from '../../src/components/care/TodayPath';
+import { useTodayPath } from '../../src/data/useTodayPath';
+import { openAskOwner, openEmergency, openSwitcher } from '../../src/data/ui';
 import { usePlan } from '../../src/data/planStore';
 import { withPreferredDay } from '../../src/data/preferredDay';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
@@ -71,6 +71,7 @@ export default withAccountKey(Home);
 
 function Home() {
   const top = useTopPad();
+  const { height: winH } = useWindowDimensions();
   const reduce = useReduceMotion();
   const household = useApi<Household>(() => api.getHousehold(), []);
   const storiesLoaded = useApi<Story[]>(() => api.getStories(), []);
@@ -79,6 +80,7 @@ function Home() {
   const clock = useClock();
   const me = useAccount();
   const canAddPet = useCan('pets.add');
+  const canEditPet = useCan('pets.edit');
   const canEditPlan = useCan('plan.edit');
   const householdId = useHouseholdId();
   const { unread: chatUnread } = useChat();
@@ -91,10 +93,6 @@ function Home() {
   const [storyIdx, setStoryIdx] = useState(-1);
 
   const [cardIdx, setCardIdx] = useState(0);
-  const [play, setPlay] = useState<number | null>(null);
-  const [burstKey, setBurstKey] = useState(0);
-  const [glowKey, setGlowKey] = useState(0);
-  const [partyRing, setPartyRing] = useState(false);
   const [menuPet, setMenuPet] = useState<{ id: string; name: string } | null>(null);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -114,14 +112,13 @@ function Home() {
   if (prevPet !== petId) {
     setPrevPet(petId);
     setCardIdx(0);
-    setPlay(null);
   }
   useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
   }, []);
 
   const pet = household?.pets.find((p) => p.id === petId);
-  const rings = feed ? { ...feed.rings, play: play ?? feed.rings.play } : null;
+  const path = useTodayPath(pet);
 
   const showToast = (t: string) => {
     setToast(t);
@@ -129,23 +126,11 @@ function Home() {
     toastTimer.current = setTimeout(() => setToast(null), 2300);
   };
 
-  const logPlay = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    const res = await api.logPlay(petId, 15);
-    questEvent('play', 15);
-    setPlay(res.play);
-    if (quiet) {
-      showToast('15 min play logged');
-      return;
-    }
-    setBurstKey((k) => k + 1);
-    if (res.closed) { setGlowKey((k) => k + 1); if (!quiet) setPartyRing(true); }
-    showToast(res.closed ? 'Play ring closed! Stamp earned' : '+15 min play logged');
-  };
+  const logPlay = () => go(`/care/do/play?pet=${petId}`);
 
   const nextCard = () => setCardIdx((i) => i + 1);
 
-  if (!household || !feed || !pet || !rings) {
+  if (!household || !feed || !pet) {
     return <ScreenSkeleton variant="home" />;
   }
 
@@ -155,15 +140,13 @@ function Home() {
   const card = cards[cardIdx];
   const left = cards.length - cardIdx;
   const th = card ? THEMES[card.theme] : THEMES.sage;
-  const pct = (v: number) => Math.round(v * 100);
-  const ringsLabel = `Care rings: learn ${pct(rings.learn)} percent, care ${pct(rings.care)} percent, play ${Math.round(rings.play * PLAY_GOAL_MINUTES)} of ${PLAY_GOAL_MINUTES} minutes`;
 
   return (
     <View style={styles.root}>
       <TimeTint minutes={clock.minutes} />
       <PullToRefresh scrollYValue={scrollY} onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Everything is up to date'); r(); }, 900))} contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
         {/* Hero: big pet photo with the greeting on it */}
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.hero, chunky]}>
+        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.hero, chunky, winH < 700 ? { height: 204 } : null]}>
           <Image source={petImages[pet.image]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={pet.name} />
           <LinearGradient colors={['rgba(35,35,38,.45)', 'rgba(35,35,38,0)', 'rgba(35,35,38,.78)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.heroTop}>
@@ -192,7 +175,7 @@ function Home() {
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={`${t('Switch account')}. ${household.owner.firstName}`} onPress={openSwitcher} style={styles.heroBottom}>
             <Text style={styles.heroDate}>{feed.dateLabel}</Text>
-            <Text accessibilityRole="header" style={styles.heroGreeting}>{t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })}</Text>
+            <Text accessibilityRole="header" numberOfLines={2} style={[styles.heroGreeting, winH < 700 ? { fontSize: 22, lineHeight: 26 } : null]}>{t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })}</Text>
             <Badge label={`${pet.name} · Level ${lvl.level} ${lvl.name}`} accessibilityLabel={`${pet.name}, level ${lvl.level} ${lvl.name}`} custom={{ bg: colors.sunny, ink: colors.onBright, lip: colors.sunnyLip }} style={{ marginTop: 2 }} />
           </Pressable>
         </Animated.View>
@@ -226,30 +209,12 @@ function Home() {
           ) : null}
         </Animated.View>
 
+        <TodayPath pet={pet} nodes={path.nodes} items={path.items} name={pet.name} />
         <NeedsAttentionCard householdId={householdId} />
         <PipTip householdId={householdId} />
 
-        {/* Care rings */}
-        <Animated.View {...(tourRings as object)} entering={FadeInDown.springify().damping(10).stiffness(170).delay(140)} style={[styles.ringsCard, chunky]}>
-          <CareRings
-            learn={rings.learn}
-            care={rings.care}
-            play={rings.play}
-            image={petImages[pet.image]}
-            accessibilityLabel={ringsLabel}
-            burstKey={burstKey}
-            glowKey={quiet ? 0 : glowKey}
-          />
-          <View style={{ flex: 1, minWidth: 0, gap: 9 }}>
-            <Text style={styles.ringsTitle}>{t('{name}’s care rings', { name: pet.name })}</Text>
-            <RingRow color={colors.coral} label={t('Learn')} value={`${pct(rings.learn)}%`} />
-            <RingRow color={colors.sage} label={t('Care')} value={`${pct(rings.care)}%`} />
-            <RingRow color={colors.gold} label={t('Play')} value={`${Math.round(rings.play * PLAY_GOAL_MINUTES)} / ${PLAY_GOAL_MINUTES} min`} />
-            <Pressable accessibilityRole="button" accessibilityLabel="Log 15 minutes of play" onPress={logPlay} style={styles.logPlay}>
-              <Text style={styles.logPlayTxt}>{t('+ Log 15 min play')}</Text>
-            </Pressable>
-          </View>
-        </Animated.View>
+        {/* Today's routine: only what the owner set up, each item with its source */}
+        {quiet ? null : <Animated.View {...(tourRings as object)} entering={FadeInDown.springify().damping(10).stiffness(170).delay(140)}><RoutineCard pet={pet} items={path.items} /></Animated.View>}
 
         {/* Bento tiles: mixed sizes */}
         <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(170)} style={styles.bento}>
@@ -360,11 +325,11 @@ function Home() {
         </Animated.View>
       ) : null}
 
-      <Celebration visible={partyRing} tone="sunny" title="Ring closed!" stamp="Play ring" subtitle={`${pet.name} played 15 more minutes.`} number={Math.round(rings.play * PLAY_GOAL_MINUTES)} unit="minutes of play" onContinue={() => setPartyRing(false)} />
       <QuestCelebration petName={pet.name} />
 
       <BottomSheet visible={!!menuPet} onClose={() => setMenuPet(null)} title={menuPet?.name ?? ''}>
         <Button label="Open profile" variant="dark" height={52} fontSize={16} onPress={() => { const id = menuPet?.id; setMenuPet(null); if (id) go(`/pets/${id}`); }} />
+        <Button label="Edit pet" variant="outline" height={48} fontSize={15} onPress={() => { const m = menuPet; setMenuPet(null); if (!m) return; if (canEditPet) go(`/pets/${m.id}/edit`); else openAskOwner(`edit ${m.name}’s profile`); }} />
         <Button label="Health & records" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?pet=${id}`); }} />
         <Button label="Pet ID" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/pets/${id}`); }} />
         <Button label="Documents" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?tab=documents&pet=${id}`); }} />
@@ -398,15 +363,6 @@ function RoundBtn({ children, label, dot, count, onPress }: { children: React.Re
   );
 }
 
-function RingRow({ color, label, value }: { color: string; label: string; value: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-      <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.charcoal }}>{label}</Text>
-      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{value}</Text>
-    </View>
-  );
-}
 
 function RhythmPaw({ done, today, index, quiet }: { done: boolean; today: boolean; index: number; quiet: boolean }) {
   const reduce = useReduceMotion();

@@ -1,3 +1,4 @@
+import { markLessonDone } from '../../data/careLog';
 import React, { useEffect, useState } from 'react';
 import { questEvent } from '../../data/quests';
 import { ScrollView, View } from 'react-native';
@@ -26,7 +27,7 @@ export function LessonDone({ top, lesson, reps }: { top: number; lesson: LessonC
       ? 'Every session counts, even the wobbly ones. Sit Star stamp earned.'
       : `Every session counts, even the quiet ones. ${stamp} stamp earned.`;
   const [party, setParty] = useState(true);
-  useEffect(() => { questEvent('lesson'); }, []);
+  useEffect(() => { questEvent('lesson'); markLessonDone(lesson.slug); }, [lesson.slug]);
   return (
     <>
     <Celebration visible={party} tone="leaf" title="Lesson complete!" stamp={lesson.stampName} subtitle={`${lesson.petName} earned a new stamp.`} number={reps > 0 ? reps : undefined} unit={reps > 0 ? (sit ? (reps === 1 ? 'sit' : 'sits') : `${lesson.repNoun}${reps === 1 ? '' : 's'}`) : undefined} onContinue={() => setParty(false)} />

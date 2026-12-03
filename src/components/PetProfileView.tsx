@@ -23,6 +23,9 @@ import { PetIdCard } from './health/PetIdCard';
 import { GuidanceSections } from './health/GuidanceSections';
 import { EmptyState } from './EmptyState';
 import { useScreenState } from '../data/demoState';
+import { useCan } from '../data/session';
+import { openAskOwner } from '../data/ui';
+import { actorName, fmtTime, routineSource, useRoutine } from '../data/careLog';
 
 const TONE: Record<TimelineEvent['tone'], { text: string; dot: string }> = {
   coral: { text: colors.coral, dot: colors.coral },
@@ -40,6 +43,7 @@ export function PetProfileView({ petId, showBack = true }: Props) {
   const reduce = useReduceMotion();
   const profile = useApi<PetProfile | null>(() => api.getPetProfile(petId), [petId]);
   const [tab, setTab] = useState<'timeline' | 'about'>('timeline');
+  const [stageInfo, setStageInfo] = useState(false);
   const live = useTimeline();
   const { pets: farewellPets } = farewellStore.use();
   const zoom = useSharedValue(reduce ? 1 : 1.12);
@@ -49,6 +53,9 @@ export function PetProfileView({ petId, showBack = true }: Props) {
   const zoomStyle = useAnimatedStyle(() => ({ transform: [{ scale: zoom.value }] }));
 
   const mode = useScreenState();
+  const canEdit = useCan('pets.edit');
+  const canRoutine = useCan('routine.edit');
+  const routine = useRoutine(profile?.pet.id ?? '');
   if (profile === undefined || mode === 'loading') return <ScreenSkeleton variant="pets" />;
   if (mode === 'empty') {
     return (
@@ -85,6 +92,14 @@ export function PetProfileView({ petId, showBack = true }: Props) {
             <Image source={petImages[pet.image]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`${pet.name}, ${pet.breed}`} />
           </Animated.View>
           {showBack ? <BackButton translucent fallback="/" style={{ position: 'absolute', left: 16, top: 52 }} /> : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${pet.name}`}
+            onPress={() => (canEdit ? go(`/pets/${pet.id}/edit`) : openAskOwner(`edit ${pet.name}’s profile`))}
+            style={[styles.addPet, { top: 104 }]}
+          >
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Edit</Text>
+          </Pressable>
           <Pressable accessibilityRole="button" onPress={() => go('/pets/new')} style={styles.addPet}>
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>+ Add pet</Text>
           </Pressable>
@@ -128,14 +143,35 @@ export function PetProfileView({ petId, showBack = true }: Props) {
                 })}
               </View>
             </View>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.text2 }}>{profile.stageNote}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={stageInfo ? 'Hide the stage note' : 'Show the stage note'} accessibilityState={{ expanded: stageInfo }} onPress={() => setStageInfo(!stageInfo)} style={{ alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontFamily: fonts.headingBold, fontSize: 16, color: colors.charcoal }}>{stageInfo ? '×' : 'i'}</Text>
+            </Pressable>
+            {stageInfo ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.text2 }}>{profile.stageNote}</Text> : null}
           </Animated.View>
+
+          {quiet ? null : (
+            <View style={styles.journey}>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Care routine</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>
+                {routine?.feed ? `${routine.feed.amount} ${routine.feed.unit} · ${routine.feed.food} · ${routine.feed.times.map(fmtTime).join(', ')}` : 'Not set up'}
+              </Text>
+              {routine ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.leafInk }}>{routineSource(routine, actorName())}</Text> : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={routine ? 'Edit routine' : 'Set up routine'}
+                onPress={() => (canRoutine ? go(`/pets/${pet.id}/routine`) : openAskOwner('change the care routine'))}
+                style={{ minHeight: 44, justifyContent: 'center' }}
+              >
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.coral }}>{routine ? 'Edit routine' : 'Set up'}</Text>
+              </Pressable>
+            </View>
+          )}
 
           {weights ? (
             <View style={styles.journey} accessible={false}>
-              <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Weight (lbs) · demo</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Weight</Text>
               <LineChart label={`${pet.name}'s weight in pounds`} data={weights.map((w) => ({ label: w.label, value: w.lbs }))} width={300} height={140} color={colors.coral} />
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Latest {weights[weights.length - 1].lbs} lbs · independent licensed vets guide what’s healthy.</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Latest {weights[weights.length - 1].lbs} lbs</Text>
             </View>
           ) : null}
 

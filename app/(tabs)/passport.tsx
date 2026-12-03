@@ -130,7 +130,7 @@ function Passport() {
           </Animated.View>
         ) : null}
 
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Stamps never expire. Missing a day loses nothing.</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 }}>Stamps never expire.</Text>
       </ScrollView>
 
     </View>
@@ -146,9 +146,8 @@ function StampCell({ stamp: s, index, replay, onPress }: { stamp: StampDef; inde
       style={styles.cell}
     >
       <RingStamp size={82} color={s.color ?? colors.borderStrong} rot={s.rot ?? 0} earned={s.earned} replayKey={replay} delay={replay > 0 ? 0 : 150 + index * 120}>
-        <StampInner size={62} color={s.color ?? colors.text3} earned={s.earned} title={s.title} sub={s.date} />
+        <StampInner size={62} color={s.color ?? colors.text3} earned={s.earned} title={s.title} />
       </RingStamp>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 15, color: colors.text3, textAlign: 'center' }}>{s.hint}</Text>
     </Pressable>
   );
 }

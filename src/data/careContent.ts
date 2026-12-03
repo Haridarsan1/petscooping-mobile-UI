@@ -1,3 +1,4 @@
+import type { SignalId } from '../components/lesson/Signals';
 import type { Pet } from './types';
 import { colors } from '../theme';
 
@@ -96,6 +97,8 @@ export type LessonContent = {
   holdCue?: string;
   /** owner shown on the finish screen */
   ownerName?: string;
+  /** optional "tap the right hand signal" game: three pictures, one right */
+  signal?: { text: string; options: [SignalId, SignalId, SignalId]; right: 0 | 1 | 2 };
 };
 
 export const LESSONS: Record<string, LessonContent> = {
@@ -107,6 +110,7 @@ export const LESSONS: Record<string, LessonContent> = {
     lessonTotal: 8,
     goalReps: 5,
     stampName: 'SIT STAR',
+    signal: { text: 'Which means Sit?', options: ['stay', 'sit', 'down'], right: 1 },
     steps: [
       { title: 'Hold a treat at her nose', body: 'Let Bella sniff a small treat held right at nose level. Stay standing and relaxed.', comfort: 'Use tiny, soft treats so she can eat quickly and stay focused.', caption: 'Treat right at her nose' },
       { title: 'Move it slowly up and back', body: 'Raise the treat slowly over her head. As her nose follows it up, her bottom naturally lowers.', comfort: 'Too fast and she’ll jump. Slow is the secret, and you can’t do it wrong.', caption: 'Slowly up and back' },

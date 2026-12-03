@@ -71,11 +71,10 @@ export function ServiceCard({ service: s, from, inPlan, nextVisit, ineligibleRea
         </View>
         <View style={{ padding: 14, gap: 6 }}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal }}>{s.name}</Text>
-          <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 }}>{s.promise}</Text>
           {ineligibleReason ? (
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.goldDark }}>{ineligibleReason}</Text>
           ) : note ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.text3 }}>{note}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.text3 }}>{note.split('. ')[0].replace(/\.$/, '')}</Text>
           ) : null}
           <View style={styles.foot}>
             <View style={{ gap: 1, flex: 1 }}>

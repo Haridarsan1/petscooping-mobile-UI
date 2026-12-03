@@ -356,6 +356,10 @@
    "?Next step",
    "?Next step",
    "Quick check",
+   "Move the treat for me",
+   "wait:1400",
+   "Sit hand signal",
+   "wait:1200",
    "answer",
    "?/^(Next question|Start practice)/",
    "answer",
@@ -364,7 +368,7 @@
    "?/^(Next question|Start practice)/",
    "answer",
    "?/^(Next question|Start practice)/",
-   "It\u2019s not working"
+   "It’s not working"
   ],
   "manual": true,
   "settle": 450

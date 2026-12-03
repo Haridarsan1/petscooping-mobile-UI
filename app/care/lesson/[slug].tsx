@@ -11,6 +11,7 @@ import { LearnPhase } from '../../../src/components/lesson/LearnPhase';
 import { LessonDone } from '../../../src/components/lesson/LessonDone';
 import { LessonHeader, Phase } from '../../../src/components/lesson/LessonHeader';
 import { LessonPractice } from '../../../src/components/lesson/LessonPractice';
+import { LureGame, SignalGame } from '../../../src/components/lesson/LessonGames';
 import { LessonQuiz } from '../../../src/components/lesson/LessonQuiz';
 import { styles } from '../../../src/components/lesson/styles';
 import { api } from '../../../src/data/api';
@@ -59,6 +60,8 @@ function Lesson({ lesson, top }: { lesson: LessonContent; top: number }) {
 
   const prog =
     phase === 'learn' ? 8 + step * 10
+    : phase === 'lure' ? 44
+    : phase === 'signal' ? 47
     : phase === 'quiz' ? 48 + q * 10 + (answered ? 8 : 0)
     : phase === 'practice' ? 70 + Math.min(lesson.goalReps, reps) * 5
     : 100;
@@ -74,8 +77,21 @@ function Lesson({ lesson, top }: { lesson: LessonContent; top: number }) {
           lesson={lesson}
           step={step}
           setStep={setStep}
-          onQuickCheck={() => { setPhase('quiz'); setQ(0); setAnswer(null); }}
+          onQuickCheck={() => setPhase('lure')}
         />
+      )}
+
+      {phase === 'lure' && (
+        <View style={{ position: 'absolute', left: 0, right: 0, top: top + 70, bottom: 0, alignItems: 'center' }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 24, color: colors.charcoal }}>{lesson.steps[1]?.caption || 'Nice and slow'}</Text>
+          <LureGame lesson={lesson} reduce={reduce} onDone={() => (lesson.signal ? setPhase('signal') : (setPhase('quiz'), setQ(0), setAnswer(null)))} />
+        </View>
+      )}
+
+      {phase === 'signal' && lesson.signal && (
+        <View style={{ position: 'absolute', left: 16, right: 16, top: top + 90 }}>
+          <SignalGame q={lesson.signal} reduce={reduce} onDone={() => { setPhase('quiz'); setQ(0); setAnswer(null); }} />
+        </View>
       )}
 
       {phase === 'quiz' && (

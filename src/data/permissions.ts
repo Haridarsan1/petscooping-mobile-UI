@@ -52,6 +52,8 @@ export function guardRedirect(account: Account | null, pathname: string): string
   if (!account) return isPublicPath(path) ? null : '/sign-in';
   if (isPublicPath(path)) return null;
   if (appOfPath(path) !== account.app) return account.home;
+  if (/^\/pets\/[^/]+\/edit$/.test(path) && !can(account, 'pets.edit')) return account.home;
+  if (/^\/pets\/[^/]+\/routine$/.test(path) && !can(account, 'routine.edit')) return account.home;
   const rule = ROUTE_RULES.find((r) => matches(path, r.prefix));
   if (rule && !can(account, rule.action)) return account.home;
   return null;

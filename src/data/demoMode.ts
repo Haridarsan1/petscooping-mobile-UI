@@ -1,4 +1,6 @@
 import { resetTips } from './tips';
+import { resetCareLog } from './careLog';
+import { resetQuests } from './quests';
 import { resetRecords } from './petRecords';
 import { resetTraining } from './trainingPlans';
 import { resetApiState } from './api';
@@ -67,6 +69,8 @@ export function resetDemo() {
   resetWellness();
   resetTips();
   resetRecords();
+  resetCareLog();
+  resetQuests();
   resetTraining();
   resetSession();
   demoStore.set({ tourActive: false, tourStep: 0 });

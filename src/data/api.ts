@@ -50,6 +50,7 @@ import {
   HomeFeed,
   Household,
   LifeStage,
+  EditPetInput,
   NewPetInput,
   Pet,
   PetProfile,
@@ -63,6 +64,10 @@ import {
 } from './types';
 import { graduatedFor } from './trainingPlans';
 import { HOUSEHOLD_PETS } from './accounts';
+import { derivedFromBirthday, profileSubtitle } from './petForm';
+import { resetLiveNames, setLiveName } from './petNames';
+import { DIRECTORY } from './households';
+import { isFarewell } from './appState';
 
 /**
  * Mock API. Every function is async and returns plain JSON-shaped objects so it can be replaced by
@@ -83,9 +88,14 @@ const households: Record<HouseholdId, Household> = {
 /** The household of the signed-in customer (Rivera when nobody, or staff, is signed in). */
 const mine = () => households[currentHouseholdId()];
 
+/** Directory pets as seeded, so "Reset demo" can undo edits. */
+const DIR_SEED: Record<string, (typeof DIRECTORY)[number]['pets'][number]> = Object.fromEntries(DIRECTORY.flatMap((d) => d.pets.map((p) => [p.id, { ...p }])));
+
 /** Restores the in-memory mock backend (household, play minutes) to its seed data. Used by "Reset demo". */
 export function resetApiState() {
   for (const id of Object.keys(households) as HouseholdId[]) households[id] = cloneHousehold(DEMO_HOUSEHOLDS[id]);
+  resetLiveNames();
+  for (const d of DIRECTORY) d.pets = d.pets.map((p) => ({ ...(DIR_SEED[p.id] ?? p) }));
   for (const [id, r] of Object.entries(DEMO_RINGS)) playState[id] = r.play;
   for (const id of Object.keys(playState)) if (!(id in DEMO_RINGS)) delete playState[id];
 }
@@ -154,6 +164,15 @@ export const api = {
     const pet = household.pets.find((p) => p.id === petId);
     if (!pet) return wait(null);
     const base = DEMO_PROFILES[petId];
+    if (base && pet.edited) {
+      return wait({
+        ...base,
+        pet,
+        subtitle: profileSubtitle(pet),
+        temperament: (pet.traits ?? []).map((t) => ({ label: t, tone: 'sage' as const })),
+        careNotes: pet.careNotes?.trim() || 'No notes yet. Add anything your Care Pro should know before a visit.',
+      });
+    }
     if (base) return wait({ ...base, pet });
     return wait({
       pet,
@@ -162,7 +181,7 @@ export const api = {
         { id: 'w', tag: 'Welcome', tone: 'neutral', date: 'Today', title: `${pet.name} joined PawKeep`, note: 'Passport created. Add services whenever you are ready.' },
       ],
       temperament: (pet.traits ?? []).map((t) => ({ label: t, tone: 'sage' as const })),
-      careNotes: 'No notes yet. Add anything your Care Pro should know before a visit.',
+      careNotes: pet.careNotes?.trim() || 'No notes yet. Add anything your Care Pro should know before a visit.',
       household: [{ name: `${household.owner.firstName} ${household.owner.lastName}`, role: 'Account owner' }],
       stageNote: `We’ll start in ${pet.stage === 'young' ? 'New pet' : pet.stage === 'senior' ? 'Senior' : 'Adult'} mode, with lessons to match.`,
     });
@@ -174,6 +193,37 @@ export const api = {
     const before = h.pets.length;
     h.pets = h.pets.filter((p) => p.id !== petId);
     return wait({ removed: h.pets.length < before });
+  },
+
+  /**
+   * Saves the Edit pet form. In farewell mode only the photo and care notes change. The pet stays in the same slot, so
+   * Home, Pets, Health, records, the admin directory and notifications all show the new values.
+   */
+  async updatePet(petId: string, input: EditPetInput): Promise<Pet | null> {
+    const h = mine();
+    const i = h.pets.findIndex((p) => p.id === petId);
+    if (i < 0) return wait(null);
+    const old = h.pets[i];
+    const quiet = isFarewell(petId);
+    const next: Pet = quiet
+      ? { ...old, image: input.image, careNotes: input.careNotes.trim(), edited: true }
+      : {
+          ...old,
+          name: input.name.trim(),
+          breed: input.breed,
+          image: input.image,
+          weightLbs: input.weightLbs,
+          traits: input.traits,
+          careNotes: input.careNotes.trim(),
+          birthYear: input.birthYear,
+          birthMonth: input.birthMonth,
+          ...(({ ageLabel, stage }) => ({ ageLabel, stage }))(derivedFromBirthday(input.birthYear, input.birthMonth, old.species)),
+          edited: true,
+        };
+    h.pets = h.pets.map((p, j) => (j === i ? next : p));
+    setLiveName(petId, next.name);
+    for (const d of DIRECTORY) d.pets = d.pets.map((p) => (p.id === petId ? { ...p, name: next.name, breed: next.breed, image: next.image, stage: next.stage } : p));
+    return wait(next);
   },
 
   async addPet(input: NewPetInput): Promise<Pet> {

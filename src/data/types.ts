@@ -13,6 +13,11 @@ export type Pet = {
   ageLabel?: string;
   weightLbs?: number;
   traits?: string[];
+  birthYear?: number;
+  birthMonth?: number;
+  careNotes?: string;
+  /** set once the owner has saved the Edit pet form: the profile then shows these values, not the seed text */
+  edited?: boolean;
 };
 
 export type Owner = { id: string; firstName: string; lastName: string; email: string };
@@ -88,6 +93,17 @@ export type NewPetInput = {
   birthMonth: number;
   weightLbs: number;
   traits: string[];
+};
+
+export type EditPetInput = {
+  name: string;
+  breed: string;
+  image: Pet['image'];
+  birthYear: number;
+  birthMonth: number;
+  weightLbs: number;
+  traits: string[];
+  careNotes: string;
 };
 
 export type AddressSuggestion = { line1: string; line2: string };

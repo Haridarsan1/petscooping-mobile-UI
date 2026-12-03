@@ -15,6 +15,9 @@ import { useT } from '../../src/data/i18n';
 import { useScreenState } from '../../src/data/demoState';
 import { CustomerVisit, customerVisits, pendingOf, requestChange, scheduleStore, serviceName } from '../../src/data/schedule';
 import { SERVICE_COLOR } from '../../src/data/servicesContent';
+import { Illustration, IllustrationName } from '../../src/components/illustrations';
+
+const SERVICE_ART: Record<'yard' | 'litter' | 'groom' | 'vet' | 'train', IllustrationName> = { yard: 'yard', litter: 'litterBox', groom: 'brush', vet: 'stethoscope', train: 'treat' };
 import { staffLabel } from '../../src/data/staff';
 import { useAccount, useCan, useHouseholdId } from '../../src/data/session';
 import { openAskOwner, pushToast } from '../../src/data/ui';
@@ -108,7 +111,7 @@ export default function Visits() {
             {(['yard', 'litter', 'groom', 'vet', 'train'] as const).filter((sv) => all.some((x) => x.service === sv)).map((sv) => (
               <View key={sv} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVICE_COLOR[sv] }} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 }}>{serviceName(sv)}</Text>
+                <Illustration name={SERVICE_ART[sv]} size={30} label={serviceName(sv)} />
               </View>
             ))}
           </View>

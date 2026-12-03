@@ -134,7 +134,7 @@ export default function HealthHub() {
           <EmptyState title="No health records yet" body="Vaccines and medicine reminders show up here." action="Message the care team" onAction={() => go('/chat')} />
         ) : (
           <Animated.View key={`${tab}-${petId}`} entering={reduce ? undefined : FadeInDown.duration(220)} style={{ gap: 14 }}>
-            {tab === 'overview' ? <OverviewTab petId={petId} petName={pet.name} setTab={setTab} onShareProof={() => setProof(true)} onPetId={() => setIdSheet(true)} onEmergencyCard={() => setEmg(true)} /> : null}
+            {tab === 'overview' ? <OverviewTab pet={pet} setTab={setTab} onShareProof={() => setProof(true)} onPetId={() => setIdSheet(true)} onEmergencyCard={() => setEmg(true)} /> : null}
             {tab === 'vaccines' ? <VaccinesTab petId={petId} petName={pet.name} /> : null}
             {tab === 'meds' ? <MedsTab petId={petId} petName={pet.name} /> : null}
             {tab === 'monitoring' ? <MonitoringTab petId={petId} petName={pet.name} stageLabel={stageLabel} ageLabel={pet.ageLabel} canLog={canLog} /> : null}

@@ -1,0 +1,80 @@
+maya: 433 controls tapped, 35 did nothing
+  DEAD  /services  “Everyone”
+  DEAD  /services  “Services”
+  DEAD  /plan  “Yard waste removal: 1×/wk”
+  DEAD  /plan  “Litter box care: 1×/wk”
+  DEAD  /plan  “Grooming at home: 1×/mo”
+  DEAD  /plan  “Home vet care: On”
+  DEAD  /plan  “Training: On”
+  DEAD  /care  “Care”
+  DEAD  /care/body-language  “1 · Explore”
+  DEAD  /health  “Bella”
+  DEAD  /health  “Resumen”
+  DEAD  /notifications  “All”
+  DEAD  /passport  “Pasaporte”
+  DEAD  /pets  “Timeline”
+  DEAD  /pets/bella/edit  “Golden retriever photo”
+  DEAD  /pets/bella/edit  “Golden retriever”
+  DEAD  /care/history?pet=bella  “Bella”
+  DEAD  /care/history?pet=bella  “14 días”
+  DEAD  /care/share?pet=bella  “Bella”
+  DEAD  /care/share?pet=bella  “14 días”
+  DEAD  /care/do/feed?pet=bella  “5 minutes later”
+  DEAD  /care/do/feed?pet=bella  “Maya”
+  DEAD  /care/do/walk?pet=bella  “Cronómetro”
+  DEAD  /care/do/walk?pet=bella  “5 minutes later”
+  DEAD  /care/do/walk?pet=bella  “Maya”
+  DEAD  /care/do/potty?pet=bella  “5 minutes later”
+  DEAD  /care/do/potty?pet=bella  “Maya”
+  DEAD  /care/do/play?pet=bella  “Cronómetro”
+  DEAD  /care/do/play?pet=bella  “5 minutes later”
+  DEAD  /care/do/play?pet=bella  “Maya”
+  DEAD  /care/do/brush?pet=bella  “5 minutes later”
+  DEAD  /care/do/brush?pet=bella  “Maya”
+  DEAD  /care/do/litter?pet=milo  “5 minutes later”
+  DEAD  /care/do/litter?pet=milo  “Maya”
+  DEAD  /visits  “December”
+alex: 131 controls tapped, 8 did nothing
+  DEAD  /care/do/feed?pet=bella  “5 minutes later”
+  DEAD  /care/do/feed?pet=bella  “Alex”
+  DEAD  /care/history?pet=bella  “Bella”
+  DEAD  /services/yard  “Any day”
+  DEAD  /profile  “On”
+  DEAD  /profile  “Follow my device”
+  DEAD  /profile  “English”
+  DEAD  /visits  “December”
+ruth: 100 controls tapped, 6 did nothing
+  DEAD  /care/share?pet=pepper  “14 days”
+  DEAD  /care  “Care”
+  DEAD  /health  “Overview”
+  DEAD  /pets  “Timeline”
+  DEAD  /pets  “Pets”
+  DEAD  /visits  “December”
+pro-a07: 22 controls tapped, 4 did nothing
+  DEAD  /pro/schedule  “Schedule”
+  DEAD  /pro/issues  “Issues”
+  DEAD  /pro/me  “Me”
+  DEAD  /pro/visit/s2  “Hold to check in · I’m at the address”
+trainer-t01: 18 controls tapped, 2 did nothing
+  DEAD  /pro/me  “Me”
+  DEAD  /pro/session/ts2  “Loose-leash walking, 6 min · Everyday manners”
+vet-v03: 21 controls tapped, 2 did nothing
+  DEAD  /pro/me  “Me”
+  DEAD  /pro/vet/vv1  “Rabies”
+coordinator: 193 controls tapped, 3 did nothing
+  DEAD  /admin/customers  “All”
+  DEAD  /admin/farewell  “Pepper, Lee household. 1 of 6 steps done”
+  DEAD  /admin/verification  “All”
+admin: 258 controls tapped, 8 did nothing
+  DEAD  /admin  “All”
+  DEAD  /admin/inbox  “Chats · 2 unread”
+  DEAD  /admin/inbox  “Rivera household, Maya, last message: Great progress on “Nam”
+  DEAD  /admin/customers  “All”
+  DEAD  /admin/farewell  “Pepper, Lee household. 1 of 6 steps done”
+  DEAD  /admin/lessons  “2
+Move it slowly up and back
+Overlay: Hand path”
+  DEAD  /admin/lessons  “Hand path”
+  DEAD  /admin/verification  “All”
+
+DEAD-BUTTON AUDIT: 1176 controls tapped, 68 did nothing.
