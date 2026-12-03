@@ -8,6 +8,7 @@ import { useClock } from '../../data/clockStore';
 import { advanceDay, scenarioList, startScenario } from '../../data/scenarioActions';
 import { useScenario } from '../../data/scenarios';
 import { colors, fonts, radius } from '../../theme';
+import { TODAY_LABEL } from '../../data/today';
 
 /** Demo clock (Advance / Reset) and the three guided scenarios. Used by the presenter panel and the floating menu. */
 export function ClockPanel() {
@@ -17,7 +18,7 @@ export function ClockPanel() {
   return (
     <View style={{ gap: 10 }}>
       <View style={s.clock} accessibilityLiveRegion="polite">
-        <Text style={s.label}>Demo time · Fri, Nov 27</Text>
+        <Text style={s.label}>Demo time · {TODAY_LABEL}</Text>
         <Text style={s.time}>{info.time}</Text>
         <Text style={s.next}>{info.next ? `Next: ${info.next.label}` : 'End of the demo day'}</Text>
       </View>

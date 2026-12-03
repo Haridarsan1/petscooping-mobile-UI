@@ -1,9 +1,10 @@
+import { TODAY_MONTH, TODAY_YEAR } from './today';
 import { ageText, lifeStage, monthsSince } from './petUtils';
 
 describe('pet utils', () => {
   it('computes months from the demo date', () => {
-    expect(monthsSince(2023, 5)).toBe(42);
-    expect(monthsSince(2026, 2)).toBe(9);
+    expect(monthsSince(2023, 5)).toBe((TODAY_YEAR - 2023) * 12 + TODAY_MONTH - 5);
+    expect(monthsSince(2026, 2)).toBe((TODAY_YEAR - 2026) * 12 + TODAY_MONTH - 2);
     expect(monthsSince(2030, 1)).toBe(0);
   });
   it('formats ages', () => {

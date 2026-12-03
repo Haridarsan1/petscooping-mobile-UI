@@ -1,8 +1,8 @@
+import { TODAY_ISO, addIsoDays } from './today';
 import { addEntry, deleteEntry, duplicateOf, editEntry, entriesOf, entryById, logHomeWeight, logMedicine, medEntryToday, restoreEntry, resetCareLog, routineOf, setRoutine, todayItems, usePatterns, patternsOf, householdMembers, weightPoints, entryText } from './careLog';
 import { entrySource } from './careCore';
 import { doseGivenToday, medsOf, resetRecords } from './petRecords';
 import { eventsForPet, resetTimeline } from './timeline';
-import { questStore, resetQuests } from './quests';
 import { clockStore } from './clockStore';
 import { signIn } from './session';
 import { resetDemo } from './demoMode';
@@ -10,7 +10,7 @@ import { can, guardRedirect } from './permissions';
 import { accountById } from './accounts';
 
 void usePatterns;
-beforeEach(() => { resetCareLog(); resetRecords(); resetTimeline(); resetQuests(); clockStore.set({ minutes: 8 * 60 + 30, step: 0 }); signIn('maya'); });
+beforeEach(() => { resetCareLog(); resetRecords(); resetTimeline(); clockStore.set({ minutes: 8 * 60 + 30, step: 0 }); signIn('maya'); });
 
 describe('logging', () => {
   it('stamps who and when, defaulting to the signed-in person and the demo clock', () => {
@@ -115,9 +115,9 @@ describe('medicine comes only from the vet record', () => {
   it('refuses a medicine the vet did not prescribe', () => {
     expect(logMedicine('m-nope', 'bella')).toBeUndefined();
   });
-  it('a medicine quest only moves on a real given dose', () => {
+  it('a skipped medicine is not counted as a given dose', () => {
     logMedicine('m-pepper-joint', 'pepper', { status: 'skipped' });
-    expect(questStore.get().progress.medicine ?? 0).toBe(0);
+    expect(doseGivenToday(medsOf('pepper')[0])).toBe(false);
   });
 });
 
@@ -141,7 +141,7 @@ describe('routine settings', () => {
 describe('patterns for the care team', () => {
   it('two "none" meals in a row from the owner’s own logs give a care-team message, not a diagnosis', () => {
     addEntry({ petId: 'milo', kind: 'feed', slot: 'feed@18:00', at: 18 * 60, detail: { eaten: 'none' } });
-    addEntry({ petId: 'milo', kind: 'feed', day: '2026-11-28', slot: 'feed@07:00', at: 7 * 60, detail: { eaten: 'none' } });
+    addEntry({ petId: 'milo', kind: 'feed', day: addIsoDays(TODAY_ISO, 1), slot: 'feed@07:00', at: 7 * 60, detail: { eaten: 'none' } });
     const p = patternsOf('milo');
     expect(p.map((x) => x.id)).toContain('two-none');
     expect(p.map((x) => x.text).join(' ')).not.toMatch(/sick|ill|disease|diagnos|because/i);

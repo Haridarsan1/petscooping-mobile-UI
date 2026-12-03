@@ -1,5 +1,5 @@
 import { HouseholdId } from './accounts';
-import { CHAT_SEED, CHAT_SEED_LEE, ChatMsg } from './appContent';
+import { CHAT_SEED, CHAT_SEED_LEE, CHAT_SEED_CARTER, ChatMsg } from './appContent';
 import { clockLabel } from './clockStore';
 import { createStore } from './createStore';
 import { pushNotif } from './notifFeed';
@@ -13,9 +13,9 @@ import { logEvent } from './timeline';
 type State = { threads: Record<string, ChatMsg[]>; unread: Record<string, number> };
 
 const initial = (): State => ({
-  threads: { rivera: CHAT_SEED.map((m) => ({ ...m })), lee: CHAT_SEED_LEE.map((m) => ({ ...m })) },
+  threads: { rivera: CHAT_SEED.map((m) => ({ ...m })), lee: CHAT_SEED_LEE.map((m) => ({ ...m })), carter: CHAT_SEED_CARTER.map((m) => ({ ...m })) },
   // the seeded messages from the care team start unread, as the Home chat dot always showed
-  unread: { rivera: 1, lee: 1 },
+  unread: { rivera: 1, lee: 1, carter: 0 },
 });
 export const chatStore = createStore<State>(initial());
 export const resetChat = () => chatStore.set(initial());
@@ -23,7 +23,7 @@ export const resetChat = () => chatStore.set(initial());
 export const threadOf = (h: string): ChatMsg[] => chatStore.get().threads[h] ?? [];
 export const unreadOf = (h: string): number => chatStore.get().unread[h] ?? 0;
 const nextId = (h: string) => threadOf(h).reduce((m, x) => Math.max(m, x.id), 0) + 1;
-const hasAccount = (h: string): h is HouseholdId => h === 'rivera' || h === 'lee';
+const hasAccount = (h: string): h is HouseholdId => h === 'rivera' || h === 'lee' || h === 'carter';
 
 /** A message from the customer (read by the care team). */
 export function sendFromCustomer(h: string, text: string, time = clockLabel()): ChatMsg {

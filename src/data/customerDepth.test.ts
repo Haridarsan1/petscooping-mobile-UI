@@ -1,3 +1,4 @@
+import { shiftText, shiftV } from './today';
 import { api } from './api';
 import { resetDemo } from './demoMode';
 import { notifsFor } from './moments';
@@ -13,11 +14,11 @@ beforeEach(() => resetDemo());
 
 describe('visit changes are requests, never confirmed', () => {
   it('a reschedule or skip stays pending and is logged for the care team', () => {
-    expect(requestChange('u1', 'reschedule', 'Tue, Dec 1, morning', 'Maya Rivera')).toBe(true);
-    expect(pendingOf('u1')!.label).toBe('Move to Tue, Dec 1, morning · pending confirmation');
+    expect(requestChange('u1', 'reschedule', shiftText('Tue, Dec 1, morning'), 'Maya Rivera')).toBe(true);
+    expect(pendingOf('u1')!.label).toBe(`Move to ${shiftText('Tue, Dec 1, morning')} · pending confirmation`);
     expect(requestChange('u2', 'skip', '', 'Maya Rivera')).toBe(true);
     expect(pendingOf('u2')!.label).toContain('pending confirmation');
-    expect(scheduleStore.get().visits.find((v) => v.id === 'u1')!.date).toEqual({ m: 11, d: 30 }); // not moved
+    expect(scheduleStore.get().visits.find((v) => v.id === 'u1')!.date).toEqual(shiftV({ m: 11, d: 30 })); // not moved
     expect(eventsFor('rivera')[1].text).toContain('pending confirmation');
   });
   it('cannot change a finished visit', () => {

@@ -14,6 +14,7 @@ import { STAFF, StaffId, canPerform } from '../../src/data/staff';
 import { useAccount, useCan } from '../../src/data/session';
 import { go } from '../../src/nav';
 import { colors, fonts, type } from '../../src/theme';
+import { TODAY_LABEL } from '../../src/data/today';
 
 /** Week schedule: Care Pros by day. Drag a visit (web) or tap it to reassign. Changes the shared schedule. */
 export default function AdminSchedule() {
@@ -93,7 +94,7 @@ export default function AdminSchedule() {
         <DemoTag />
       </View>
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21, color: colors.text2, maxWidth: 720 }}>
-        Week of Fri, Nov 27. {canMove ? 'Drag a visit to another Pro or day, or tap it to reassign.' : 'View only: reassigning needs the Operations admin.'} Changes update the Pro’s route, the old Pro’s route and the household’s visit time.
+        Week of {TODAY_LABEL}. {canMove ? 'Drag a visit to another Pro or day, or tap it to reassign.' : 'View only: reassigning needs the Operations admin.'} Changes update the Pro’s route, the old Pro’s route and the household’s visit time.
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {(['yard', 'litter', 'groom', 'vet', 'train'] as const).map((sv) => (

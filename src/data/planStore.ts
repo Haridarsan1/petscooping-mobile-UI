@@ -11,8 +11,10 @@ import { currentHouseholdId, sessionStore } from './session';
  */
 /** Ruth Lee's seed plan: yard care, gentler grooming and home vet care for one senior dog. */
 export const LEE_PLAN: PlanInput = { dogs: 1, cats: 0, yard: 1, litter: 0, groom: 1, vet: true, train: false };
-const seed = (h: HouseholdId): PlanInput => (h === 'lee' ? { ...LEE_PLAN } : { ...DEFAULT_PLAN });
-let plans: Record<HouseholdId, PlanInput> = { rivera: seed('rivera'), lee: seed('lee') };
+/** Sam Carter's starter plan: yard care for one new puppy. Nothing is confirmed yet. */
+export const CARTER_PLAN: PlanInput = { dogs: 1, cats: 0, yard: 1, litter: 0, groom: 0, vet: false, train: false };
+const seed = (h: HouseholdId): PlanInput => (h === 'lee' ? { ...LEE_PLAN } : h === 'carter' ? { ...CARTER_PLAN } : { ...DEFAULT_PLAN });
+let plans: Record<HouseholdId, PlanInput> = { rivera: seed('rivera'), lee: seed('lee'), carter: seed('carter') };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -22,7 +24,7 @@ export const planStore = {
   getFor: (h: HouseholdId) => plans[h],
   /** Back to the seed plans (the default demonstration plan for Rivera). */
   reset() {
-    plans = { rivera: seed('rivera'), lee: seed('lee') };
+    plans = { rivera: seed('rivera'), lee: seed('lee'), carter: seed('carter') };
     emit();
   },
   set(patch: Partial<PlanInput>) {

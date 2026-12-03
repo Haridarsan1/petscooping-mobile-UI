@@ -22,6 +22,7 @@ switcher in the app) and the app lands on that role's home.
 | Maya Rivera | Owner (Rivera household) | The full customer app: Bella (puppy) and Milo (cat), plan, checkout, lessons, visits, health records, edit pets. |
 | Alex Rivera | Household member | Same household, view-only for plan, payment and pets. Blocked actions show "Ask Maya, the account owner". |
 | Ruth Lee | Owner (Lee household) | Pepper, a senior beagle: senior lessons, weekly wellness check-in, and the quiet farewell-care mode. |
+| Sam Carter | New owner (Carter household) | The first-run experience: one pet (Juno), nothing set up. Home shows "Your first visit is being scheduled" (pending), a 3-step checklist (set up the routine, add vet records, try a lesson) and friendly empty states everywhere. |
 | Pro A-07 | Care Pro | Today's route: start route, check in, gate notes, photo checklist, complete visits. |
 | Trainer T-01 | Trainer | Training sessions: notes, training plans, assign a homework lesson to the owner. |
 | Independent vet V-03 | Vet | Patients and charts: record vaccines, weights, medications. Clinical care comes from independent licensed vets. |

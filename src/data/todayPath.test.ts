@@ -3,14 +3,13 @@ import { dueMeds, resetCareLog, setRoutine, todayItems, addEntry } from './careL
 import { buildPath, groupState, PathInput, pipNudge } from './todayPath';
 import { Item, routineProgress } from './careCore';
 import { resetRecords } from './petRecords';
-import { resetQuests } from './quests';
 import { resetTimeline } from './timeline';
 
 const item = (p: Partial<Item>): Item => ({ id: 'feed@07:00', kind: 'feed', minutes: 420, label: 'Meal', status: 'not-logged', ...p });
 const base: PathInput = { petId: 'bella', farewell: false, routine: undefined, items: [], lessonDone: false, lessonHref: '/care', visit: null };
 const entry = { id: 'x', petId: 'bella', kind: 'feed' as const, day: '2026-11-27', at: 1, by: 'Alex', status: 'done' as const, detail: {}, history: [] };
 
-beforeEach(() => { resetCareLog(); resetRecords(); resetTimeline(); resetQuests(); setFarewell('pepper', false); });
+beforeEach(() => { resetCareLog(); resetRecords(); resetTimeline(); setFarewell('pepper', false); });
 
 describe('building the path from the routine', () => {
   it('an empty routine shows one set-up node, then the tasks', () => {
@@ -64,20 +63,21 @@ describe('building the path from the routine', () => {
 });
 
 describe('the seeded demo day', () => {
-  it('shows every state for Bella at 8:30 AM: done, skipped, late and not logged', () => {
+  it('Bella’s default day is small: three meals and the vet’s medicine, nothing else', () => {
     const items = todayItems('bella', 8 * 60 + 30);
     const status = (id: string) => items.find((i) => i.id === id)?.status;
+    expect(items.length).toBeLessThanOrEqual(4);
+    expect(items.every((i) => i.kind === 'feed' || i.kind === 'med')).toBe(true);
     expect(status('feed@07:00')).toBe('done');
-    expect(status('walk@08:00')).toBe('skipped');
-    expect(status('potty@07:15')).toBe('late');
     expect(status('feed@12:30')).toBe('not-logged');
+    expect(status('feed@18:00')).toBe('not-logged');
   });
   it('Milo’s breakfast was logged late but still counts as logged', () => {
     const items = todayItems('milo', 8 * 60 + 30);
     const feed = items.find((i) => i.id === 'feed@07:00');
     expect(feed?.status).toBe('late');
     expect(feed?.entry?.by).toBe('Maya');
-    expect(routineProgress(items).done).toBeGreaterThanOrEqual(3);
+    expect(routineProgress(items).done).toBeGreaterThanOrEqual(1);
   });
   it('logs come from two household members', () => {
     const who = new Set(['bella', 'milo'].flatMap((p) => todayItems(p).filter((i) => i.entry).map((i) => i.entry!.by)));

@@ -1,3 +1,4 @@
+import { shiftText } from './today';
 import { HOUSEHOLD_PETS } from './accounts';
 import { createStore } from './createStore';
 import { pushNotif } from './notifFeed';
@@ -21,7 +22,7 @@ const seed = (): State => ({
     { id: 'tm-bella-mat', petId: 'bella', title: 'Settle on a mat', steps: 4, done: 1, graduated: false },
     { id: 'tm-pepper-play', petId: 'pepper', title: 'Gentle play', steps: 3, done: 2, graduated: false },
   ],
-  clips: [{ id: 'clip-bella-1', petId: 'bella', title: 'Sit practice, evening', length: '0:24', on: 'Nov 26', comments: [{ id: 'cc-1', at: '0:08', text: 'Lovely quick reward right there.', by: 'Trainer T-01' }] }],
+  clips: [{ id: 'clip-bella-1', petId: 'bella', title: 'Sit practice, evening', length: '0:24', on: shiftText('Nov 26'), comments: [{ id: 'cc-1', at: '0:08', text: 'Lovely quick reward right there.', by: 'Trainer T-01' }] }],
   seq: 1,
 });
 export const trainingStore = createStore<State>(seed());
@@ -39,7 +40,7 @@ export const householdDogs = (h: keyof typeof HOUSEHOLD_PETS) => HOUSEHOLD_PETS[
 export function addClip(petId: string, title: string): Clip | null {
   const t = title.trim();
   if (!t) return null;
-  const clip: Clip = { id: nid('clip'), petId, title: t, length: '0:18', on: 'Nov 27', comments: [] };
+  const clip: Clip = { id: nid('clip'), petId, title: t, length: '0:18', on: shiftText('Nov 27'), comments: [] };
   trainingStore.set((s) => ({ clips: [clip, ...s.clips] }));
   const h = householdOfPet(petId);
   if (h) logEvent({ household: h, petId, actor: `${petName(petId)}’s owner`, kind: 'lesson', text: `Practice clip shared with the trainer: ${t}.` });

@@ -13,6 +13,8 @@ import { go, replace } from '../../src/nav';
 import { colors, fonts } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { QuickLogNotifs } from '../../src/components/QuickLogNotifs';
+import { TODAY_LONG } from '../../src/data/today';
 
 /**
  * Lock-screen demo of the live visit. On a real device this becomes a Live Activity (iOS) / ongoing
@@ -55,7 +57,7 @@ export default function LockScreen() {
       </Animated.View>
 
       <View style={styles.clockWrap}>
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.onFill }}>Friday, November 27</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.onFill }}>{TODAY_LONG}</Text>
         <Text accessibilityLabel={`Time ${c.clock}`} style={{ fontFamily: fonts.heading, fontSize: 84, lineHeight: 90, color: colors.onFill }}>{c.clock}</Text>
       </View>
 
@@ -74,6 +76,8 @@ export default function LockScreen() {
           </Pressable>
         </Animated.View>
       ) : null}
+
+      {s !== 3 ? <View style={styles.quick}><QuickLogNotifs dark /></View> : null}
 
       <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} style={styles.activity}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -122,6 +126,7 @@ const styles = StyleSheet.create({
   bannerWrap: { position: 'absolute', left: 12, right: 12, top: 290 },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: 'rgba(248,245,241,.94)', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 14, minHeight: 44 },
   bannerIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
+  quick: { position: 'absolute', left: 12, right: 12, top: 200 },
   activity: { position: 'absolute', left: 12, right: 12, bottom: 130, backgroundColor: 'rgba(35,35,38,.78)', borderRadius: 26, padding: 16, gap: 14 },
   actIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   advance: { position: 'absolute', alignSelf: 'center', bottom: 56, minHeight: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,.6)', backgroundColor: 'rgba(0,0,0,.25)', justifyContent: 'center' },

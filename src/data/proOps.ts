@@ -1,3 +1,4 @@
+import { daysFromToday } from './today';
 import { HouseholdId } from './accounts';
 import { proMessage } from './chatStore';
 import { createStore } from './createStore';
@@ -178,7 +179,7 @@ export function daySummary(proId: string) {
 export type Badge = { id: string; title: string; sub: string; count: number; goal: number; earned: boolean };
 /** Weekly recognition computed from demo data (visits done this week, reactions, photo reports). */
 export function badges(proId: string): Badge[] {
-  const week = scheduleStore.get().visits.filter((v) => v.proId === proId && v.status === 'done' && v.date.m === 11 && v.date.d >= 23 && v.date.d <= 29);
+  const week = scheduleStore.get().visits.filter((v) => v.proId === proId && v.status === 'done' && daysFromToday(v.date) >= -4 && daysFromToday(v.date) <= 2);
   const reactions = proOpsStore.get().reactions.filter((r) => r.proId === proId);
   const photoVisits = week.filter((v) => stopDefFor(v).tasks.some((t) => t.photo) || v.service === 'litter').length;
   const mk = (id: string, title: string, sub: string, count: number, goal: number): Badge => ({ id, title, sub, count, goal, earned: count >= goal });

@@ -17,6 +17,7 @@ import { QUESTIONS, useWellness } from '../../src/data/wellness';
 import { useCan } from '../../src/data/session';
 import { go } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
+import { TODAY_LONG } from '../../src/data/today';
 
 type Tab = 'chats' | 'issues' | 'farewell' | 'checkins';
 const OWNER: Record<string, string> = { rivera: 'Maya', lee: 'Ruth' };
@@ -53,7 +54,7 @@ export default function AdminInbox() {
     <AdminShell active="inbox">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
         <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>Friday, Nov 27 · Care Coordinator</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>{TODAY_LONG} · Care Coordinator</Text>
           <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>Inbox</Text>
         </View>
         <View style={styles.demo}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.goldDark }}>Demo data</Text></View>

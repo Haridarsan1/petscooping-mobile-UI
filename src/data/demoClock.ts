@@ -2,7 +2,7 @@ import { clockStore, formatMinutes, resetClock } from './clockStore';
 import { completeVisit, startDay, thankPro, proOpsStore, toggleSupply, SUPPLIES } from './proOps';
 import { proStore } from './proStore';
 import { pushNotif } from './notifFeed';
-import { getVisit, setStatus } from './schedule';
+import { getVisit, isToday, setStatus } from './schedule';
 import { logEvent } from './timeline';
 import { scheduleStore } from './schedule';
 import { completeStop } from './moments';
@@ -59,7 +59,7 @@ export const CLOCK_STEPS: ClockStep[] = [
     id: 'evening', at: m(18, 0), label: 'Evening summary',
     story: 'The rest of the day’s visits are done. Pro A-07 sees the end-of-day summary and tomorrow’s first stop.',
     apply: () => {
-      for (const v of scheduleStore.get().visits.filter((x) => x.date.m === 11 && x.date.d === 27 && x.status !== 'done')) {
+      for (const v of scheduleStore.get().visits.filter((x) => isToday(x.date) && x.status !== 'done')) {
         if (v.id === 's2') continue;
         if (v.proId === 'pro-a07') completeStop(v.id);
         else setStatus(v.id, 'done');

@@ -232,21 +232,24 @@ function scheduleDays(id: BookableServiceId, o: number, year: number, month: num
 }
 
 /**
- * The first visit on or after a demo "today" (Nov 27, 2026, the date the demo Home shows), looking at
- * November and December. Returns null when the service has no visit in that window.
+ * The first visit after `today` (callers pass the real date), looking at this month and the next.
+ * Returns null when the service has no visit in that window.
  */
-export function nextVisit(id: BookableServiceId, option: number, preferredDay?: number, today = { month: 11, day: 27 }) {
-  for (const month of [11, 12]) {
-    const o = Math.max(0, Math.min(MAX_OPTION[id], Math.floor(option) || 0));
-    if (o === 0) return null;
-    const day = scheduleDays(id, o, 2026, month, preferredDay).find((d) => month > today.month || d > today.day);
+export function nextVisit(id: BookableServiceId, option: number, preferredDay?: number, today = { year: 2026, month: 11, day: 27 }) {
+  const o = Math.max(0, Math.min(MAX_OPTION[id], Math.floor(option) || 0));
+  if (o === 0) return null;
+  for (let k = 0; k < 2; k++) {
+    const month = ((today.month - 1 + k) % 12) + 1;
+    const year = today.year + Math.floor((today.month - 1 + k) / 12);
+    const day = scheduleDays(id, o, year, month, preferredDay).find((d) => k > 0 || d > today.day);
     if (day !== undefined) {
-      const dow = new Date(2026, month - 1, day).getDay();
-      return { month, day, label: `${WEEKDAY_SHORT[dow]}, ${month === 11 ? 'Nov' : 'Dec'} ${day}` };
+      const dow = new Date(year, month - 1, day).getDay();
+      return { month, day, label: `${WEEKDAY_SHORT[dow]}, ${MONTH_ABBR[month - 1]} ${day}` };
     }
   }
   return null;
 }
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Labels for options 1..max of a service (option 0 is "off"). */
 export function optionLabels(id: BookableServiceId): string[] {

@@ -1,3 +1,4 @@
+import { shiftText, shiftV } from './today';
 import { api } from './api';
 import { setFarewell } from './appState';
 import { CASE_STEPS, caseFor, openCase, progress, setStep } from './caseStore';
@@ -35,20 +36,20 @@ describe('schedule is the single source for every role', () => {
     expect(routeFor('pro-a07').some((v) => v.id === 's2')).toBe(true);
     const before = notifsFor('rivera').length;
     expect(reassign('u1', { proId: 'pro-c11' })).toEqual({ ok: true });
-    expect(routeFor('pro-c11', { m: 11, d: 30 }).some((v) => v.id === 'u1')).toBe(true);
-    expect(routeFor('pro-a07', { m: 11, d: 30 }).some((v) => v.id === 'u1')).toBe(false);
+    expect(routeFor('pro-c11', shiftV({ m: 11, d: 30 })).some((v) => v.id === 'u1')).toBe(true);
+    expect(routeFor('pro-a07', shiftV({ m: 11, d: 30 })).some((v) => v.id === 'u1')).toBe(false);
     expect(notifsFor('rivera').length).toBe(before + 1);
     expect(notifsFor('rivera')[0].body).toContain('Pro A-07 to Pro C-11');
     reassign('u1', { proId: 'pro-c11' }); // no change: no second notification
     expect(notifsFor('rivera').length).toBe(before + 1);
   });
   it('moving a visit to another day changes what the customer sees and notifies once', async () => {
-    reassign('u1', { date: { m: 12, d: 2 } });
+    reassign('u1', { date: shiftV({ m: 12, d: 2 }) });
     signIn('maya');
     const up = await api.getUpcomingVisits();
-    expect(up.find((v) => v.id === 'v1')!.when).toContain('Wed, Dec 2');
+    expect(up.find((v) => v.id === 'v1')!.when).toContain(shiftText('Wed, Dec 2'));
     expect(notifsFor('rivera')[0].title).toBe('Your visit time changed');
-    expect(eventsFor('rivera')[0].text).toContain('moved from Mon, Nov 30 to Wed, Dec 2');
+    expect(eventsFor('rivera')[0].text).toContain(shiftText('moved from Mon, Nov 30 to Wed, Dec 2'));
   });
   it('blocks a reassignment when the Pro cannot perform the service (conflict)', () => {
     const r = reassign('u1', { proId: 'pro-b02' }); // B-02 does not do yard care
@@ -83,7 +84,7 @@ describe('schedule is the single source for every role', () => {
     expect(getVisit('u1')!.note).toBe('moved for storm');
     expect(getVisit('l1')!.note).toBeUndefined();
     setStorm(false);
-    expect(getVisit('u1')!.date).toEqual({ m: 11, d: 30 });
+    expect(getVisit('u1')!.date).toEqual(shiftV({ m: 11, d: 30 }));
     expect(getVisit('u1')!.note).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
+import { TODAY_DAY, TODAY_MONTH } from './today';
 import { createStore } from './createStore';
 import { currentHouseholdId, getAccount } from './session';
 import { logEvent } from './timeline';
-import { questEvent } from './quests';
 import { clockStore, useClock } from './clockStore';
 import { householdOfPet, logDose, medsOf, petName, recordWeight, TODAY_ISO, unlogDose, weightsOf } from './petRecords';
 import { ACCOUNTS } from './accounts';
@@ -66,7 +66,7 @@ const TEXT: Record<Kind, (e: Entry) => string> = {
 };
 export const entryText = (e: Entry) => TEXT[e.kind](e);
 
-export type NewEntry = { petId: string; kind: Kind; at?: number; by?: string; status?: 'done' | 'skipped'; reason?: string; detail?: Detail; day?: string; /** answer this routine slot instead of the nearest free one */ slot?: string };
+export type NewEntry = { petId: string; kind: Kind; at?: number; by?: string; status?: 'done' | 'skipped'; reason?: string; detail?: Detail; day?: string; /** answer this routine slot instead of the nearest free one */ slot?: string; /** where it was logged from, e.g. "Notification" */ via?: string };
 /** Logs one thing that happened. The time defaults to now and the person to whoever is signed in. */
 export function addEntry(n: NewEntry): Entry {
   const day = n.day ?? TODAY_ISO;
@@ -74,12 +74,11 @@ export function addEntry(n: NewEntry): Entry {
   const by = n.by ?? actorName();
   const st = careLogStore.get();
   const slot = n.slot ?? (SLOTTED.includes(n.kind) ? pickSlot(routineOf(n.petId, st), n.kind, st.entries.filter((e) => e.petId === n.petId && e.day === day), at) : undefined);
-  const e: Entry = { id: `e-${st.seq}`, petId: n.petId, kind: n.kind, day, slot, at, by, status: n.status ?? 'done', reason: n.reason, detail: n.detail ?? {}, history: [{ at: nowMinutes(), by, what: 'Logged' }] };
+  const e: Entry = { id: `e-${st.seq}`, petId: n.petId, kind: n.kind, day, slot, at, by, status: n.status ?? 'done', reason: n.reason, detail: n.detail ?? {}, via: n.via, history: [{ at: nowMinutes(), by, what: 'Logged' }] };
   careLogStore.set((s) => ({ entries: [...s.entries, e], seq: s.seq + 1 }));
   if (day === TODAY_ISO) {
     const household = householdOfPet(n.petId) ?? currentHouseholdId();
     logEvent({ household, petId: n.petId, actor: by, kind: e.kind === 'med' ? 'health' : 'care', text: `${petName(n.petId)}: ${entryText(e)}.` });
-    if (e.kind === 'play' && e.status === 'done') questEvent('play', 1);
   }
   return e;
 }
@@ -134,7 +133,7 @@ export function restoreEntry(id: string, by = actorName()): Entry | undefined {
 /* ------------------------------------------------ medicine (from the vet's record only) ------------------------------------------------ */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Medicines due today from the vet's schedule: "Daily…", or a "next Sun, Nov 29" date that is today or earlier. */
-export function medDueToday(schedule: string, today = { m: 11, d: 27 }): boolean {
+export function medDueToday(schedule: string, today = { m: TODAY_MONTH, d: TODAY_DAY }): boolean {
   if (/^daily/i.test(schedule)) return true;
   const x = /next\s+\w+,\s+(\w{3})\s+(\d{1,2})/i.exec(schedule);
   if (!x) return false;
@@ -149,12 +148,12 @@ export const medEntryToday = (petId: string, medId: string): Entry | undefined =
   careLogStore.get().entries.find((e) => !e.deleted && e.petId === petId && e.kind === 'med' && e.day === TODAY_ISO && e.detail.medId === medId);
 
 /** The owner gives (or misses) a medicine that is on the vet's schedule. Returns the entry, or undefined when it is unknown or already logged today. */
-export function logMedicine(medId: string, petId: string, o: { status?: 'done' | 'skipped'; at?: number; by?: string; reason?: string } = {}): Entry | undefined {
+export function logMedicine(medId: string, petId: string, o: { status?: 'done' | 'skipped'; at?: number; by?: string; reason?: string; via?: string } = {}): Entry | undefined {
   const m = medsOf(petId).find((x) => x.id === medId);
   if (!m || medEntryToday(petId, medId)) return undefined;
   const status = o.status ?? 'done';
-  if (status === 'done') { logDose(medId); questEvent('medicine', 1); }
-  return addEntry({ petId, kind: 'med', status, at: o.at, by: o.by, reason: status === 'skipped' ? o.reason ?? 'Missed' : undefined, detail: { medId } });
+  if (status === 'done') { logDose(medId); }
+  return addEntry({ petId, kind: 'med', status, at: o.at, by: o.by, reason: status === 'skipped' ? o.reason ?? 'Missed' : undefined, detail: { medId }, via: o.via });
 }
 
 /** The owner weighs their pet at home. Stored with the vet's weight history, labeled with who entered it. */

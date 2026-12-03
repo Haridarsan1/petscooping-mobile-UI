@@ -1,3 +1,4 @@
+import { TODAY_ISO } from './today';
 import { addDays, Change, Detail, Entry, Kind, Routine, slotsOf } from './careCore';
 
 /**
@@ -5,30 +6,19 @@ import { addDays, Change, Detail, Entry, Kind, Routine, slotsOf } from './careCo
  * members, written so the demo day shows every state (done, late, skipped, not logged) and one pattern for the care team.
  * Generated from a fixed formula, so every run and every reset gives the same days. Demo only.
  */
-export const SEED_TODAY = '2026-11-27';
+export const SEED_TODAY = TODAY_ISO;
 
 const set = (by: string, extra: Partial<Routine>): Routine => ({ graceMin: 60, setBy: by, setAt: 9 * 60, history: [{ at: 9 * 60, by, what: 'Set up the routine' }], ...extra });
 
+/**
+ * The default routine is small on purpose: meals only (medicine comes from the vet's record, not from here).
+ * Walks, water, potty, litter, treats and grooming are opt-in ("Add more to track"), so a day shows a handful of
+ * things, not a chore list.
+ */
 export const seedRoutines = (): Record<string, Routine> => ({
-  bella: set('Maya', {
-    feed: { food: 'Puppy kibble', amount: 0.75, unit: 'cups', times: ['07:00', '12:30', '18:00'] },
-    water: { times: ['07:00', '15:00'] },
-    walk: { times: ['08:00', '17:30'], goalMin: 20 },
-    potty: { times: ['07:15', '12:45', '18:15'] },
-    treats: { limit: 5 },
-    groom: { brush: 3 },
-  }),
-  milo: set('Maya', {
-    feed: { food: 'Wet and dry cat food', amount: 0.5, unit: 'cans', times: ['07:00', '18:00'] },
-    water: { times: ['07:00'] },
-    litter: { times: ['08:00', '19:00'] },
-    groom: { brush: 2 },
-  }),
-  pepper: set('Ruth', {
-    feed: { food: 'Senior kibble', amount: 1, unit: 'cups', times: ['07:30', '17:30'] },
-    water: { times: ['07:30'] },
-    walk: { times: ['09:00'], goalMin: 15 },
-  }),
+  bella: set('Maya', { feed: { food: 'Puppy kibble', amount: 0.75, unit: 'cups', times: ['07:00', '12:30', '18:00'] } }),
+  milo: set('Maya', { feed: { food: 'Wet and dry cat food', amount: 0.5, unit: 'cans', times: ['07:00', '18:00'] } }),
+  pepper: set('Ruth', { feed: { food: 'Senior kibble', amount: 1, unit: 'cups', times: ['07:30', '17:30'] } }),
 });
 
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
@@ -69,7 +59,7 @@ export function seedEntries(): Entry[] {
   for (const day of [addDays(SEED_TODAY, -2), addDays(SEED_TODAY, -1)]) {
     const e = out.find((x) => x.petId === 'pepper' && x.day === day && x.kind === 'water');
     if (e) e.detail = { ...e.detail, drinking: 'more' };
-    else out.push(entry('pepper', 'water', day, 7 * 60 + 40, 'Ruth', { slot: 'water@07:30', detail: { drinking: 'more' } }));
+    else out.push(entry('pepper', 'water', day, 7 * 60 + 40, 'Ruth', { detail: { drinking: 'more' } }));
   }
   // yesterday's medicine, matching the vet's dose record
   out.push(entry('pepper', 'med', addDays(SEED_TODAY, -1), 7 * 60 + 45, 'Ruth', { detail: { medId: 'm-pepper-joint' } }));
@@ -78,17 +68,8 @@ export function seedEntries(): Entry[] {
   const T = SEED_TODAY;
   out.push(
     entry('bella', 'feed', T, 7 * 60 + 42, 'Alex', { slot: 'feed@07:00', detail: { eaten: 'all' } }),
-    entry('bella', 'water', T, 7 * 60 + 50, 'Maya', { slot: 'water@07:00' }),
-    entry('bella', 'walk', T, 8 * 60 + 20, 'Alex', { slot: 'walk@08:00', status: 'skipped', reason: 'Rain' }),
-    // Bella's 7:15 potty is left unlogged: its window has passed, so it reads "late"
     entry('milo', 'feed', T, 8 * 60 + 20, 'Maya', { slot: 'feed@07:00', detail: { eaten: 'some' } }),
-    entry('milo', 'water', T, 7 * 60 + 10, 'Alex', { slot: 'water@07:00' }),
-    entry('milo', 'litter', T, 7 * 60 + 55, 'Alex', { slot: 'litter@08:00', detail: { litter: 'normal' } }),
     entry('pepper', 'feed', T, 7 * 60 + 35, 'Ruth', { slot: 'feed@07:30', detail: { eaten: 'all' } }),
-    entry('pepper', 'water', T, 7 * 60 + 36, 'Ruth', { slot: 'water@07:30' }),
   );
-  // a brush two days ago for Milo and Bella's last grooming, so interval items are honest
-  out.push(entry('milo', 'groom', addDays(T, -1), 20 * 60, 'Maya', { detail: { did: ['brush'] } }));
-  out.push(entry('bella', 'groom', addDays(T, -3), 19 * 60, 'Alex', { detail: { did: ['brush'] } }));
   return out;
 }

@@ -5,6 +5,7 @@ import { AdminShell } from '../../../src/components/AdminShell';
 import { BackButton } from '../../../src/components/BackButton';
 import { DemoTag, KV, LinkRow, Panel, Pill, checkTone } from '../../../src/components/admin/kit';
 import { Text } from '../../../src/components/ScaledText';
+import { daysFromToday } from '../../../src/data/today';
 import { TODAY, dateLabel, routeFor, serviceName, useSchedule, visitsForPro } from '../../../src/data/schedule';
 import { staffById } from '../../../src/data/staff';
 import { colors, fonts, type } from '../../../src/theme';
@@ -25,7 +26,7 @@ export default function AdminStaffDetail() {
     );
   }
   const today = routeFor(st.id, TODAY, visits);
-  const upcoming = visitsForPro(st.id, visits).filter((v) => !(v.date.m === 11 && v.date.d <= 27) && v.status !== 'done').slice(0, 8);
+  const upcoming = visitsForPro(st.id, visits).filter((v) => daysFromToday(v.date) > 0 && v.status !== 'done').slice(0, 8);
   return (
     <AdminShell active="staff">
       <BackButton label="Back to staff" fallback="/admin/staff" />

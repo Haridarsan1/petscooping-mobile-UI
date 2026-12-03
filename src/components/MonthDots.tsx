@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from './ScaledText';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { colors, fonts } from '../theme';
+import { TODAY_MONTH, TODAY_YEAR } from '../data/today';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -21,7 +22,7 @@ type Props = {
 };
 
 /** Mini month calendar with colored dots under the days that have a visit. */
-export function MonthDots({ year = 2026, month = 12, marks, today, animateKey }: Props) {
+export function MonthDots({ year = TODAY_YEAR, month = TODAY_MONTH, marks, today, animateKey }: Props) {
   const first = new Date(year, month - 1, 1).getDay();
   const count = new Date(year, month, 0).getDate();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)];

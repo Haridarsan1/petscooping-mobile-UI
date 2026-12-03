@@ -1,3 +1,4 @@
+import { deepShift } from './today';
 import { TODAY_ISO, daysUntil, profileOf, symptomsOf, vaccineStatus, vaccinesOf, weightsOf, ItemStatus, fmtDate, medsOf, docsOf, statusOf } from './petRecords';
 
 /**
@@ -12,11 +13,11 @@ export const SPOT_LABEL: Record<Spot, string> = { ears: 'Ears', eyes: 'Eyes', te
 export type SpotStatus = 'ok' | 'watch' | 'none';
 
 /** Seed vet checks (demo): who looked, and when. */
-export const SPOT_CHECKS: Record<string, Partial<Record<Spot, { on: string; by: string }>>> = {
+export const SPOT_CHECKS: Record<string, Partial<Record<Spot, { on: string; by: string }>>> = deepShift({
   bella: { ears: { on: '2026-11-02', by: 'Vet V-03' }, teeth: { on: '2026-11-02', by: 'Vet V-03' }, eyes: { on: '2026-11-02', by: 'Vet V-03' } },
   milo: { ears: { on: '2026-10-15', by: 'Vet V-03' }, teeth: { on: '2026-10-15', by: 'Vet V-03' } },
   pepper: { teeth: { on: '2026-11-10', by: 'Vet V-03' }, paws: { on: '2026-11-10', by: 'Vet V-03' } },
-};
+});
 /** The symptom-log kinds the owner can pick that point at a spot on the body. */
 export const SYMPTOM_SPOT: Record<string, Spot> = { Itching: 'coat', Limping: 'paws' };
 const RECENT_DAYS = 7;

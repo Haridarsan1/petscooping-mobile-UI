@@ -6,12 +6,13 @@ import { STAFF, StaffId, canPerform, staffLabel } from './staff';
 import { logEvent } from './timeline';
 import type { UpcomingVisit } from './types';
 import { SERVICES } from './servicesContent';
+import { TODAY_ISO, TODAY_MONTH, TODAY_YEAR, addIsoDays, daysBetweenIso, dowOfIso, isoOfV, monthName, shiftV, weekFromToday, yearOfV } from './today';
 import type { BookableServiceId } from '../pricing/services';
 
 /**
  * The schedule: ONE list of visits for every role. The admin calendar, each Care Pro's route, trainer and
  * vet days, the dispatch board and the customer's visit list all read it, so a reassignment changes all of
- * them at once. Demo data. "Today" is Friday, Nov 27, 2026.
+ * them at once. Demo data. "Today" is the real current date; the seed is authored around Fri, Nov 27 and shifted onto it (today.ts).
  */
 export type VisitStatus = 'scheduled' | 'soon' | 'onway' | 'arrived' | 'done';
 export type VDate = { m: number; d: number };
@@ -37,23 +38,22 @@ export type OpsVisit = {
   note?: string;
 };
 
-export const TODAY: VDate = { m: 11, d: 27 };
-export const WEEK_DATES: VDate[] = [27, 28, 29, 30].map((d) => ({ m: 11, d })).concat([1, 2, 3].map((d) => ({ m: 12, d })));
-const MONTH = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const dowOf = (v: VDate) => DOW[new Date(2026, v.m - 1, v.d).getDay()];
-export const dateLabel = (v: VDate) => `${dowOf(v)}, ${MONTH[v.m]} ${v.d}`;
+export const TODAY: VDate = { m: TODAY_MONTH, d: Number(TODAY_ISO.slice(8, 10)) };
+/** Today and the six days after it. */
+export const WEEK_DATES: VDate[] = weekFromToday(7);
+export const dowOf = (v: VDate) => dowOfIso(isoOfV(v));
+export const dateLabel = (v: VDate) => `${dowOf(v)}, ${monthName(v.m)} ${v.d}`;
 export const sameDate = (a: VDate, b: VDate) => a.m === b.m && a.d === b.d;
-const ord = (v: VDate) => v.m * 100 + v.d;
+const ord = (v: VDate) => daysBetweenIso(TODAY_ISO, isoOfV(v));
 export const isToday = (v: VDate) => sameDate(v, TODAY);
-export const isPast = (v: VDate) => ord(v) < ord(TODAY);
+export const isPast = (v: VDate) => ord(v) < 0;
 export const minutesOf = (time: string) => {
   const [h, m] = time.split(':').map(Number);
   return (h < 7 ? h + 12 : h) * 60 + m;
 };
 
 const V = (o: Omit<OpsVisit, 'status' | 'window'> & Partial<Pick<OpsVisit, 'status' | 'window'>>): OpsVisit => ({ status: 'scheduled', window: o.time, ...o });
-const D = (m: number, d: number): VDate => ({ m, d });
+const D = (m: number, d: number): VDate => shiftV({ m, d });
 
 export function seedVisits(): OpsVisit[] {
   return [

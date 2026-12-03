@@ -93,9 +93,9 @@ describe('directions', () => {
 
 describe('reorderStop', () => {
   it('swaps the times of neighbouring upcoming stops and refuses at the ends', () => {
-    const { reorderStop, resetSchedule, routeFor, scheduleStore } = require('./schedule');
+    const { reorderStop, resetSchedule, routeFor, scheduleStore, isToday } = require('./schedule');
     resetSchedule();
-    const pro = scheduleStore.get().visits.find((v: { date: { d: number; m: number }; status: string }) => v.date.d === 27 && v.date.m === 11 && v.status !== 'done');
+    const pro = scheduleStore.get().visits.find((v: { date: { d: number; m: number }; status: string }) => isToday(v.date) && v.status !== 'done');
     const route = routeFor(pro.proId).filter((v: { status: string }) => v.status !== 'done');
     if (route.length < 2) return;
     const [a, b] = route;

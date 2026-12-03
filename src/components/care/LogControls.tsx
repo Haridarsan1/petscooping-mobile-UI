@@ -1,3 +1,4 @@
+import { TimePick } from './TimePick';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
@@ -42,7 +43,7 @@ export function WhenRow({ at, onChange, max }: { at: number; onChange: (m: numbe
   const t = useT();
   return (
     <View style={{ alignItems: 'center', gap: 2 }}>
-      <Stepper label="Time" value={fmtMin(at)} minusLabel="5 minutes earlier" plusLabel="5 minutes later" onMinus={() => onChange(Math.max(0, at - 5))} onPlus={() => onChange(Math.min(max, at + 5))} plusOff={at >= max} />
+      <TimePick label={t('Time')} minutes={at} max={max} onChange={onChange} />
       {at !== max ? <Pressable accessibilityRole="button" accessibilityLabel={t('Set the time to now')} onPress={() => onChange(max)} style={styles.nowBtn}><Text style={styles.nowTxt}>{t('Now')}</Text></Pressable> : null}
     </View>
   );

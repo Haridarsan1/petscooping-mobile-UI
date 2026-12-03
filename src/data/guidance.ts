@@ -1,3 +1,4 @@
+import { TODAY_MONTH } from './today';
 /**
  * General guidance content. PLACEHOLDER for review by a vet advisor: it is general information, never advice
  * about a particular animal. Every block offers "Message the care team" or "Contact your vet". Due dates and
@@ -56,7 +57,7 @@ export const SEASONAL: SeasonalTip[] = [
   { tag: 'Holiday', title: 'Decorations and guests', body: 'Tinsel, lights and open doors need a second look. Give shy pets a quiet room.' },
 ];
 export const seasonalTip = (month0: number): SeasonalTip => SEASONAL[((month0 % 12) + 12) % 12];
-export const DEMO_MONTH0 = 10; // November (demo day is Nov 27)
+export const DEMO_MONTH0 = TODAY_MONTH - 1; // the real month, 0-based
 
 export type CallLevel = 'emergency' | 'vet' | 'log';
 export const WHEN_TO_CALL: { level: CallLevel; title: string; examples: string[]; action: string }[] = [

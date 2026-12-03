@@ -1,3 +1,4 @@
+import { monthsSince } from '../../../src/data/petUtils';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
@@ -6,11 +7,12 @@ import { BackButton } from '../../../src/components/BackButton';
 import { Button } from '../../../src/components/Button';
 import { Chip } from '../../../src/components/Chip';
 import { Stepper } from '../../../src/components/care/LogControls';
+import { TimePick } from '../../../src/components/care/TimePick';
 import { Illustration, IllustrationName } from '../../../src/components/illustrations';
 import { ScreenSkeleton } from '../../../src/components/ScreenSkeleton';
 import { api } from '../../../src/data/api';
 import { isFarewell } from '../../../src/data/appState';
-import { FOOD_UNITS, FoodUnit, fmtTime, RoutineInput, routineOf, routineSource, actorName, setRoutine, toHHMM, toMin } from '../../../src/data/careLog';
+import { FOOD_UNITS, FoodUnit, fmtTime, RoutineInput, routineOf, routineSource, actorName, setRoutine, toHHMM, } from '../../../src/data/careLog';
 import { useT } from '../../../src/data/i18n';
 import { birthdayOf } from '../../../src/data/petForm';
 import { PetProfile } from '../../../src/data/types';
@@ -20,9 +22,9 @@ import { pushToast } from '../../../src/data/ui';
 import { back, useTopPad } from '../../../src/nav';
 import { colors, fonts, type } from '../../../src/theme';
 
-type Step = 'meals' | 'water' | 'walks' | 'potty' | 'litter' | 'treats' | 'grooming' | 'review';
-const ART: Record<Step, IllustrationName> = { meals: 'bowl', water: 'water', walks: 'leash', potty: 'yard', litter: 'litterBox', treats: 'treat', grooming: 'brush', review: 'shield' };
-const TITLE: Record<Step, string> = { meals: 'Meals', water: 'Water bowl', walks: 'Walks', potty: 'Potty breaks', litter: 'Litter checks', treats: 'Treats', grooming: 'Grooming', review: 'Your routine' };
+type Step = 'meals' | 'more' | 'water' | 'walks' | 'potty' | 'litter' | 'treats' | 'grooming' | 'review';
+const ART: Record<Step, IllustrationName> = { meals: 'bowl', more: 'shield', water: 'water', walks: 'leash', potty: 'yard', litter: 'litterBox', treats: 'treat', grooming: 'brush', review: 'shield' };
+const TITLE: Record<Step, string> = { meals: 'Meals', more: 'Add more to track', water: 'Water bowl', walks: 'Walks', potty: 'Potty breaks', litter: 'Litter checks', treats: 'Treats', grooming: 'Grooming', review: 'Your routine' };
 
 /** Guided routine setup for one pet: one picture and one question per screen. Nothing is filled in for you; skip what you do not track. */
 export default function RoutineSetup() {
@@ -43,7 +45,7 @@ function TimesField({ times, onChange }: { times: string[]; onChange: (t: string
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
         {times.map((x) => <Chip key={x} label={`${fmtTime(x)} ✕`} selected onPress={() => onChange(times.filter((y) => y !== x))} />)}
       </View>
-      <Stepper label="Time" value={fmtTime(toHHMM(draft))} minusLabel="15 minutes earlier" plusLabel="15 minutes later" onMinus={() => setDraft((d) => Math.max(0, d - 15))} onPlus={() => setDraft((d) => Math.min(1425, d + 15))} />
+      <TimePick label={t('Time')} minutes={draft} onChange={setDraft} />
       <Button label={t('Add time')} variant="light" height={48} onPress={add} />
     </View>
   );
@@ -55,8 +57,12 @@ function Setup({ profile }: { profile: PetProfile }) {
   const top = useTopPad();
   const prev = routineOf(pet.id);
   const b = birthdayOf(pet);
-  const puppy = pet.species === 'dog' && (2026 - b.year) * 12 + (11 - b.month) < 12;
-  const steps: Step[] = ['meals', 'water', ...(pet.species === 'dog' ? ['walks' as Step] : []), ...(puppy ? ['potty' as Step] : []), ...(pet.species === 'cat' ? ['litter' as Step] : []), 'treats', 'grooming', 'review'];
+  const puppy = pet.species === 'dog' && monthsSince(b.year, b.month) < 12;
+  type Extra = Exclude<Step, 'meals' | 'more' | 'review'>;
+  const offered: Extra[] = ['water', ...(pet.species === 'dog' ? ['walks' as Extra] : []), ...(puppy ? ['potty' as Extra] : []), ...(pet.species === 'cat' ? ['litter' as Extra] : []), 'treats', 'grooming'];
+  // Meals and the vet's medicines are the default. Everything else is opt-in; already-tracked extras start switched on.
+  const [extras, setExtras] = useState<Extra[]>(() => offered.filter((e) => e === 'water' ? !!prev?.water : e === 'walks' ? !!prev?.walk : e === 'potty' ? !!prev?.potty : e === 'litter' ? !!prev?.litter : e === 'treats' ? !!prev?.treats : !!prev?.groom));
+  const steps: Step[] = ['meals', 'more', ...offered.filter((e) => extras.includes(e)), 'review'];
   const [i, setI] = useState(0);
   const step = steps[i];
   const [food, setFood] = useState(prev?.feed?.food ?? '');
@@ -64,7 +70,6 @@ function Setup({ profile }: { profile: PetProfile }) {
   const [unit, setUnit] = useState<FoodUnit>(prev?.feed?.unit ?? 'cups');
   const [meals, setMeals] = useState<string[]>(prev?.feed?.times ?? []);
   const [water, setWater] = useState<string[]>(prev?.water?.times ?? []);
-  const [walkOn, setWalkOn] = useState(!!prev?.walk);
   const [walks, setWalks] = useState<string[]>(prev?.walk?.times ?? []);
   const [goal, setGoal] = useState<number | null>(prev?.walk?.goalMin ?? null);
   const [potty, setPotty] = useState<string[]>(prev?.potty?.times ?? []);
@@ -79,12 +84,12 @@ function Setup({ profile }: { profile: PetProfile }) {
   const mealsStarted = food.trim().length > 0 || amount !== null || meals.length > 0;
   const draft = (): RoutineInput => ({
     feed: mealsOk ? { food: food.trim(), amount: amount as number, unit, times: meals } : undefined,
-    water: water.length ? { times: water } : undefined,
-    walk: pet.species === 'dog' && walkOn ? { times: walks, goalMin: goal ?? undefined } : undefined,
-    potty: potty.length ? { times: potty } : undefined,
-    litter: litter.length ? { times: litter } : undefined,
-    treats: limit ? { limit } : undefined,
-    groom: brush || nails || bath ? { brush: brush ?? undefined, nails: nails ?? undefined, bath: bath ?? undefined } : undefined,
+    water: extras.includes('water') && water.length ? { times: water } : undefined,
+    walk: pet.species === 'dog' && extras.includes('walks') ? { times: walks, goalMin: goal ?? undefined } : undefined,
+    potty: extras.includes('potty') && potty.length ? { times: potty } : undefined,
+    litter: extras.includes('litter') && litter.length ? { times: litter } : undefined,
+    treats: extras.includes('treats') && limit ? { limit } : undefined,
+    groom: extras.includes('grooming') && (brush || nails || bath) ? { brush: brush ?? undefined, nails: nails ?? undefined, bath: bath ?? undefined } : undefined,
   });
   const next = () => {
     if (step === 'meals' && mealsStarted && !mealsOk) { setTried(true); return; }
@@ -128,10 +133,13 @@ function Setup({ profile }: { profile: PetProfile }) {
           </>
         ) : null}
         {step === 'water' ? (<><Text style={styles.hint}>{t('Optional. When do you refill the bowl?')}</Text><TimesField times={water} onChange={setWater} /></>) : null}
-        {step === 'walks' ? (
+        {step === 'walks' ? (<><TimesField times={walks} onChange={setWalks} />{num('Goal', goal, setGoal, 5, 'min', 240)}<Text style={styles.hint}>{t('Goal is optional.')}</Text></>) : null}
+        {step === 'more' ? (
           <>
-            <View style={{ flexDirection: 'row', gap: 8 }}><Chip label={t('Track walks')} selected={walkOn} onPress={() => setWalkOn(true)} /><Chip label={t('Skip')} selected={!walkOn} onPress={() => setWalkOn(false)} /></View>
-            {walkOn ? <><TimesField times={walks} onChange={setWalks} />{num('Goal', goal, setGoal, 5, 'min', 240)}<Text style={styles.hint}>{t('Goal is optional.')}</Text></> : null}
+            <Text style={styles.hint}>{t('Meals and your vet’s medicines are tracked by default. Add anything else you want to log.')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+              {offered.map((e) => <Chip key={e} label={t(TITLE[e])} selected={extras.includes(e)} onPress={() => setExtras((x) => (x.includes(e) ? x.filter((y) => y !== e) : [...x, e]))} />)}
+            </View>
           </>
         ) : null}
         {step === 'potty' ? (<><Text style={styles.hint}>{t('Optional. Set the potty break times.')}</Text><TimesField times={potty} onChange={setPotty} /></>) : null}
@@ -148,7 +156,7 @@ function Setup({ profile }: { profile: PetProfile }) {
       </ScrollView>
       <View style={styles.footer}>
         {i > 0 ? <Button label={t('Back')} variant="light" height={52} flex onPress={() => setI((n) => n - 1)} /> : null}
-        {step === 'review' ? <Button label={t('Save routine')} variant="green" height={52} flex onPress={save} /> : <Button label={step === 'meals' || step === 'walks' || step === 'treats' || step === 'grooming' || step === 'water' || step === 'potty' || step === 'litter' ? t('Next') : t('Next')} variant="primary" height={52} flex onPress={next} />}
+        {step === 'review' ? <Button label={t('Save routine')} variant="green" height={52} flex onPress={save} /> : <Button label={t('Next')} variant="primary" height={52} flex onPress={next} />}
       </View>
     </KeyboardAvoidingView>
   );

@@ -1,3 +1,4 @@
+import { shiftText } from './today';
 import type { Permission } from './accounts';
 import { colors } from '../theme';
 /** Demonstration admin data. Staff appear as IDs only; no invented names or credentials. */
@@ -23,7 +24,7 @@ export const KPIS = [
 
 export const ISSUES_QUEUE = [
   { title: 'Gate open on arrival', body: 'Nguyen · reported 9:12 AM · Scout safe inside', foot: 'Coordinator calling owner', urgent: true },
-  { title: 'Reschedule request', body: 'Patel · grooming moved to Dec 4', foot: '', urgent: false },
+  { title: 'Reschedule request', body: shiftText('Patel · grooming moved to Dec 4'), foot: '', urgent: false },
   { title: 'Low rating follow-up', body: 'Chen · 3 of 5 · litter care', foot: '', urgent: false },
 ];
 

@@ -7,8 +7,8 @@ import { colors } from '../theme';
  */
 export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin';
 export type AppKind = 'customer' | 'pro' | 'admin';
-export type HouseholdId = 'rivera' | 'lee';
-export type AccountId = 'maya' | 'alex' | 'ruth' | 'pro-a07' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin';
+export type HouseholdId = 'rivera' | 'lee' | 'carter';
+export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin';
 
 export type Permission =
   // customers
@@ -79,6 +79,11 @@ export const ACCOUNTS: Account[] = [
     email: 'ruth@example.com', avatar: { kind: 'pet', image: 'pepper' }, householdId: 'lee', home: '/', permissions: CUSTOMER_OWNER,
   },
   {
+    id: 'sam', role: 'owner', app: 'customer', group: 'Customers', name: 'Sam Carter', firstName: 'Sam', roleLabel: 'New owner',
+    blurb: 'Carter household: Juno, a new puppy. Nothing set up yet, so you see the empty first week: first visit pending, a 3-step checklist and friendly empty states.',
+    email: 'sam@example.com', avatar: { kind: 'initials', text: 'SC', bg: colors.goldTint, fg: colors.goldDark }, householdId: 'carter', home: '/', permissions: CUSTOMER_OWNER,
+  },
+  {
     id: 'pro-a07', role: 'pro', app: 'pro', group: 'Care team', name: 'Pro A-07', firstName: 'Pro A-07', roleLabel: 'Care Pro',
     blurb: 'Today’s route: check in, unlock gate notes, photo checklist and complete visits.',
     avatar: { kind: 'initials', text: 'A7', bg: colors.pinkTint, fg: colors.coralPressed }, home: '/pro', permissions: ['route.view', 'visit.complete'],
@@ -111,9 +116,9 @@ export const ACCOUNT_GROUPS: AccountGroup[] = ['Customers', 'Care team', 'PawKee
 export const accountById = (id: string | null | undefined): Account | null => ACCOUNTS.find((a) => a.id === id) ?? null;
 
 /** Pets by household, so staff and admin screens can show pet and household names. */
-export const HOUSEHOLD_LABEL: Record<HouseholdId, string> = { rivera: 'Rivera household', lee: 'Lee household' };
-export const HOUSEHOLD_PETS: Record<HouseholdId, string[]> = { rivera: ['bella', 'milo'], lee: ['pepper'] };
+export const HOUSEHOLD_LABEL: Record<HouseholdId, string> = { rivera: 'Rivera household', lee: 'Lee household', carter: 'Carter household' };
+export const HOUSEHOLD_PETS: Record<HouseholdId, string[]> = { rivera: ['bella', 'milo'], lee: ['pepper'], carter: ['juno'] };
 
 /** First name of each household's account owner, for "Ask Maya, the account owner". */
-export const HOUSEHOLD_OWNER: Record<HouseholdId, string> = { rivera: 'Maya', lee: 'Ruth' };
+export const HOUSEHOLD_OWNER: Record<HouseholdId, string> = { rivera: 'Maya', lee: 'Ruth', carter: 'Sam' };
 export const askOwner = (h: HouseholdId) => `Ask ${HOUSEHOLD_OWNER[h]}, the account owner`;

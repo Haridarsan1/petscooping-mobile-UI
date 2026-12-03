@@ -1,7 +1,8 @@
+import { TODAY_MONTH, TODAY_YEAR } from './today';
 import type { LifeStage, Species } from './types';
 
-/** Demo "today" so ages are stable in screenshots and tests (matches the design's Nov 2026). */
-export const DEMO_TODAY = { year: 2026, month: 11 };
+/** The real current month, so ages match the calendar. */
+export const DEMO_TODAY = { year: TODAY_YEAR, month: TODAY_MONTH };
 
 export function monthsSince(year: number, month: number, today = DEMO_TODAY): number {
   return Math.max(0, (today.year - year) * 12 + (today.month - month));

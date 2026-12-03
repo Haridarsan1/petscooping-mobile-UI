@@ -10,6 +10,7 @@ import { proStore } from '../../src/data/proStore';
 import { reportFigures } from '../../src/data/reports';
 import { useSchedule } from '../../src/data/schedule';
 import { colors, fonts, type } from '../../src/theme';
+import { WEEK_RANGE } from '../../src/data/today';
 
 const Stat = ({ label, value, note }: { label: string; value: string; note: string }) => (
   <View style={{ flexGrow: 1, flexBasis: 200, backgroundColor: colors.card, borderRadius: 22, padding: 16, gap: 2 }}>
@@ -38,7 +39,7 @@ export default function AdminReports() {
         Computed from the demo schedule and stores where possible, so they move when visits are completed or reassigned. Not real business figures.
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-        <Stat label="Visits this week" value={String(r.visitsThisWeek)} note="Nov 27 – Dec 3" />
+        <Stat label="Visits this week" value={String(r.visitsThisWeek)} note={WEEK_RANGE} />
         <Stat label="Completion rate today" value={`${r.completionRate}%`} note={`${r.todayDone} of ${r.todayTotal} visits`} />
         <Stat label="Average rating" value={`${r.avgRating} / 5`} note="Weighted by weekly visits" />
         <Stat label="Lesson completions" value={String(r.lessonsTotal)} note="This week" />

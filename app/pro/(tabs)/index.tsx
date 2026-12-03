@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScreenSkeleton } from '../../../src/components/ScreenSkeleton';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../../src/components/motion/AnimatedPressable';
 import { Text } from '../../../src/components/ScaledText';
 import Animated, { FadeInDown, useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
@@ -29,6 +29,7 @@ import { useReduceMotion } from '../../../src/theme/useReduceMotion';
 import { Badge } from '../../../src/components/Badge';
 import { EmptyState } from '../../../src/components/EmptyState';
 import { useScreenState } from '../../../src/data/demoState';
+import { TODAY_LABEL } from '../../../src/data/today';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PINS: [number, number][] = [[30, 40], [80, 92], [200, 66], [290, 40], [330, 92]];
@@ -73,7 +74,7 @@ function StaffToday() {
               <Text style={{ fontFamily: fonts.heading, fontSize: 15, color: colors.onFill }}>PawKeep</Text>
               <View style={styles.pro}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.onFill }}>PRO</Text></View>
             </View>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Fri, Nov 27</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{TODAY_LABEL}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <View style={{ backgroundColor: colors.card, borderRadius: 999 }}>

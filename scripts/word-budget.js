@@ -17,7 +17,7 @@ const CHROME = process.env.PUPPETEER_CHROME || '/Applications/Google Chrome.app/
 const arg = (n, d) => ((process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=')) || d;
 const BUDGET = Number(arg('budget', 40));
 const ROUTES = [
-  ['maya', '/'], ['maya', '/care'], ['maya', '/care/lesson/sit'], ['maya', '/health'], ['maya', '/pets'], ['maya', '/pets/bella'],
+  ['maya', '/'], ['maya', '/care'], ['maya', '/care/lesson/sit'], ['maya', '/health'], ['maya', '/account'], ['maya', '/pets/bella'], ['sam', '/'], ['sam', '/account'],
   ['maya', '/passport'], ['maya', '/visits'], ['maya', '/visits/v_001'], ['maya', '/services'], ['maya', '/care/do/feed?pet=bella'],
   ['maya', '/care/do/walk?pet=bella'], ['maya', '/care/do/play?pet=bella'], ['maya', '/care/do/weight?pet=bella'],
   ['maya', '/care/do/water?pet=bella'], ['maya', '/care/do/potty?pet=bella'], ['maya', '/care/do/litter?pet=milo'], ['maya', '/care/do/brush?pet=bella'], ['maya', '/pets/bella/routine'], ['maya', '/care/history?pet=bella'], ['maya', '/care/share?pet=bella'],

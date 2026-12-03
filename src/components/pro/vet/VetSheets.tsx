@@ -1,3 +1,4 @@
+import { addIsoDays } from '../../../data/today';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { BottomSheet } from '../../BottomSheet';
@@ -71,7 +72,7 @@ export function AddMedSheet({ petId, petName, visible, onClose }: P) {
   const [name, setName] = useState('');
   const [dose, setDose] = useState('');
   const [sched, setSched] = useState('');
-  const [refill, setRefill] = useState(plusYear(TODAY_ISO).replace(/^\d{4}/, '2027'));
+  const [refill, setRefill] = useState(plusYear(TODAY_ISO));
   return (
     <BottomSheet visible={visible} onClose={onClose} title={`Add a medication · ${petName}`} snap="full">
       <Field label="Medication" value={name} onChangeText={setName} />
@@ -85,7 +86,7 @@ export function AddMedSheet({ petId, petName, visible, onClose }: P) {
 
 export function FollowUpSheet({ petId, petName, visible, onClose }: P) {
   const [text, setText] = useState('');
-  const [due, setDue] = useState('2026-12-15');
+  const [due, setDue] = useState(addIsoDays(TODAY_ISO, 14));
   return (
     <BottomSheet visible={visible} onClose={onClose} title={`Follow-up task · ${petName}`}>
       <Field label="Task" value={text} onChangeText={setText} multiline placeholder="Recheck weight in two weeks" />

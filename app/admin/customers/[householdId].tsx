@@ -13,7 +13,7 @@ import { chatStore, coordinatorReply } from '../../../src/data/chatStore';
 import { hasFarewellCase, issuesFor, membersFor, planStatus, quoteFor, timelineFor } from '../../../src/data/customerView';
 import { directoryFor } from '../../../src/data/households';
 import { proStore } from '../../../src/data/proStore';
-import { WEEK_DATES, dateLabel, customerVisits, reassign, scheduleStore, serviceName, sameDate } from '../../../src/data/schedule';
+import { WEEK_DATES, isToday, dateLabel, customerVisits, reassign, scheduleStore, serviceName, sameDate } from '../../../src/data/schedule';
 import { profileStore } from '../../../src/data/profileStore';
 import { staffLabel } from '../../../src/data/staff';
 import { timelineStore } from '../../../src/data/timeline';
@@ -106,7 +106,7 @@ export default function AdminCustomer() {
               <View style={{ gap: 8, backgroundColor: colors.surface, borderRadius: 14, padding: 12 }}>
                 <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>Move “{move.title}” to:</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {WEEK_DATES.filter((d) => !sameDate(d, move.date) && !(d.m === 11 && d.d === 27)).map((d) => (
+                  {WEEK_DATES.filter((d) => !sameDate(d, move.date) && !isToday(d)).map((d) => (
                     <Pressable key={`${d.m}-${d.d}`} accessibilityRole="button" accessibilityLabel={`Move to ${dateLabel(d)}`} onPress={() => { const r = reassign(move.id, { date: d, actor: by }); setFlash(r.ok ? `Moved to ${dateLabel(d)}. The household gets one notification.` : r.conflict ?? ''); setPickVisit(null); }} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{dateLabel(d)}</Text>
                     </Pressable>

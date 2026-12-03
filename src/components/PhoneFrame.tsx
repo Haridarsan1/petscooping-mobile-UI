@@ -17,6 +17,8 @@ import { PANEL_WIDTH, PresenterPanel } from './demo/PresenterPanel';
 import { TourOverlay } from './demo/TourOverlay';
 import { ScenarioOverlay } from './demo/ScenarioOverlay';
 
+import { presenterOn } from '../data/presenterMode';
+
 /**
  * On wide web screens the app is centered in a 390x844 rounded phone frame; on phones it fills the screen.
  * Wider than 1000 px a presenter panel sits beside the phone. The admin console (/admin) is a desktop
@@ -49,7 +51,7 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
           <GlobalToast />
           <SwitchTransition />
           <SheetHost />
-          {!framed && !admin ? <DemoMenu edge /> : null}
+          {!framed && !admin && presenterOn() ? <DemoMenu edge /> : null}
         </View>
       </View>
       {panel ? <PresenterPanel /> : null}

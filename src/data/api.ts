@@ -1,6 +1,6 @@
+import { shiftText } from './today';
 import { HouseholdId } from './accounts';
 import { colors } from '../theme';
-import { allQuestsDone } from './quests';
 import { chatStore } from './chatStore';
 import { homeworkFor, isVisitDone, momentsStore, upcomingFor, vaccinesFor } from './moments';
 import { coverageCity } from './coverage';
@@ -31,6 +31,9 @@ import {
   BodyPart,
   CARE_PATHS,
   PASSPORT_STAMPS_LEE,
+  PASSPORT_STAMPS_MILO,
+  PASSPORT_STAMPS_CARTER,
+  RECAP_CARTER,
   RECAP_LEE,
   SENIOR_PATHS,
   CarePath,
@@ -84,6 +87,7 @@ const cloneHousehold = (h: Household): Household => ({ owner: { ...h.owner }, pe
 const households: Record<HouseholdId, Household> = {
   rivera: cloneHousehold(DEMO_HOUSEHOLDS.rivera),
   lee: cloneHousehold(DEMO_HOUSEHOLDS.lee),
+  carter: cloneHousehold(DEMO_HOUSEHOLDS.carter),
 };
 /** The household of the signed-in customer (Rivera when nobody, or staff, is signed in). */
 const mine = () => households[currentHouseholdId()];
@@ -308,7 +312,12 @@ export const api = {
   },
 
   async getCarePaths(): Promise<CarePath[]> {
-    return wait(currentHouseholdId() === 'lee' ? SENIOR_PATHS : CARE_PATHS);
+    const hh = currentHouseholdId();
+    if (hh === 'carter') {
+      // a fresh start: nothing is done yet, so finished lessons show as next and there is no progress to show
+      return wait(CARE_PATHS.map((p) => ({ ...p, lessons: p.lessons.map((l) => ({ ...l, meta: l.meta.split(' · ')[0], state: l.state === 'done' ? 'next' as const : l.state })) })));
+    }
+    return wait(hh === 'lee' ? SENIOR_PATHS : CARE_PATHS);
   },
 
   async getLesson(slug: string): Promise<LessonContent | null> {
@@ -319,11 +328,13 @@ export const api = {
     return wait({ parts: BODY_PARTS, quiz: BODY_QUIZ });
   },
 
-  async getPassport(): Promise<{ stamps: StampDef[]; recap: typeof RECAP }> {
-    const lee = currentHouseholdId() === 'lee';
-    const quest: StampDef = { id: 'quests', title: 'Quest day', date: 'Nov 27', hint: 'Daily quests', earned: allQuestsDone(), color: colors.sky, rot: 4, how: 'Finish all three daily quests in one day. Demo only, no rewards.' };
-    const grads: StampDef[] = HOUSEHOLD_PETS[currentHouseholdId()].flatMap(graduatedFor).map((m, i) => ({ id: `grad-${m.id}`, title: m.title.slice(0, 18), date: 'Nov 27', hint: 'Graduated', earned: true, color: colors.coral, rot: i % 2 ? 5 : -5, how: `Graduated by the trainer: ${m.title}.` }));
-    return wait(lee ? { stamps: [...PASSPORT_STAMPS_LEE, quest, ...grads], recap: RECAP_LEE } : { stamps: [...PASSPORT_STAMPS, quest, ...grads], recap: RECAP });
+  async getPassport(petId?: string): Promise<{ stamps: StampDef[]; recap: typeof RECAP }> {
+    const hh = currentHouseholdId();
+    const lee = hh === 'lee';
+    const grads: StampDef[] = HOUSEHOLD_PETS[currentHouseholdId()].flatMap(graduatedFor).map((m, i) => ({ id: `grad-${m.id}`, title: m.title.slice(0, 18), date: shiftText('Nov 27'), hint: 'Graduated', earned: true, color: colors.coral, rot: i % 2 ? 5 : -5, how: `Graduated by the trainer: ${m.title}.` }));
+    if (hh === 'carter') return wait({ stamps: [...PASSPORT_STAMPS_CARTER, ...grads], recap: RECAP_CARTER });
+    if (petId === 'milo') return wait({ stamps: PASSPORT_STAMPS_MILO, recap: { ...RECAP, petName: 'Milo', visits: 2, visitBreakdown: '2 litter care visits, each with a photo report.', minutes: 0, lessons: 0, topSkill: 'relaxed brush time', newStamps: [{ label: ['FIRST', 'LITTER'], color: colors.coral, rot: -8 }], next: 'Next up: a home wellness exam.' } });
+    return wait(lee ? { stamps: [...PASSPORT_STAMPS_LEE, ...grads], recap: RECAP_LEE } : { stamps: [...PASSPORT_STAMPS, ...grads], recap: RECAP });
   },
 
   /** Property-manager inquiry. The only promise is that the team follows up; no prices or terms are given. */
@@ -343,7 +354,7 @@ export const api = {
     const lee = currentHouseholdId() === 'lee';
     const done = DEMO_WEEK.filter((d) => d.done).length;
     return wait({
-      dateLabel: 'Friday, Nov 27',
+      dateLabel: shiftText('Friday, Nov 27'),
       rings: { learn: base.learn, care: base.care, play: playState[petId] ?? base.play },
       cards: (DEMO_CARDS[petId] ?? []).map((c) => withCompletedVisit(c)),
       week: DEMO_WEEK,
@@ -360,7 +371,8 @@ export const api = {
   },
 
   async getStories(): Promise<Story[]> {
-    return wait(currentHouseholdId() === 'lee' ? DEMO_STORIES_LEE : DEMO_STORIES);
+    const hh = currentHouseholdId();
+    return wait(hh === 'carter' ? [] : hh === 'lee' ? DEMO_STORIES_LEE : DEMO_STORIES);
   },
 
   /** Adds minutes of play; returns the new ring value (0..1) and whether it just closed. */

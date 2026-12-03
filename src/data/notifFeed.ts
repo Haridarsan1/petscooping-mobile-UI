@@ -1,5 +1,5 @@
 import { HouseholdId } from './accounts';
-import { Notif, NOTIFS, NOTIFS_LEE } from './appContent';
+import { Notif, NOTIFS, NOTIFS_LEE, NOTIFS_CARTER } from './appContent';
 import { clockLabel, clockStore } from './clockStore';
 import { createStore } from './createStore';
 import { demoStateStore } from './demoState';
@@ -21,7 +21,7 @@ export function seedVisible(n: Notif, minutes: number): boolean {
   const h = (Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0);
   return h * 60 + Number(m[2]) <= minutes;
 }
-const seeded = (h: HouseholdId, minutes: number) => (h === 'lee' ? NOTIFS_LEE : NOTIFS).filter((n) => seedVisible(n, minutes));
+const seeded = (h: HouseholdId, minutes: number) => (h === 'lee' ? NOTIFS_LEE : h === 'carter' ? NOTIFS_CARTER : NOTIFS).filter((n) => seedVisible(n, minutes));
 
 export function notifsFor(h: HouseholdId): Notif[] {
   return [...feedStore.get().notifs.filter((n) => n.household === h), ...seeded(h, clockStore.get().minutes)];

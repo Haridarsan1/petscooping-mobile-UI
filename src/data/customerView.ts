@@ -21,14 +21,14 @@ export const issuesFor = (key: string): Issue[] => {
   return [...reported, ...seeded];
 };
 
-export const planFor = (key: string): PlanInput => (key === 'rivera' || key === 'lee' ? planStore.getFor(key as HouseholdId) : directoryFor(key)!.plan);
+export const planFor = (key: string): PlanInput => (key === 'rivera' || key === 'lee' || key === 'carter' ? planStore.getFor(key as HouseholdId) : directoryFor(key)!.plan);
 export const quoteFor = (key: string) => quotePlan(planFor(key));
 export const hasFarewellCase = (key: string) => caseStore.get().cases.some((c) => c.household === key);
 export const planStatus = (key: string): 'Active' | 'Farewell case open' => (hasFarewellCase(key) ? 'Farewell case open' : 'Active');
 
 export type Member = { name: string; role: string; email?: string; status?: string };
 export function membersFor(key: string): Member[] {
-  if (key === 'rivera' || key === 'lee') {
+  if (key === 'rivera' || key === 'lee' || key === 'carter') {
     return [...SEED_MEMBERS[key], ...profileStore.get().invited[key]].map((m) => ({ name: m.name, role: m.role, email: m.email, status: m.status }));
   }
   return [{ name: directoryFor(key)!.accountOwner, role: 'Account owner' }];

@@ -1,3 +1,4 @@
+import { TODAY_ISO, addIsoDays, labelOfIso } from '../../src/data/today';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
@@ -23,7 +24,7 @@ import { Badge } from '../../src/components/Badge';
 
 type SheetKind = 'pause' | 'vac' | 'cancel' | null;
 const PAUSE_END: Record<number, number> = { 1: 7, 2: 14, 4: 28 };
-const RESUME: Record<number, string> = { 1: 'Mon, Dec 7', 2: 'Mon, Dec 14', 4: 'Mon, Dec 28' };
+const RESUME: Record<number, string> = { 1: labelOfIso(addIsoDays(TODAY_ISO, 7)), 2: labelOfIso(addIsoDays(TODAY_ISO, 14)), 4: labelOfIso(addIsoDays(TODAY_ISO, 28)) };
 const SHEET_TITLE = { pause: 'Pause your plan', vac: 'Vacation mode', cancel: 'Cancel plan' } as const;
 const REASONS = ['Too expensive', 'Moving away', 'Not using it enough', 'Something else'];
 
@@ -264,7 +265,7 @@ function PauseBar({ weeks, reduce }: { weeks: number; reduce: boolean }) {
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 10, backgroundColor: colors.goldSoft }, bar]} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {['Nov 30', 'Dec 14', 'Dec 28'].map((d) => (
+        {[3, 17, 31].map((n) => labelOfIso(addIsoDays(TODAY_ISO, n)).slice(5)).map((d) => (
           <Text key={d} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>{d}</Text>
         ))}
       </View>

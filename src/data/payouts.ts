@@ -1,4 +1,5 @@
 import { TODAY, VDate, dateLabel, getVisit, scheduleStore, serviceName, sameDate } from './schedule';
+import { daysFromToday, shiftV } from './today';
 import type { BookableServiceId } from '../pricing/services';
 
 /**
@@ -9,8 +10,9 @@ export const PAYOUT_NOTE = 'Demo payout rates, not agreed terms. The provider mo
 export const DEMO_PAYOUT_RATES: Record<BookableServiceId, number> = { yard: 14, litter: 12, groom: 28, train: 35, vet: 0 };
 export const rateFor = (s: BookableServiceId) => DEMO_PAYOUT_RATES[s];
 
-export const WEEK_START: VDate = { m: 11, d: 23 };
-const inWeek = (d: VDate) => d.m === 11 && d.d >= WEEK_START.d && d.d <= 29;
+/** The pay week runs from four days ago to two days ahead of today (the authored Mon Nov 23 to Sun Nov 29). */
+export const WEEK_START: VDate = shiftV({ m: 11, d: 23 });
+const inWeek = (d: VDate) => daysFromToday(d) >= -4 && daysFromToday(d) <= 2;
 
 export type PayLine = { visitId: string; date: string; label: string; amount: number; today: boolean };
 export function earnings(proId: string) {

@@ -1,3 +1,4 @@
+import { TODAY_ISO } from '../../../src/data/today';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
@@ -39,7 +40,7 @@ function EntryForm({ entryId }: { entryId: string }) {
   const [at, setAt] = useState(e.at);
   const [detail, setDetail] = useState<Detail>(e.detail);
   const [reason, setReason] = useState(e.reason);
-  const max = e.day === '2026-11-27' ? nowMinutes() : 24 * 60 - 1;
+  const max = e.day === TODAY_ISO ? nowMinutes() : 24 * 60 - 1;
   const changed = at !== e.at || JSON.stringify(detail) !== JSON.stringify(e.detail) || reason !== e.reason;
   const save = () => { editEntry(e.id, { at, detail, reason }); pushToast('Saved'); back('/'); };
   const del = () => {

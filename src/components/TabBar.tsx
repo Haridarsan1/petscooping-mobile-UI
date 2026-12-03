@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } 
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { needsAttention, useRecords } from '../data/petRecords';
 import { useHouseholdId } from '../data/session';
+import { useChat } from '../data/chatStore';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import * as Haptics from 'expo-haptics';
 import { useT } from '../data/i18n';
@@ -27,26 +28,12 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
       </Svg>
     ),
   },
-  pets: {
-    label: 'Pets',
+  visits: {
+    label: 'Visits',
     Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)}>
-        <Circle cx={6.5} cy={10} r={2} />
-        <Circle cx={10} cy={6} r={2} />
-        <Circle cx={14} cy={6} r={2} />
-        <Circle cx={17.5} cy={10} r={2} />
-        <Path d="M12 12.5c-2.8 0-5 3-5 5 0 1.6 1.4 2.3 2.8 1.9.8-.2 1.5-.6 2.2-.6s1.4.4 2.2.6c1.4.4 2.8-.3 2.8-1.9 0-2-2.2-5-5-5z" />
-      </Svg>
-    ),
-  },
-  services: {
-    label: 'Services',
-    Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)}>
-        <Rect x={4} y={4} width={7} height={7} rx={2} />
-        <Rect x={13} y={4} width={7} height={7} rx={2} />
-        <Rect x={4} y={13} width={7} height={7} rx={2} />
-        <Rect x={13} y={13} width={7} height={7} rx={2} />
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+        <Rect x={4} y={5} width={16} height={15} rx={3} />
+        <Path d="M4 10h16M8 3v4M16 3v4M9.5 15l2 2 3.5-4" />
       </Svg>
     ),
   },
@@ -58,13 +45,21 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
       </Svg>
     ),
   },
-  passport: {
-    label: 'Passport',
+  health: {
+    label: 'Health',
     Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinejoin="round">
-        <Rect x={5} y={3} width={14} height={18} rx={3} />
-        <Circle cx={12} cy={11} r={3} />
-        <Path d="M9 17h6" />
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+        <Rect x={4} y={4} width={16} height={16} rx={5} />
+        <Path d="M12 8.5v7M8.5 12h7" />
+      </Svg>
+    ),
+  },
+  account: {
+    label: 'Account',
+    Icon: ({ color, active }) => (
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+        <Circle cx={12} cy={8.5} r={3.5} />
+        <Path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" />
       </Svg>
     ),
   },
@@ -84,7 +79,9 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const t = useT();
   useRecords();
   const hh = useHouseholdId();
-  const attention = needsAttention(hh).length;
+  // A badge appears only for something that is overdue (health) or unread (messages), and says what it counts.
+  const overdue = needsAttention(hh).filter((x) => x.status === 'overdue' || x.status === 'expired').length;
+  const unread = useChat().unread[hh] ?? 0;
   const reduce = useReduceMotion();
   const [w, setW] = useState(0);
   const count = state.routes.filter((r) => TABS[r.name]).length || 1;
@@ -118,7 +115,8 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           >
             <View>
               <Bounce on={focused}><def.Icon color={color} active={focused} /></Bounce>
-              {route.name === 'pets' && attention > 0 ? <View accessibilityLabel={`${attention} health items need attention`} style={styles.count}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{attention > 9 ? '9+' : attention}</Text></View> : null}
+              {route.name === 'health' && overdue > 0 ? <View accessible accessibilityLabel={`${overdue} overdue health ${overdue === 1 ? 'item' : 'items'}`} style={styles.count}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{overdue > 9 ? '9+' : overdue}</Text></View> : null}
+              {route.name === 'account' && unread > 0 ? <View accessible accessibilityLabel={`${unread} unread ${unread === 1 ? 'message' : 'messages'}`} style={styles.count}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
             </View>
             <Text style={[styles.label, { color, fontFamily: focused ? fonts.bodyXBold : fonts.bodyBold }]}>{t(def.label)}</Text>
           </Pressable>

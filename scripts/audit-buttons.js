@@ -27,11 +27,12 @@ const server = http.createServer((q, r) => {
 }).listen(0);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const CUSTOMER = ['/', '/services', '/services/yard', '/services/groom', '/plan', '/plan/manage', '/checkout', '/care', '/care/lesson/sit', '/care/body-language', '/health', '/notifications', '/chat', '/passport', '/pets', '/pets/new', '/pets/bella/edit', '/pets/bella/routine', '/care/history?pet=bella', '/care/share?pet=bella', '/care/do/feed?pet=bella', '/care/do/water?pet=bella', '/care/do/walk?pet=bella', '/care/do/potty?pet=bella', '/care/do/play?pet=bella', '/care/do/weight?pet=bella', '/care/do/brush?pet=bella', '/care/do/litter?pet=milo', '/care/do/treat?pet=bella', '/visits', '/visits/v_001', '/profile', '/wellness', '/pets/pepper/farewell', '/services/quiz', '/care/training', '/pets/bella/resume'];
+const CUSTOMER = ['/', '/services', '/services/yard', '/services/groom', '/plan', '/plan/manage', '/checkout', '/care', '/care/lesson/sit', '/care/body-language', '/health', '/notifications', '/chat', '/passport', '/account', '/pets/bella', '/pets/new', '/pets/bella/edit', '/pets/bella/routine', '/care/history?pet=bella', '/care/share?pet=bella', '/care/do/feed?pet=bella', '/care/do/water?pet=bella', '/care/do/walk?pet=bella', '/care/do/potty?pet=bella', '/care/do/play?pet=bella', '/care/do/weight?pet=bella', '/care/do/brush?pet=bella', '/care/do/litter?pet=milo', '/care/do/treat?pet=bella', '/visits', '/visits/v_001', '/profile', '/wellness', '/pets/pepper/farewell', '/services/quiz', '/care/training', '/pets/bella/resume'];
 const ROUTES = {
   maya: CUSTOMER,
+  sam: ['/', '/care', '/health', '/visits', '/account', '/pets/juno', '/pets/juno/routine', '/notifications', '/chat'],
   alex: ['/', '/care/do/feed?pet=bella', '/care/history?pet=bella', '/plan', '/services/yard', '/profile', '/visits'],
-  ruth: ['/', '/care/do/meds?pet=pepper', '/care/share?pet=pepper', '/care', '/care/lesson/gentle-play', '/health', '/pets', '/wellness', '/pets/pepper/farewell', '/visits'],
+  ruth: ['/', '/care/do/meds?pet=pepper', '/care/share?pet=pepper', '/care', '/care/lesson/gentle-play', '/health', '/account', '/wellness', '/pets/pepper/farewell', '/visits'],
   'pro-a07': ['/pro', '/pro/schedule', '/pro/issues', '/pro/me', '/pro/visit/s2'],
   'trainer-t01': ['/pro', '/pro/me', '/pro/session/ts2', '/pro/training', '/pro/training/bella'],
   'vet-v03': ['/pro', '/pro/me', '/pro/vet/vv1', '/pro/patients', '/pro/patient/bella'],

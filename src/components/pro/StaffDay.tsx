@@ -14,6 +14,7 @@ import { go, useTopPad } from '../../nav';
 import { colors, fonts, radius } from '../../theme';
 import { useReduceMotion } from '../../theme/useReduceMotion';
 import { Badge } from '../Badge';
+import { TODAY_LABEL } from '../../data/today';
 
 export type DayItem = {
   id: string;
@@ -41,7 +42,7 @@ export function StaffDay({ heading, subline, items, footnote, kind, extra }: { h
               <Text style={{ fontFamily: fonts.heading, fontSize: 15, color: '#fff' }}>PawKeep</Text>
               {me ? <RoleBadge account={me} /> : null}
             </View>
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>Fri, Nov 27</Text>
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textOnDark2 }}>{TODAY_LABEL}</Text>
           </View>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.heading, fontSize: 22, color: '#fff' }}>{heading}</Text>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textOnDark2 }}>{subline}</Text>

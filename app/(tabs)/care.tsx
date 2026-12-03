@@ -7,12 +7,10 @@ import { AnimatedPressable as Pressable } from '../../src/components/motion/Anim
 import { withAccountKey } from '../../src/components/withAccountKey';
 import { Text } from '../../src/components/ScaledText';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PlayIcon } from '../../src/components/Icons';
 import { Pip } from '../../src/components/pip/Pip';
-import { QuestCelebration, QuestsCard } from '../../src/components/juicy/QuestsCard';
 import { LearningPath } from '../../src/components/juicy/LearningPath';
 import { api } from '../../src/data/api';
 import { CarePath, CareLesson, LessonState } from '../../src/data/careContent';
@@ -20,6 +18,12 @@ import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
 import { useHomework } from '../../src/data/moments';
 import { useHouseholdId } from '../../src/data/session';
+import { PetSwitcher, useCurrentPet } from '../../src/components/PetSwitcher';
+import { RoutineCard } from '../../src/components/care/RoutineCard';
+import { useTodayItems } from '../../src/data/careLog';
+import { farewellStore } from '../../src/data/appState';
+import { suggestionFor } from '../../src/data/lessonSuggest';
+import type { Pet } from '../../src/data/types';
 import { go, useTopPad } from '../../src/nav';
 import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
@@ -29,10 +33,6 @@ import { Chip } from '../../src/components/Chip';
 import { VerifiedBadge } from '../../src/components/CareTeamSheet';
 import { TrainingPlanCard } from '../../src/components/health/TrainingPlanCard';
 
-const CARE_HOME = {
-  rivera: { pet: 'Bella', image: 'bella' as const, learn: 60, path: 'puppy', hero: { slug: 'sit', title: 'Teach “Sit”', min: 3 } },
-  lee: { pet: 'Pepper', image: 'pepper' as const, learn: 40, path: 'senior', hero: { slug: 'gentle-play', title: 'Gentle play', min: 4 } },
-};
 const NODE = 48;
 const GAP = 10;
 const TAG: Record<LessonState, { text: string; bg: string; fg: string }> = {
@@ -51,10 +51,19 @@ function lessonHref(pathId: string, l: CareLesson) {
 export default withAccountKey(CareHub);
 
 function CareHub() {
+  const { pet, pets, setPetId } = useCurrentPet();
   const top = useTopPad();
+  if (!pet) return <ScreenSkeleton variant="care" />;
+  return <CareBody key={pet.id} pet={pet} pets={pets} setPetId={setPetId} top={top} />;
+}
+
+function CareBody({ pet, pets, setPetId, top }: { pet: Pet; pets: Pet[]; setPetId: (id: string) => void; top: number }) {
   const reduce = useReduceMotion();
   const hh = useHouseholdId();
-  const info = CARE_HOME[hh];
+  const sug = suggestionFor(pet.id, pet.species);
+  const info = { pet: pet.name, image: pet.image, path: sug.path as string, hero: { slug: sug.slug, title: sug.title, min: sug.min, href: sug.href } };
+  const items = useTodayItems(pet.id);
+  const quiet = !!farewellStore.use().pets[pet.id];
   const homework = useHomework(hh);
   const paths = useApi<CarePath[]>(() => api.getCarePaths(), []);
   const [pathId, setPathId] = useState(info.path);
@@ -75,35 +84,21 @@ function CareHub() {
   const doneN = cur.lessons.filter((l) => l.state === 'done').length;
   const nowIdx = cur.lessons.findIndex((l) => l.state === 'now');
   const reach = nowIdx >= 0 ? nowIdx : doneN;
-  // Quest "Show the current lesson": switch to the learner's own path if needed, scroll the winding path to the current node and pulse it
-  const showCurrent = () => {
-    if (cur.id !== info.path) { setPathId(info.path); }
-    const go_ = () => {
-      if (nodeY.current !== null) scroll.current?.scrollTo({ y: Math.max(0, wrapY.current + nodeY.current - 170), animated: !reduce });
-      setFocusSignal((n) => n + 1);
-    };
-    setTimeout(go_, cur.id !== info.path ? 250 : 0);
-  };
-
   return (
     <View style={styles.root}>
       <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.header}>
-          <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text3 }}>Learning with {info.pet}</Text>
-            <Text accessibilityRole="header" style={[type.h1, { fontSize: 24 }]}>Care</Text>
-          </View>
-          <Badge accessibilityLabel={`Learn ring ${info.learn} percent`} label={`Learn ${info.learn}%`} tone="coral" icon={<Svg width={22} height={22} viewBox="0 0 36 36">
-              <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.pinkTint} strokeWidth={5} />
-              <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.coral} strokeWidth={5} strokeLinecap="round" strokeDasharray="88" strokeDashoffset={88 * (1 - info.learn / 100)} rotation={-90} origin="18, 18" />
-            </Svg>} />
+          <Text accessibilityRole="header" style={[type.h1, { fontSize: 24 }]}>Care</Text>
+          <PetSwitcher pets={pets} current={pet} onPick={setPetId} />
         </Animated.View>
+
+        {quiet ? null : <RoutineCard pet={pet} items={items} />}
 
         <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(60)}>
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={`Up next, ${info.hero.min} minutes: ${info.hero.title}`}
-            onPress={() => go(`/care/lesson/${info.hero.slug}`)}
+            onPress={() => go(info.hero.href)}
             style={[styles.hero, chunky]}
           >
             <Image source={petImages[info.image]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={info.pet} />
@@ -119,9 +114,7 @@ function CareHub() {
           </Pressable>
         </Animated.View>
 
-        <View style={{ marginHorizontal: 20 }}><QuestsCard petName={info.pet} onLessonPress={showCurrent} /></View>
-
-        <TrainingPlanCard petId={info.pet.toLowerCase()} />
+        <TrainingPlanCard petId={pet.id} />
 
         {homework.length > 0 ? (
           <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(90)} style={{ marginHorizontal: 20, gap: 8 }}>
@@ -180,7 +173,6 @@ function CareHub() {
           </Pressable>
         </Animated.View>
       </ScrollView>
-      <QuestCelebration petName={info.pet} />
     </View>
   );
 }
@@ -217,7 +209,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   learnPill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 999, paddingVertical: 6, paddingLeft: 6, paddingRight: 12 },
-  hero: { marginHorizontal: 20, height: 210, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.inverse },
+  hero: { marginHorizontal: 20, height: 160, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.inverse },
   upNext: { position: 'absolute', left: 18, top: 16 },
   playWrap: { position: 'absolute', right: 18, bottom: 18, width: 60, height: 60 },
   play: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },

@@ -19,19 +19,22 @@ export const SEED_MEMBERS: Record<HouseholdId, Member[]> = {
     { id: 'alex', name: 'Alex Rivera', email: 'alex@example.com', role: 'Household member' },
   ],
   lee: [{ id: 'ruth', name: 'Ruth Lee', email: 'ruth@example.com', role: 'Account owner' }],
+  carter: [{ id: 'sam', name: 'Sam Carter', email: 'sam@example.com', role: 'Account owner' }],
 };
 
 const initial = (): State => ({
   info: {
     rivera: { phone: '(512) 555-0142', address: { line1: '1408 Bluebonnet Ln', line2: 'Austin, TX 78704', note: 'Side gate: push the latch firmly' } },
     lee: { phone: '(512) 555-0177', address: { line1: '2201 S Lamar Blvd, Apt 5', line2: 'Austin, TX 78704', note: 'Use the ramp at the back door' } },
+    carter: { phone: '(512) 555-0163', address: { line1: '318 Lavaca St', line2: 'Austin, TX 78701', note: '' } },
   },
-  invited: { rivera: [], lee: [] },
+  invited: { rivera: [], lee: [], carter: [] },
   cards: {
     rivera: [{ id: 'c1', label: 'Demo card ending 4242', primary: true }],
     lee: [{ id: 'c1', label: 'Demo card ending 4242', primary: true }],
+    carter: [],
   },
-  dataRequested: { rivera: false, lee: false },
+  dataRequested: { rivera: false, lee: false, carter: false },
 });
 
 export const profileStore = createStore<State>(initial());

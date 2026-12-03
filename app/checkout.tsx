@@ -20,7 +20,6 @@ import Animated, {
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
-import { Celebration } from '../src/components/juicy/Celebration';
 import { BackButton } from '../src/components/BackButton';
 import { Button } from '../src/components/Button';
 import { AppleIcon, CheckIcon, ChevronRight, PinIcon } from '../src/components/Icons';
@@ -61,7 +60,6 @@ export default function Checkout() {
   const [wallet, setWallet] = useState<'closed' | 'idle' | 'busy'>('closed');
   const tourFooter = useTourTarget('checkout-footer');
   const [pending, setPending] = useState<string | null>(null);
-  const [party, setParty] = useState(true);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
 
@@ -90,7 +88,6 @@ export default function Checkout() {
   if (pending !== null) {
     return (
       <Animated.View entering={FadeIn.duration(400)} style={[styles.root, { paddingTop: top + 48, paddingHorizontal: 24, paddingBottom: 32, alignItems: 'center', gap: 16 }]}>
-        <Celebration visible={party} tone="sky" title="Request received!" stamp="First visit · pending" subtitle="Payment stays pending until your care team confirms." onContinue={() => setParty(false)} />
         <View style={styles.sandBox}><Sand reduce={reduce} /></View>
         <Text accessibilityRole="header" style={[type.h1, { fontSize: 24 }]}>Request received</Text>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2, textAlign: 'center' }}>

@@ -28,7 +28,6 @@ import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { isVisitDone } from '../../src/data/moments';
 import { Image } from 'expo-image';
-import { questEvent } from '../../src/data/quests';
 import { HeroEnter } from '../../src/components/motion/HeroEnter';
 import { Celebration } from '../../src/components/juicy/Celebration';
 import { PhotoViewer, ViewerPhoto } from '../../src/components/motion/PhotoViewer';
@@ -96,7 +95,6 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
   const complete = stage === 4;
   const scene = sceneFor(visit.service);
   const [partyReport, setPartyReport] = useState(false);
-  useEffect(() => { questEvent('report'); }, []);
 
   return (
     <View style={styles.root}>

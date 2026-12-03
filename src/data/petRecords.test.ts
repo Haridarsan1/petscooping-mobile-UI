@@ -1,3 +1,4 @@
+import { addIsoDays, localIso } from './today';
 import { setFarewell } from './appState';
 import {
   TODAY_ISO, addDocument, addMedication, addSymptom, askVet, answerQuestion, complianceReport, credDisplay, credentialsFor, daysUntil, deleteDocument, doseGivenToday, expiryAlerts,
@@ -11,13 +12,13 @@ beforeEach(() => { resetRecords(); resetFeed(); resetTimeline(); setFarewell('pe
 
 describe('status logic', () => {
   it('classifies dates against the fixed demo day', () => {
-    expect(TODAY_ISO).toBe('2026-11-27');
-    expect(daysUntil('2026-12-27')).toBe(30);
-    expect(statusOf('2027-03-01')).toBe('ok');
-    expect(statusOf('2026-12-27')).toBe('soon');
-    expect(statusOf('2026-12-28')).toBe('ok');
-    expect(statusOf('2026-11-26')).toBe('overdue');
-    expect(statusOf('2026-11-26', 'expiry')).toBe('expired');
+    expect(TODAY_ISO).toBe(localIso());
+    expect(daysUntil(addIsoDays(TODAY_ISO, 30))).toBe(30);
+    expect(statusOf(addIsoDays(TODAY_ISO, 100))).toBe('ok');
+    expect(statusOf(addIsoDays(TODAY_ISO, 30))).toBe('soon');
+    expect(statusOf(addIsoDays(TODAY_ISO, 31))).toBe('ok');
+    expect(statusOf(addIsoDays(TODAY_ISO, -1))).toBe('overdue');
+    expect(statusOf(addIsoDays(TODAY_ISO, -1), 'expiry')).toBe('expired');
     expect(statusOf(null)).toBe('ok');
   });
   it('vaccine status uses the vet-set due date and the expiry', () => {
@@ -97,7 +98,7 @@ describe('records writes', () => {
     const d = addDocument('milo', { type: 'other', title: 'Groomer note', expiresOn: null })!;
     expect(docsOf('milo').some((x) => x.id === d.id)).toBe(true);
     const link = shareDocument(d.id, 7)!;
-    expect(link.expiresOn).toBe('2026-12-04');
+    expect(link.expiresOn).toBe(addIsoDays(TODAY_ISO, 7));
     deleteDocument(d.id);
     expect(docsOf('milo').some((x) => x.id === d.id)).toBe(false);
     expect(addDocument('milo', { type: 'other', title: '  ', expiresOn: null })).toBeNull();

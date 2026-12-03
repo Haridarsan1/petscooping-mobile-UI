@@ -1,12 +1,13 @@
 import { PlanInput, DEFAULT_PLAN } from '../pricing';
 import type { Pet } from './types';
+import { shiftText } from './today';
 
 /**
  * The customer directory: ONE source for household names, pets, addresses and plans. Rivera and Lee have
  * demo accounts (their live data comes from the api and stores); the others are example customers that
  * appear on the dispatch board, so they are named by surname only (no invented first names).
  */
-export type HouseholdKey = 'rivera' | 'lee' | 'nguyen' | 'patel' | 'okafor' | 'chen' | 'lopez' | 'brooks' | 'kim';
+export type HouseholdKey = 'rivera' | 'lee' | 'carter' | 'nguyen' | 'patel' | 'okafor' | 'chen' | 'lopez' | 'brooks' | 'kim';
 export type DirPet = { id: string; name: string; species: 'dog' | 'cat'; stage: Pet['stage']; breed: string; image?: Pet['image']; note?: string };
 export type Directory = {
   key: HouseholdKey;
@@ -32,6 +33,9 @@ export const DIRECTORY: Directory[] = [
   { key: 'lee', label: 'Lee household', surname: 'Lee', accountOwner: 'Ruth Lee', hasAccount: true, address: '2201 S Lamar Blvd, Apt 5, Austin, TX', zip: '78704', since: 'Mar 2',
     pets: [{ id: 'pepper', name: 'Pepper', species: 'dog', stage: 'senior', breed: 'Beagle', image: 'pepper' }],
     plan: P({ dogs: 1, yard: 1, groom: 1, vet: true }) },
+  { key: 'carter', label: 'Carter household', surname: 'Carter', accountOwner: 'Sam Carter', hasAccount: true, address: '318 Lavaca St, Austin, TX', zip: '78701', since: shiftText('Nov 24'),
+    pets: [{ id: 'juno', name: 'Juno', species: 'dog', stage: 'young', breed: 'Australian shepherd', image: 'scout' }],
+    plan: P({ dogs: 1, yard: 1 }) },
   { key: 'nguyen', label: 'Nguyen household', surname: 'Nguyen', accountOwner: 'Account owner (Nguyen)', hasAccount: false, address: '812 Pecan St, Austin, TX', zip: '78701', since: 'Aug 9',
     pets: [{ id: 'scout', name: 'Scout', species: 'dog', stage: 'adult', breed: 'Australian shepherd', image: 'scout', note: 'Escape risk' }], plan: P({ dogs: 1, yard: 2, train: true }) },
   { key: 'patel', label: 'Patel household', surname: 'Patel', accountOwner: 'Account owner (Patel)', hasAccount: false, address: '77 Oak Hill Dr, Austin, TX', zip: '78704', since: 'Sep 1',

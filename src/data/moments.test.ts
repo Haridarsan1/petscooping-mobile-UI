@@ -1,3 +1,4 @@
+import { shiftText } from './today';
 import { api } from './api';
 import { setFarewell } from './appState';
 import { chatStore, coordinatorReply, markChatRead, sendFromCustomer } from './chatStore';
@@ -101,7 +102,7 @@ describe('Admin storm mode -> customers', () => {
     signIn('maya');
     const rivera = await api.getUpcomingVisits();
     expect(rivera.find((v) => v.id === 'v1')!.when).toContain('moved for storm');
-    expect(rivera.find((v) => v.id === 'v2')!.when).toBe('Thu, Dec 3 · 9–11 AM');
+    expect(rivera.find((v) => v.id === 'v2')!.when).toBe(shiftText('Thu, Dec 3 · 9–11 AM'));
     expect(notifsFor('rivera').filter((n) => n.id === 'storm-rivera')).toHaveLength(1);
     expect(notifsFor('lee').filter((n) => n.id === 'storm-lee')).toHaveLength(1);
   });

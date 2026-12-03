@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
 import { Text } from '../src/components/ScaledText';
 import Animated, { FadeInDown, FadeInUp, LinearTransition, SlideOutLeft, useAnimatedStyle } from 'react-native-reanimated';
@@ -15,7 +15,7 @@ import { EmptyState } from '../src/components/EmptyState';
 import { ScreenSkeleton } from '../src/components/ScreenSkeleton';
 import { useScreenState } from '../src/data/demoState';
 import { Chip } from '../src/components/Chip';
-import { CheckIcon } from '../src/components/Icons';
+import { QuickLogNotifs } from '../src/components/QuickLogNotifs';
 import { Switch } from '../src/components/Switch';
 import { HOUSEHOLD_PETS } from '../src/data/accounts';
 import { useNotifsFor } from '../src/data/moments';
@@ -93,6 +93,8 @@ export default function Notifications() {
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coral }}>Mark read</Text>
           </Pressable>
         </View>
+
+        {mode === 'empty' ? null : <QuickLogNotifs />}
 
         {(mode === 'empty' ? [] : groups).map((g) => (
           <View key={g.label} style={{ gap: 10 }}>

@@ -11,13 +11,13 @@ import { ClockPanel } from './ClockPanel';
 import { StateToggle } from './StateToggle';
 
 /** Small floating menu used where the presenter panel does not fit: Reset demo, tour and the app switcher. */
-/** `edge`: tucked against the phone's left edge (inside the app, so it never covers buttons); otherwise a chip at `bottom`. */
+/** `edge`: a small pill in the bottom safe area (presenter mode only, so it never covers content); otherwise a chip at `bottom`. */
 export function DemoMenu({ bottom = 24, edge = false, right = false }: { bottom?: number; edge?: boolean; right?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, edge ? { top: '38%', left: 0 } : right ? { bottom, left: undefined, right: 12, alignItems: 'flex-end' } : { bottom }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, edge ? { bottom: 2, left: 8, flexDirection: 'column-reverse' } : right ? { bottom, left: undefined, right: 12, alignItems: 'flex-end' } : { bottom }]}>
       {open ? (
-        <View style={[styles.menu, chunky, edge ? { marginLeft: 12 } : null]}>
+        <View style={[styles.menu, chunky, null]}>
           <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8 }} showsVerticalScrollIndicator={false}>
           <AccountCard compact onSwitch={() => setOpen(false)} />
           <OfflineToggle />
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 12, zIndex: 900, alignItems: 'flex-start', gap: 8, maxWidth: 300 },
   fab: { minWidth: 44, height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: colors.inverse, alignItems: 'center', justifyContent: 'center', opacity: 0.92 },
   fabTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: '#fff' },
-  fabEdge: { width: 44, marginLeft: -18, paddingLeft: 18, borderRadius: 22 },
+  fabEdge: { width: 44, height: 22, minWidth: 44, borderRadius: 11, opacity: 0.6 },
   menu: { width: 280, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, gap: 8 },
   note: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3, textAlign: 'center' },
 });

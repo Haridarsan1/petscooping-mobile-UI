@@ -19,7 +19,8 @@
           "backgroundColor": "#F8F5F1"
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "@react-native-community/datetimepicker"
     ],
     "ios": {
       "supportsTablet": false

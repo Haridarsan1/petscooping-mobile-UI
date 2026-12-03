@@ -2,7 +2,7 @@
  {
   "title": "When to call the vet",
   "account": "maya",
-  "route": "/pets",
+  "route": "/pets/bella",
   "steps": [
    "When to call the vet"
   ],
@@ -11,7 +11,7 @@
  {
   "title": "Emergency help",
   "account": "maya",
-  "route": "/",
+  "route": "/health",
   "steps": [
    "Emergency help"
   ],
@@ -29,18 +29,18 @@
  {
   "title": "Sign out of PawKeep?",
   "account": "maya",
-  "route": "/profile",
+  "route": "/account",
   "steps": [
    "Sign out"
   ],
   "manual": true
  },
  {
-  "title": "Pet menu (long press)",
+  "title": "Switch pet",
   "account": "maya",
   "route": "/",
   "steps": [
-   "hold:Bella"
+   "/^Pet: /"
   ],
   "manual": true
  },
@@ -196,7 +196,7 @@
  {
   "title": "Invite member",
   "account": "maya",
-  "route": "/profile",
+  "route": "/profile?s=household",
   "steps": [
    "Invite member"
   ],
@@ -205,7 +205,7 @@
  {
   "title": "Add card",
   "account": "maya",
-  "route": "/profile",
+  "route": "/profile?s=plan",
   "steps": [
    "Add card"
   ],
@@ -214,7 +214,7 @@
  {
   "title": "Remove pet",
   "account": "maya",
-  "route": "/profile",
+  "route": "/profile?s=household",
   "steps": [
    "/^Remove/"
   ],
@@ -232,7 +232,7 @@
  {
   "title": "Terms and privacy",
   "account": "maya",
-  "route": "/profile",
+  "route": "/profile?s=help",
   "steps": [
    "Terms and privacy"
   ],
@@ -297,6 +297,7 @@
   "account": "maya",
   "route": "/visits",
   "steps": [
+   "More",
    "/^Reschedule/"
   ],
   "manual": true
@@ -306,6 +307,7 @@
   "account": "maya",
   "route": "/visits",
   "steps": [
+   "More",
    "/^Skip/"
   ],
   "manual": true
@@ -315,6 +317,7 @@
   "account": "maya",
   "route": "/visits",
   "steps": [
+   "More",
    "Message Care Pro"
   ],
   "manual": true
@@ -331,7 +334,7 @@
  {
   "title": "Ask the account owner",
   "account": "alex",
-  "route": "/profile",
+  "route": "/profile?s=plan",
   "steps": [
    "Add card"
   ],

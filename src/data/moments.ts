@@ -1,3 +1,4 @@
+import { shiftText } from './today';
 import { HouseholdId, HOUSEHOLD_PETS } from './accounts';
 import { Notif } from './appContent';
 import { feedStore, notifsFor, pushNotif, resetFeed, useNotifsFor } from './notifFeed';
@@ -73,7 +74,7 @@ export function addVaccine(petId: string, name: string, by = 'Independent vet V-
   const h = householdOfPet(petId);
   if (!h) return;
   const id = `vac-${petId}-${name.toLowerCase()}`;
-  momentsStore.set((s) => ({ vaccines: [...s.vaccines.filter((v) => v.id !== id), { id, petId, name, given: 'Nov 27', by }] }));
+  momentsStore.set((s) => ({ vaccines: [...s.vaccines.filter((v) => v.id !== id), { id, petId, name, given: shiftText('Nov 27'), by }] }));
   // keep the Health hub's records in step with the legacy wallet (the notification and timeline entry below are the only ones sent)
   recordVaccine({ petId, name, product: '', lot: '', expiresOn: '2027-11-30', nextDue: '2027-11-27', silent: true });
   pushNotif({
@@ -86,7 +87,7 @@ export function addVaccine(petId: string, name: string, by = 'Independent vet V-
 export function addVetNote(petId: string, text: string) {
   const t = text.trim();
   if (!t) return;
-  momentsStore.set((s) => ({ vetNotes: [{ id: `vn-${s.vetNotes.length + 1}`, petId, text: t, time: 'Nov 27' }, ...s.vetNotes] }));
+  momentsStore.set((s) => ({ vetNotes: [{ id: `vn-${s.vetNotes.length + 1}`, petId, text: t, time: shiftText('Nov 27') }, ...s.vetNotes] }));
   const h = householdOfPet(petId);
   if (h) logEvent({ household: h, petId, actor: 'Independent vet V-03', kind: 'health', text: 'Home vet visit notes added to the health wallet.' });
 }
@@ -97,12 +98,12 @@ export const vaccinesFor = (petId: string) => momentsStore.get().vaccines.filter
 export function addTrainerNote(sessionId: string, text: string) {
   const t = text.trim();
   if (!t) return;
-  momentsStore.set((s) => ({ trainerNotes: [{ id: `tn-${s.trainerNotes.length + 1}`, sessionId, text: t, time: 'Nov 27' }, ...s.trainerNotes] }));
+  momentsStore.set((s) => ({ trainerNotes: [{ id: `tn-${s.trainerNotes.length + 1}`, sessionId, text: t, time: shiftText('Nov 27') }, ...s.trainerNotes] }));
 }
 export function assignHomework(household: HouseholdId, slug: string, title: string, note = '') {
   const id = `hw-${household}-${slug}`;
   momentsStore.set((s) => ({
-    homework: [{ id, household, slug, title, note: note.trim(), from: 'Trainer T-01', time: 'Nov 27' }, ...s.homework.filter((h) => h.id !== id)],
+    homework: [{ id, household, slug, title, note: note.trim(), from: 'Trainer T-01', time: shiftText('Nov 27') }, ...s.homework.filter((h) => h.id !== id)],
   }));
   pushNotif({
     id: `n-${id}`, pet: HOUSEHOLD_PETS[household][0], household, group: TODAY, time: 'Just now',
@@ -114,7 +115,7 @@ export const homeworkFor = (household: HouseholdId) => momentsStore.get().homewo
 
 /* --------------------------------- Storm mode --------------------------------- */
 
-const ACCOUNT_HOUSEHOLDS: HouseholdId[] = ['rivera', 'lee'];
+const ACCOUNT_HOUSEHOLDS: HouseholdId[] = ['rivera', 'lee', 'carter'];
 
 /**
  * Storm mode moves the next outdoor (yard care) visit of every household to the next free slot and sends

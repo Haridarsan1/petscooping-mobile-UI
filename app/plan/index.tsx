@@ -1,3 +1,4 @@
+import { TODAY_MONTH, TODAY_YEAR } from '../../src/data/today';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
@@ -85,7 +86,7 @@ export default function YourPlan() {
       const o = d.ok ? optionOf(plan, d.key) : 0;
       if (o <= 0 || serviceAmount(plan, d.key) === 0) continue;
       const pref = d.key === 'yard' || d.key === 'litter' ? plan.preferredDays?.[d.key] : undefined;
-      for (const day of visitDays(d.key, o, 2026, 12, pref)) (out[day] ||= []).push({ color: SERVICE_COLOR[d.key], label: d.short });
+      for (const day of visitDays(d.key, o, TODAY_YEAR, TODAY_MONTH, pref)) (out[day] ||= []).push({ color: SERVICE_COLOR[d.key], label: d.short });
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps

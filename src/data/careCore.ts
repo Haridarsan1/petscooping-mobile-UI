@@ -38,6 +38,8 @@ export type Entry = {
   status: 'done' | 'skipped';
   reason?: string;
   detail: Detail;
+  /** where it was logged from, when not the log screen */
+  via?: string;
   deleted?: boolean;
   history: Change[];
 };
@@ -186,7 +188,7 @@ export const editedBy = (e: Entry) => (e.history.length > 1 ? e.history[e.histor
 export function entrySource(e: Entry): string {
   const ed = editedBy(e);
   const verb = e.status === 'skipped' ? 'Skipped by' : 'Logged by';
-  return `${verb} ${e.by} · ${fmtMin(e.at)}${ed ? ` · edited by ${ed}` : ''}`;
+  return `${e.via ? `${verb} ${e.by} from ${e.via.toLowerCase()}` : `${verb} ${e.by}`} · ${fmtMin(e.at)}${ed ? ` · edited by ${ed}` : ''}`;
 }
 /** "Set by you" for the person who set it, else "Set by Maya". */
 export const routineSource = (r: Routine | undefined, viewer: string): string => (r ? (r.setBy === viewer ? 'Set by you' : `Set by ${r.setBy}`) : 'Not set up');

@@ -15,6 +15,7 @@ import { useApi } from '../../src/data/useApi';
 import { colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { TODAY_LONG } from '../../src/data/today';
 
 const CHIP: Record<DispatchKind, [string, string]> = { issue: [colors.pinkTint, colors.coralPressed], done: [colors.sageLight, colors.sageDark], live: [colors.inverse, colors.onFill], sched: [colors.surface, colors.text2] };
 type Filter = 'all' | 'live' | 'issues';
@@ -32,7 +33,7 @@ export default function AdminDashboard() {
     <AdminShell active="dash">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
         <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>Friday, Nov 27 · Austin, TX</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>{TODAY_LONG} · Austin, TX</Text>
           <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>Today’s operations</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>

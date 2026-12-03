@@ -1,3 +1,4 @@
+import { TODAY_MONTH, TODAY_YEAR } from '../../src/data/today';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { HeroEnter } from '../../src/components/motion/HeroEnter';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
@@ -169,7 +170,7 @@ function Detail({ svcId, pets, top }: { svcId: string; pets: Pet[]; top: number 
   const marks = useMemo(() => {
     const out: Record<number, { color: string; label: string }[]> = {};
     if (!bookable) return out;
-    for (const d of visitDays(bookable, option, 2026, 12, day)) out[d] = [{ color: svc.tint.ink, label: svc.name }];
+    for (const d of visitDays(bookable, option, TODAY_YEAR, TODAY_MONTH, day)) out[d] = [{ color: svc.tint.ink, label: svc.name }];
     return out;
   }, [bookable, option, svc, day]);
 

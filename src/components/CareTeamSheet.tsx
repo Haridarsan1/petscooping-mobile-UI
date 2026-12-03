@@ -23,7 +23,6 @@ export function VerifiedBadge({ staffId, small = true }: { staffId: string; smal
     <Pressable accessibilityRole="button" accessibilityLabel={`${s?.label ?? staffId}: ${ok ? 'Verified care team' : 'Verification ' + v}. Demo verification. Opens profile`} onPress={() => openStaff(staffId)} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         <Badge small={small} label={ok ? 'Verified care team' : `Verification ${v}`} tone={ok ? 'sage' : 'gold'} />
-        <Badge small={small} label="Demo verification" tone="sky" />
       </View>
     </Pressable>
   );

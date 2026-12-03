@@ -1,3 +1,4 @@
+import { SHIFT_DAYS, TODAY_ISO, TODAY_MONTH, TODAY_YEAR, addIsoDays, deepShift } from './today';
 import { HOUSEHOLD_PETS, HouseholdId } from './accounts';
 import { isFarewell } from './appState';
 import { createStore } from './createStore';
@@ -11,7 +12,7 @@ import { liveName } from './petNames';
  * obviously fake, certificates are "DEMO · not valid", and no value here is medical advice. Due dates and healthy
  * ranges exist only because a vet entered them (seed data stands in for the vet). One store shared by every role.
  */
-export const TODAY_ISO = '2026-11-27';
+export { TODAY_ISO };
 export const SOON_DAYS = 30;
 export const DEMO_CERT = 'DEMO · not valid';
 
@@ -31,7 +32,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const fmtDate = (iso: string | null | undefined) => {
   if (!iso) return '–';
   const [y, m, d] = iso.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${d}${y === 2026 ? '' : `, ${y}`}`;
+  return `${MONTHS[m - 1]} ${d}${y === TODAY_YEAR ? '' : `, ${y}`}`;
 };
 export const petName = (petId: string) => liveName(petId) ?? petId.charAt(0).toUpperCase() + petId.slice(1);
 export const householdOfPet = (petId: string): HouseholdId | undefined =>
@@ -92,7 +93,10 @@ const doc = (id: string, petId: string, type: DocType, title: string, issuedOn: 
 const wt = (petId: string) => (WEIGHT_HISTORY[petId] ?? []).map((w, i): WeightEntry => {
   const [mon, day] = w.label.split(' ');
   const m = MONTHS.indexOf(mon) + 1;
-  return { id: `w-${petId}-${i}`, petId, on: `2026-${String(m).padStart(2, '0')}-${String(Number(day)).padStart(2, '0')}`, lbs: w.lbs, by: V3 };
+  // WEIGHT_HISTORY labels are already on the real calendar, but the whole seed is shifted once more below, so write the authored (unshifted) day.
+  const y = m > TODAY_MONTH + 6 ? TODAY_YEAR - 1 : m < TODAY_MONTH - 6 ? TODAY_YEAR + 1 : TODAY_YEAR;
+  const real = `${y}-${String(m).padStart(2, '0')}-${String(Number(day)).padStart(2, '0')}`;
+  return { id: `w-${petId}-${i}`, petId, on: addIsoDays(real, -SHIFT_DAYS), lbs: w.lbs, by: V3 };
 });
 
 type State = {
@@ -102,7 +106,7 @@ type State = {
   credentials: Credential[]; seq: number;
 };
 
-const seed = (): State => ({
+const seed = (): State => deepShift<State>({
   profiles: {
     bella: { microchip: 'DEMO-000-0001', allergies: ['None recorded'], diet: 'Puppy kibble, 3 meals a day', neuter: 'Not yet', insurance: { provider: 'Demo Pet Cover', policy: 'DEMO-POL-0001' }, vetContact: 'Independent vet V-03 · 555-0100 (demo)', emergencyVet: 'Demo 24/7 Animal Hospital · 555-0199 (demo)', healthyRange: { min: 44, max: 52, setBy: V3 } },
     milo: { microchip: 'DEMO-000-0002', allergies: ['Chicken (owner reported)'], diet: 'Wet and dry cat food, twice a day', neuter: 'Neutered', insurance: null, vetContact: 'Independent vet V-03 · 555-0100 (demo)', emergencyVet: 'Demo 24/7 Animal Hospital · 555-0199 (demo)', healthyRange: { min: 10, max: 11.5, setBy: V3 } },
@@ -123,7 +127,7 @@ const seed = (): State => ({
     { id: 'lic-pepper', petId: 'pepper', number: 'DEMO-L-0003', issuer: 'Demo city or county', issuedOn: '2025-12-30', expiresOn: '2026-12-30', requiresRabies: true },
   ],
   meds: [
-    { id: 'm-bella-heart', petId: 'bella', name: 'Heartworm prevention', dose: '1 chew (demo dose)', schedule: 'Monthly · next Sun, Nov 29', refillOn: '2027-01-15', log: ['2026-10-29'], prescribedBy: V3 },
+    { id: 'm-bella-heart', petId: 'bella', name: 'Heartworm prevention', dose: '1 chew (demo dose)', schedule: 'Monthly · next Fri, Nov 27', refillOn: '2027-01-15', log: ['2026-10-29'], prescribedBy: V3 },
     { id: 'm-bella-flea', petId: 'bella', name: 'Flea & tick', dose: '1 chew (demo dose)', schedule: 'Monthly · next Tue, Dec 1', refillOn: '2026-12-20', log: ['2026-10-31'], prescribedBy: V3 },
     { id: 'm-milo-flea', petId: 'milo', name: 'Flea & tick', dose: '1 spot-on (demo dose)', schedule: 'Monthly · next Tue, Dec 1', refillOn: '2026-12-18', log: ['2026-10-31'], prescribedBy: V3 },
     { id: 'm-pepper-joint', petId: 'pepper', name: 'Joint supplement', dose: '1 chew (demo dose)', schedule: 'Daily with breakfast', refillOn: '2026-12-08', log: ['2026-11-26'], prescribedBy: V3 },

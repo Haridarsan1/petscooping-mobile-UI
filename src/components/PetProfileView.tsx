@@ -15,6 +15,7 @@ import { LineChart } from './admin/Charts';
 import { farewellStore } from '../data/appState';
 import { MILESTONES, WEIGHT_HISTORY } from '../data/petFacts';
 import { useTimeline } from '../data/timeline';
+import { TODAY_LABEL } from '../data/today';
 import { go } from '../nav';
 import { colors, fonts, radius, type } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
@@ -56,6 +57,7 @@ export function PetProfileView({ petId, showBack = true }: Props) {
   const canEdit = useCan('pets.edit');
   const canRoutine = useCan('routine.edit');
   const routine = useRoutine(profile?.pet.id ?? '');
+  const passport = useApi(() => api.getPassport(petId), [petId]);
   if (profile === undefined || mode === 'loading') return <ScreenSkeleton variant="pets" />;
   if (mode === 'empty') {
     return (
@@ -77,12 +79,15 @@ export function PetProfileView({ petId, showBack = true }: Props) {
   const quiet = !!farewellPets[pet.id];
   // Everything the shared stores logged for this pet (visits, vet records, homework, check-ins) joins the timeline.
   const TAGS: Record<string, string> = { visit: 'Visit', health: 'Health', lesson: 'Lesson', chat: 'Message', ops: 'Care team', care: 'Care', weather: 'Weather', request: 'Request', wellness: 'Check-in' };
-  const extra: TimelineEvent[] = live.filter((e) => e.petId === pet.id).map((e) => ({ id: e.id, tag: TAGS[e.kind] ?? 'Update', tone: e.kind === 'health' || e.kind === 'visit' ? 'sage' : e.kind === 'weather' ? 'gold' : 'neutral', date: e.at.replace('Fri, Nov 27 · ', 'Today · '), title: e.text, note: e.actor }));
+  const extra: TimelineEvent[] = live.filter((e) => e.petId === pet.id).map((e) => ({ id: e.id, tag: TAGS[e.kind] ?? 'Update', tone: e.kind === 'health' || e.kind === 'visit' ? 'sage' : e.kind === 'weather' ? 'gold' : 'neutral', date: e.at.replace(`${TODAY_LABEL} · `, 'Today · '), title: e.text, note: e.actor }));
   const timeline = [...extra, ...profile.timeline];
   const weights = WEIGHT_HISTORY[pet.id];
   const milestone = MILESTONES[pet.id];
   const stageIdx = STAGES.indexOf(pet.stage);
-  const progress = ['18%', '50%', '82%'][stageIdx];
+  // Young pets see only the past, the current stage and the next one; Farewell shows only for seniors and pets in farewell care.
+  const stages: ('young' | 'adult' | 'senior' | 'farewell')[] = quiet ? ['young', 'adult', 'senior', 'farewell'] : pet.stage === 'senior' ? ['adult', 'senior', 'farewell'] : [...STAGES].slice(0, Math.min(stageIdx + 2, 3));
+  const curIdx = quiet ? 3 : Math.max(0, stages.indexOf(pet.stage));
+  const progress = `${Math.round(((curIdx + 0.5) / stages.length) * 100) - 8}%`;
 
   return (
     <View style={styles.root}>
@@ -96,12 +101,9 @@ export function PetProfileView({ petId, showBack = true }: Props) {
             accessibilityRole="button"
             accessibilityLabel={`Edit ${pet.name}`}
             onPress={() => (canEdit ? go(`/pets/${pet.id}/edit`) : openAskOwner(`edit ${pet.name}’s profile`))}
-            style={[styles.addPet, { top: 104 }]}
+            style={styles.addPet}
           >
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Edit</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => go('/pets/new')} style={styles.addPet}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>+ Add pet</Text>
           </Pressable>
         </View>
 
@@ -120,11 +122,11 @@ export function PetProfileView({ petId, showBack = true }: Props) {
               <View style={{ position: 'absolute', left: 14, right: 14, top: 13, height: 3, borderRadius: 3, backgroundColor: colors.border }} />
               <View style={{ position: 'absolute', left: 14, top: 13, width: progress as `${number}%`, height: 3, borderRadius: 3, backgroundColor: colors.coralFill }} />
               <View style={{ ...StyleSheet.absoluteFill, flexDirection: 'row' }}>
-                {(['young', 'adult', 'senior', 'farewell'] as const).map((s, i) => {
-                  const current = s === pet.stage;
-                  const done = s !== 'farewell' && STAGES.indexOf(s) < stageIdx;
+                {stages.map((s, i, arr) => {
+                  const current = quiet ? s === 'farewell' : s === pet.stage;
+                  const done = quiet ? s !== 'farewell' : s !== 'farewell' && stages.indexOf(s) < curIdx;
                   return (
-                    <View key={s} style={{ flex: 1, gap: 8, alignItems: i === 0 ? 'flex-start' : i === 3 ? 'flex-end' : 'center' }}>
+                    <View key={s} style={{ flex: 1, gap: 8, alignItems: i === 0 ? 'flex-start' : i === arr.length - 1 ? 'flex-end' : 'center' }}>
                       <View
                         style={[
                           styles.node,
@@ -171,7 +173,7 @@ export function PetProfileView({ petId, showBack = true }: Props) {
             <View style={styles.journey} accessible={false}>
               <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>Weight</Text>
               <LineChart label={`${pet.name}'s weight in pounds`} data={weights.map((w) => ({ label: w.label, value: w.lbs }))} width={300} height={140} color={colors.coral} />
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Latest {weights[weights.length - 1].lbs} lbs</Text>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{`Latest ${weights[weights.length - 1].lbs}\u00A0lbs`}</Text>
             </View>
           ) : null}
 
@@ -193,6 +195,27 @@ export function PetProfileView({ petId, showBack = true }: Props) {
               </Pressable>
             </View>
           ) : null}
+
+          <View style={styles.journey}>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{pet.name}’s passport</Text>
+            {passport ? (
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>
+                {passport.stamps.filter((x) => x.earned).length === 0
+                  ? 'Stamps appear here as real milestones happen, like a first visit report or a finished lesson.'
+                  : `${passport.stamps.filter((x) => x.earned).length} of ${passport.stamps.length} stamps earned: ${passport.stamps.filter((x) => x.earned).slice(0, 3).map((x) => x.title).join(', ')}`}
+              </Text>
+            ) : null}
+            <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+              <Pressable accessibilityRole="link" accessibilityLabel={`Open ${pet.name}’s passport stamps`} onPress={() => go(`/passport?pet=${pet.id}`)} style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.coral }}>See stamps</Text>
+              </Pressable>
+              {quiet || (passport && passport.recap.visits === 0) ? null : (
+                <Pressable accessibilityRole="link" accessibilityLabel={`Play ${pet.name}’s monthly recap`} onPress={() => go('/recap')} style={{ minHeight: 44, justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.coral }}>Monthly recap</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
 
           <PetIdCard petId={pet.id} image={pet.image} breed={pet.breed} />
           <GuidanceSections petId={pet.id} petName={pet.name} />

@@ -1,342 +1,153 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
 import { Text } from '../../src/components/ScaledText';
-import Animated, {
-  useAnimatedScrollHandler,
-  Easing,
-  FadeInDown,
-  FadeInUp,
-  FadeOutUp,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSpring,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { QuestCelebration, QuestsCard } from '../../src/components/juicy/QuestsCard';
-import { petLevel } from '../../src/data/quests';
-import * as Haptics from 'expo-haptics';
-import { BellIcon, ChatIcon, ChevronRight, PawIcon, PlusIcon } from '../../src/components/Icons';
-import { BottomSheet } from '../../src/components/BottomSheet';
-import { Button } from '../../src/components/Button';
-import { RoutineCard } from '../../src/components/care/RoutineCard';
-import { Chip } from '../../src/components/Chip';
-import { PipTip } from '../../src/components/pip/PipTip';
-import { NeedsAttentionCard } from '../../src/components/health/NeedsAttentionCard';
+import { BellIcon, ChatIcon, ChevronRight } from '../../src/components/Icons';
+import { PetSwitcher, useCurrentPet } from '../../src/components/PetSwitcher';
+import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { StoryViewer } from '../../src/components/StoryViewer';
-import { SwipeCard, SwipeCardHandle } from '../../src/components/SwipeCard';
-import { api } from '../../src/data/api';
-import { NOTIFS } from '../../src/data/appContent';
-import { farewellStore, notifStore } from '../../src/data/appState';
-import { petImages } from '../../src/data/images';
-import { CardTheme, HomeFeed, Household, Story } from '../../src/data/types';
-import { useApi } from '../../src/data/useApi';
-import { go, replace, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius, shadows, type } from '../../src/theme';
-import { useReduceMotion } from '../../src/theme/useReduceMotion';
-import { Avatar } from '../../src/components/Avatar';
-import { withAccountKey } from '../../src/components/withAccountKey';
-import { HOUSEHOLD_PETS } from '../../src/data/accounts';
-import { useChat } from '../../src/data/chatStore';
-import { CollapsingBar } from '../../src/components/motion/CollapsingBar';
+import { NeedsAttentionCard } from '../../src/components/health/NeedsAttentionCard';
+import { DueToday } from '../../src/components/home/DueToday';
+import { FirstStep, FirstWeek } from '../../src/components/home/FirstWeek';
+import { NextVisitCard, PendingVisitCard } from '../../src/components/home/NextVisitCard';
+import { QuickLog } from '../../src/components/home/QuickLog';
 import { TimeTint } from '../../src/components/motion/TimeTint';
-import { comingSoon, pushToast } from '../../src/data/ui';
 import { PullToRefresh } from '../../src/components/motion/PullToRefresh';
+import { withAccountKey } from '../../src/components/withAccountKey';
+import { Illustration } from '../../src/components/illustrations';
+import { api } from '../../src/data/api';
+import { notifStore } from '../../src/data/appState';
+import { farewellStore } from '../../src/data/appState';
+import { careLogStore, hasRoutine, progressOf, routineOf, useTodayItems } from '../../src/data/careLog';
+import { useChat } from '../../src/data/chatStore';
 import { greetingFor, useClock } from '../../src/data/clockStore';
+import { nextVisitFor } from '../../src/data/homeData';
 import { useT } from '../../src/data/i18n';
+import { petImages } from '../../src/data/images';
+import { suggestionFor } from '../../src/data/lessonSuggest';
 import { useNotifsFor } from '../../src/data/moments';
-import { currentHouseholdId, useAccount, useCan, useHouseholdId } from '../../src/data/session';
-import { TodayPath } from '../../src/components/care/TodayPath';
-import { useTodayPath } from '../../src/data/useTodayPath';
-import { openAskOwner, openEmergency, openSwitcher } from '../../src/data/ui';
-import { usePlan } from '../../src/data/planStore';
-import { withPreferredDay } from '../../src/data/preferredDay';
-import { useTourTarget } from '../../src/components/demo/useTourTarget';
-import { Badge } from '../../src/components/Badge';
-
-const THEMES: Record<CardTheme, { bg: string; fg: string; tagBg: string; tagFg: string; tagLip: string; btnBg: string; btnFg: string }> = {
-  dark: { bg: colors.inverse, fg: colors.onFill, tagBg: 'rgba(255,255,255,.18)', tagFg: colors.onFill, tagLip: 'rgba(255,255,255,.3)', btnBg: colors.coralFill, btnFg: colors.onFill },
-  sage: { bg: colors.sageLight, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.sageDark, tagLip: colors.lip, btnBg: colors.inverse, btnFg: colors.onFill },
-  gold: { bg: colors.goldTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.goldDark, tagLip: colors.lip, btnBg: colors.inverse, btnFg: colors.onFill },
-  pink: { bg: colors.pinkTint, fg: colors.charcoal, tagBg: colors.card, tagFg: colors.coralPressed, tagLip: colors.lip, btnBg: colors.coralFill, btnFg: colors.onFill },
-};
+import { recordsStore, vaccinesOf } from '../../src/data/petRecords';
+import { customerVisits, scheduleStore } from '../../src/data/schedule';
+import { useAccount, useHouseholdId } from '../../src/data/session';
+import { Story } from '../../src/data/types';
+import { TODAY_LABEL } from '../../src/data/today';
+import { pushToast } from '../../src/data/ui';
+import { useApi } from '../../src/data/useApi';
+import { go, useTopPad } from '../../src/nav';
+import { chunky, colors, fonts, radius } from '../../src/theme';
+import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
 export default withAccountKey(Home);
 
 function Home() {
   const top = useTopPad();
-  const { height: winH } = useWindowDimensions();
-  const reduce = useReduceMotion();
-  const household = useApi<Household>(() => api.getHousehold(), []);
-  const storiesLoaded = useApi<Story[]>(() => api.getStories(), []);
-  const [petId, setPetId] = useState<string>(() => HOUSEHOLD_PETS[currentHouseholdId()][0]);
   const t = useT();
   const clock = useClock();
   const me = useAccount();
-  const canAddPet = useCan('pets.add');
-  const canEditPet = useCan('pets.edit');
-  const canEditPlan = useCan('plan.edit');
-  const householdId = useHouseholdId();
+  const hh = useHouseholdId();
+  const { pet, pets, setPetId, household } = useCurrentPet();
+  const storiesLoaded = useApi<Story[]>(() => api.getStories(), []);
   const { unread: chatUnread } = useChat();
-  const feed = useApi<HomeFeed>(() => api.getHomeFeed(petId), [petId]);
-  const passport = useApi(() => api.getPassport(), [petId]);
-  const lvl = petLevel(passport ? passport.stamps.filter((x) => x.earned).length : 0);
-
+  const { read: notifRead, gone: notifGone } = notifStore.use();
+  const notifs = useNotifsFor(hh);
+  const { pets: farewellPets } = farewellStore.use();
+  scheduleStore.use();
+  recordsStore.use();
+  const log = careLogStore.use();
+  const items = useTodayItems(pet?.id ?? '');
+  const reduce = useReduceMotion();
   const [seenStories, setSeenStories] = useState<Record<string, boolean>>({});
-  const stories: Story[] = (storiesLoaded ?? []).map((s) => (seenStories[s.id] ? { ...s, seen: true } : s));
   const [storyIdx, setStoryIdx] = useState(-1);
 
-  const [cardIdx, setCardIdx] = useState(0);
-  const [menuPet, setMenuPet] = useState<{ id: string; name: string } | null>(null);
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    scrollY.value = e.contentOffset.y;
-  });
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cardRef = useRef<SwipeCardHandle>(null);
-  const tourRings = useTourTarget('home-rings');
-  const [plan] = usePlan();
-  const { read: notifRead, gone: notifGone } = notifStore.use();
-  const notifs = useNotifsFor(householdId);
-  const { pets: farewellPets } = farewellStore.use();
-  const quiet = !!farewellPets[petId]; // farewell mode: no celebrations, promotions or reminders
+  const narrow = useWindowDimensions().width < 360;
+  if (!household || !pet) return <ScreenSkeleton variant="home" />;
 
-  const [prevPet, setPrevPet] = useState(petId);
-  if (prevPet !== petId) {
-    setPrevPet(petId);
-    setCardIdx(0);
-  }
-  useEffect(() => () => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-  }, []);
-
-  const pet = household?.pets.find((p) => p.id === petId);
-  const path = useTodayPath(pet);
-
-  const showToast = (t: string) => {
-    setToast(t);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2300);
-  };
-
-  const logPlay = () => go(`/care/do/play?pet=${petId}`);
-
-  const nextCard = () => setCardIdx((i) => i + 1);
-
-  if (!household || !feed || !pet) {
-    return <ScreenSkeleton variant="home" />;
-  }
-
-  const doneCount = feed.week.filter((d) => d.done).length;
-  const cards = quiet ? [] : feed.cards.map((c) => withPreferredDay(c, plan));
+  const quiet = !!farewellPets[pet.id]; // farewell mode: no reminders, no suggestions, nothing to log
+  const stories: Story[] = (storiesLoaded ?? []).map((s) => (seenStories[s.id] ? { ...s, seen: true } : s));
   const hasUnread = notifs.some((n) => !notifRead[n.id] && !notifGone[n.id]);
-  const card = cards[cardIdx];
-  const left = cards.length - cardIdx;
-  const th = card ? THEMES[card.theme] : THEMES.sage;
+  const unreadChat = chatUnread[hh] ?? 0;
+  const next = nextVisitFor(hh);
+  const routine = routineOf(pet.id, log);
+  const setUp = hasRoutine(routine);
+  const prog = progressOf(items);
+  const lesson = suggestionFor(pet.id, pet.species);
+  const v = customerVisits(hh);
+  const newOwner = !quiet && v.past.length === 0 && !setUp;
+  const steps: FirstStep[] = [
+    { id: 'routine', label: 'Set up the routine', done: setUp, href: `/pets/${pet.id}/routine` },
+    { id: 'records', label: 'Add vet records', done: vaccinesOf(pet.id).length > 0, href: `/health?tab=documents&pet=${pet.id}` },
+    { id: 'lesson', label: 'Try a lesson', done: Object.keys(log.lessons).length > 0, href: lesson.href },
+  ];
+  const greeting = t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName });
 
   return (
-    <View style={styles.root}>
+    <View style={s.root}>
       <TimeTint minutes={clock.minutes} />
-      <PullToRefresh scrollYValue={scrollY} onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Everything is up to date'); r(); }, 900))} contentContainerStyle={{ paddingTop: top, paddingBottom: 28, gap: 18 }} showsVerticalScrollIndicator={false}>
-        {/* Hero: big pet photo with the greeting on it */}
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={[styles.hero, chunky, winH < 700 ? { height: 204 } : null]}>
-          <Image source={petImages[pet.image]} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={pet.name} />
-          <LinearGradient colors={['rgba(35,35,38,.45)', 'rgba(35,35,38,0)', 'rgba(35,35,38,.78)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
-          <View style={styles.heroTop}>
-            {me ? (
-              <Pressable accessibilityRole="link" accessibilityLabel={`${t('Profile')}: ${me.name}`} onPress={() => go('/profile')} style={styles.avatarBtn}>
-                <Avatar account={me} size={40} />
-              </Pressable>
-            ) : <View />}
-          <View style={styles.headerBtns}>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`Care rhythm: ${doneCount} of 5 days this week`}
-              onPress={() => go('/passport')}
-              style={[styles.rhythmPill, chunky]}
-            >
-              <WigglePaw reduce={reduce} />
-              <Text style={styles.rhythmTxt}>{doneCount}/5</Text>
-            </Pressable>
-            <RoundBtn label={chatUnread[householdId] > 0 ? `${t('Chat with your Care Coordinator')}, ${chatUnread[householdId]} unread` : t('Chat with your Care Coordinator')} dot={chatUnread[householdId] > 0 ? colors.sage : null} count={chatUnread[householdId]} onPress={() => go('/chat')}>
+      <PullToRefresh onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Everything is up to date'); r(); }, 900))} contentContainerStyle={{ paddingTop: top - 8, paddingBottom: 28, gap: 14 }} showsVerticalScrollIndicator={false}>
+        {/* Header: one small row, then the greeting */}
+        <View style={s.headerRow}>
+          <PetSwitcher pets={pets} current={pet} onPick={setPetId} />
+          <View style={s.icons}>
+            <RoundBtn label={unreadChat > 0 ? `${t('Chat with your Care Coordinator')}, ${unreadChat} ${t('unread messages')}` : t('Chat with your Care Coordinator')} count={unreadChat} onPress={() => go('/chat')}>
               <ChatIcon size={19} />
             </RoundBtn>
-            <RoundBtn label="Notifications, new updates" dot={hasUnread ? colors.coral : null} onPress={() => go('/notifications')}>
+            <RoundBtn label={hasUnread ? t('Notifications, new updates') : t('Notifications')} dot={hasUnread} onPress={() => go('/notifications')}>
               <BellIcon />
             </RoundBtn>
           </View>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${t('Switch account')}. ${household.owner.firstName}`} onPress={openSwitcher} style={styles.heroBottom}>
-            <Text style={styles.heroDate}>{feed.dateLabel}</Text>
-            <Text accessibilityRole="header" numberOfLines={2} style={[styles.heroGreeting, winH < 700 ? { fontSize: 22, lineHeight: 26 } : null]}>{t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })}</Text>
-            <Badge label={`${pet.name} · Level ${lvl.level} ${lvl.name}`} accessibilityLabel={`${pet.name}, level ${lvl.level} ${lvl.name}`} custom={{ bg: colors.sunny, ink: colors.onBright, lip: colors.sunnyLip }} style={{ marginTop: 2 }} />
-          </Pressable>
-        </Animated.View>
-
-        {/* Stories */}
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(60)}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRow}>
-            {stories.map((s, i) => (
-              <StoryChip key={s.id} story={s} onPress={() => setStoryIdx(i)} reduce={reduce} />
-            ))}
-          </ScrollView>
-        </Animated.View>
-
-        {/* Pet switcher */}
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(100)} style={styles.petRow}>
-          {household.pets.map((p) => (
-            <Chip
-              key={p.id}
-              label={p.name}
-              selected={p.id === petId}
-              tilt
-              onPress={() => setPetId(p.id)}
-              onLongPress={() => setMenuPet({ id: p.id, name: p.name })}
-              left={<Image source={petImages[p.image]} style={styles.chipImg} accessibilityLabel="" />}
-            />
-          ))}
-          {canAddPet ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Add a pet" onPress={() => go('/pets/new')} style={styles.addPet}>
-              <PlusIcon size={18} color={colors.text2} />
-            </Pressable>
-          ) : null}
-        </Animated.View>
-
-        <TodayPath pet={pet} nodes={path.nodes} items={path.items} name={pet.name} />
-        <NeedsAttentionCard householdId={householdId} />
-        <PipTip householdId={householdId} />
-
-        {/* Today's routine: only what the owner set up, each item with its source */}
-        {quiet ? null : <Animated.View {...(tourRings as object)} entering={FadeInDown.springify().damping(10).stiffness(170).delay(140)}><RoutineCard pet={pet} items={path.items} /></Animated.View>}
-
-        {/* Bento tiles: mixed sizes */}
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(170)} style={styles.bento}>
-          <Pressable accessibilityRole="link" accessibilityLabel={t('Visits')} onPress={() => go('/visits')} style={[styles.tileBig, { backgroundColor: colors.leaf, borderBottomColor: colors.leafLip }]}>
-            <PawIcon size={34} color={colors.onFill} />
-            <View style={{ gap: 2 }}>
-              <Text style={{ fontFamily: fonts.headingBold, fontSize: 22, color: colors.onFill }}>{t('Visits')}</Text>
-            </View>
-          </Pressable>
-          <View style={{ flex: 1, gap: 12 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={canEditPlan ? 'My plan' : 'My plan, view only'} onPress={() => go(canEditPlan ? '/plan/manage' : '/plan')} style={[styles.tileSmall, { backgroundColor: colors.sunny, borderBottomColor: colors.sunnyLip }]}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.onBright }}>{t('My plan')}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Emergency help')} onPress={openEmergency} style={[styles.tileSmall, { backgroundColor: colors.pinkTint, borderBottomColor: colors.pinkLip }]}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.coralPressed }}>{t('Emergency')}</Text>
-            </Pressable>
-          </View>
-        </Animated.View>
-
-        <View style={{ marginHorizontal: 20 }}><QuestsCard petName={pet.name} onPlayPress={logPlay} /></View>
-
-        {/* Today cards */}
-        <View style={{ paddingHorizontal: 20, gap: 10 }}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.h3}>{t('Today for {name}', { name: pet.name })}</Text>
-            <Text style={styles.date2}>{card ? `${cardIdx + 1} of ${cards.length}` : 'Done'}</Text>
-          </View>
-          <View style={{ height: 196 }}>
-            {left > 2 ? <View style={[styles.back, { left: 20, right: 20, top: 20, backgroundColor: colors.border }]} /> : null}
-            {left > 1 ? <View style={[styles.back, { left: 10, right: 10, top: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} /> : null}
-            {card ? (
-              <SwipeCard key={`${petId}-${card.id}`} ref={cardRef} onDismiss={nextCard} style={{ bottom: 10 }}>
-                <View style={[styles.card, shadowCard, { backgroundColor: th.bg }]} accessibilityLabel={`${card.tag}. ${card.title}. ${card.body}`}>
-                  <View style={styles.rowBetween}>
-                    <Badge label={card.tag} custom={{ bg: th.tagBg, ink: th.tagFg, lip: th.tagLip }} />
-                  </View>
-                  <View style={{ gap: 4 }}>
-                    <Text style={{ fontFamily: fonts.heading, fontSize: 18, lineHeight: 23, color: th.fg }}>{card.title}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: th.fg, opacity: 0.85 }}>{card.body}</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 'auto' }}>
-                    <Pressable
-                      accessibilityRole="link"
-                      accessibilityLabel={card.cta}
-                      onPress={() => go(card.href)}
-                      style={[styles.cardBtn, { backgroundColor: th.btnBg }]}
-                    >
-                      <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: th.btnFg }}>{card.cta}</Text>
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Next card"
-                      onPress={() => cardRef.current?.dismiss()}
-                      style={[styles.skip, { borderColor: th.fg }]}
-                    >
-                      <ChevronRight size={18} color={th.fg} />
-                    </Pressable>
-                  </View>
-                </View>
-              </SwipeCard>
-            ) : (
-              <Animated.View entering={FadeInUp.springify().damping(10).stiffness(170)} style={styles.allDone}>
-                <Text style={{ fontFamily: fonts.heading, fontSize: 18, color: colors.sageDark }}>You’re all caught up</Text>
-                <Pressable accessibilityRole="button" onPress={() => setCardIdx(0)} style={styles.again}>
-                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.sageDark }}>{t('See cards again')}</Text>
-                </Pressable>
-              </Animated.View>
-            )}
-          </View>
+        </View>
+        <View style={{ paddingHorizontal: 20, gap: 2 }}>
+          <Text accessibilityRole="header" style={[s.greeting, narrow ? { fontSize: 22, lineHeight: 28 } : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{greeting}</Text>
+          <Text style={s.date}>{TODAY_LABEL}</Text>
         </View>
 
-        {/* Care rhythm: weekly, rest days count, never punishing */}
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(260)} style={styles.rhythm}>
-          <View style={styles.rowBetween}>
-            <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Care rhythm</Text>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            {feed.week.map((d, i) => (
-              <View key={i} style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${d.day}: ${d.done ? 'care day done' : d.today ? 'today' : 'rest day'}`}>
-                <RhythmPaw done={d.done} today={d.today} index={i} quiet={quiet} />
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: d.today ? colors.charcoal : colors.text3 }}>{d.day}</Text>
-              </View>
-            ))}
-          </View>
-          {quiet ? null : (
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 }}>
-              1 more care day earns the <Text style={{ fontFamily: fonts.bodyXBold }}>Steady Week</Text> stamp.
-            </Text>
-          )}
-        </Animated.View>
+        {/* 1. the next or live visit */}
+        {next ? <NextVisitCard next={next} /> : quiet ? null : <PendingVisitCard petName={pet.name} />}
 
-        {/* Recap (hidden in farewell mode) */}
-        {quiet ? null : <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(320)}>
-          <Pressable accessibilityRole="link" onPress={() => go('/recap')} style={styles.recap}>
-            <SpinRing reduce={reduce} label={feed.recap.month} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill }}>{feed.recap.title}</Text>
+        {/* 2. what is due (routine and vet only), or the first-week checklist */}
+        {quiet ? <QuietCard petId={pet.id} name={pet.name} /> : newOwner ? <FirstWeek steps={steps} /> : null}
+        {quiet || newOwner ? null : <DueToday petId={pet.id} petName={pet.name} items={items} hasRoutine={setUp} />}
+
+        {/* 3. quick log */}
+        {quiet ? null : <QuickLog petId={pet.id} />}
+
+        {/* below the fold */}
+        {!quiet && items.length > 0 ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${t('Routine progress')}: ${prog.done} ${t('of')} ${prog.total} ${t('done today')}`} onPress={() => go('/care')} style={s.progress}>
+            <View style={{ flex: 1, gap: 8 }}>
+              <Text style={s.progTitle}>{prog.done} {t('of')} {prog.total} {t('done today')}</Text>
+              <View style={s.track}><View style={[s.fill, { width: `${prog.total ? (prog.done / prog.total) * 100 : 0}%` }]} /></View>
             </View>
-            <ChevronRight size={18} color={colors.onFill} strokeWidth={2} />
+            <ChevronRight size={18} color={colors.text3} />
           </Pressable>
-        </Animated.View>}
+        ) : null}
+
+        {quiet ? null : <NeedsAttentionCard householdId={hh} />}
+
+        {quiet ? null : (
+          <Pressable accessibilityRole="link" accessibilityLabel={`${t('Lesson')}: ${t(lesson.title)}, ${lesson.min} ${t('min')}`} onPress={() => go(lesson.href)} style={s.lesson}>
+            <Illustration name="treat" size={44} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.lessonK}>{t('Try a lesson')} · {lesson.min} {t('min')}</Text>
+              <Text style={s.lessonT}>{t(lesson.title)}</Text>
+            </View>
+            <ChevronRight size={18} color={colors.text3} />
+          </Pressable>
+        )}
+
+        {stories.length > 0 ? (
+          <View style={{ gap: 8 }}>
+            <Text accessibilityRole="header" style={[s.h2, { paddingHorizontal: 20 }]}>{t('Stories')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storyRow}>
+              {stories.map((st, i) => (
+                <StoryChip key={st.id} story={st} onPress={() => setStoryIdx(i)} reduce={reduce} />
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
       </PullToRefresh>
-      <CollapsingBar scrollY={scrollY} top={top} title={t('{greeting}, {name}', { greeting: t(greetingFor(clock.minutes)), name: me?.firstName ?? household.owner.firstName })} />
-
-      {toast ? (
-        <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} exiting={FadeOutUp.duration(250)} style={styles.toast} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>{toast}</Text>
-        </Animated.View>
-      ) : null}
-
-      <QuestCelebration petName={pet.name} />
-
-      <BottomSheet visible={!!menuPet} onClose={() => setMenuPet(null)} title={menuPet?.name ?? ''}>
-        <Button label="Open profile" variant="dark" height={52} fontSize={16} onPress={() => { const id = menuPet?.id; setMenuPet(null); if (id) go(`/pets/${id}`); }} />
-        <Button label="Edit pet" variant="outline" height={48} fontSize={15} onPress={() => { const m = menuPet; setMenuPet(null); if (!m) return; if (canEditPet) go(`/pets/${m.id}/edit`); else openAskOwner(`edit ${m.name}’s profile`); }} />
-        <Button label="Health & records" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?pet=${id}`); }} />
-        <Button label="Pet ID" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/pets/${id}`); }} />
-        <Button label="Documents" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?tab=documents&pet=${id}`); }} />
-        <Button label="Log a symptom" variant="outline" height={48} fontSize={15} onPress={() => { const id = menuPet?.id; setMenuPet(null); go(`/health?tab=monitoring&pet=${id}`); }} />
-        <Button label="Add a photo" variant="outline" height={48} fontSize={15} onPress={() => { setMenuPet(null); comingSoon('Adding photos'); }} />
-        <Button label="Share passport" variant="outline" height={48} fontSize={15} onPress={() => { setMenuPet(null); go('/passport'); }} />
-      </BottomSheet>
 
       {storyIdx >= 0 ? (
         <StoryViewer
@@ -350,69 +161,28 @@ function Home() {
   );
 }
 
-const shadowCard = shadows.bar;
-
-function RoundBtn({ children, label, dot, count, onPress }: { children: React.ReactNode; label: string; dot: string | null; count?: number; onPress: () => void }) {
+function QuietCard({ petId, name }: { petId: string; name: string }) {
+  const t = useT();
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={[styles.round, chunky]}>
-      {children}
-      {dot && count ? (
-        <View style={[styles.countBadge, { backgroundColor: dot }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{count > 9 ? '9+' : count}</Text></View>
-      ) : dot ? <View style={[styles.badgeDot, { backgroundColor: dot }]} /> : null}
+    <Pressable accessibilityRole="link" accessibilityLabel={t('{name}’s care, gently', { name })} onPress={() => go(`/pets/${petId}/farewell`)} style={s.lesson}>
+      <Illustration name="house" size={44} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.lessonT}>{t('{name}’s care, gently', { name })}</Text>
+        <Text style={s.lessonK}>{t('No reminders. Take all the time you need.')}</Text>
+      </View>
+      <ChevronRight size={18} color={colors.text3} />
     </Pressable>
   );
 }
 
-
-function RhythmPaw({ done, today, index, quiet }: { done: boolean; today: boolean; index: number; quiet: boolean }) {
-  const reduce = useReduceMotion();
-  const k = useSharedValue(done && !reduce && !quiet ? 0 : 1);
-  useEffect(() => {
-    if (done && !reduce && !quiet) k.value = withDelay(index * 70, withSpring(1, { damping: 6, stiffness: 240 }));
-  }, [done, reduce, quiet, index, k]);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }));
+function RoundBtn({ children, label, dot, count, onPress }: { children: React.ReactNode; label: string; dot?: boolean; count?: number; onPress: () => void }) {
   return (
-    <Animated.View style={[{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }, done ? { backgroundColor: colors.sunny, borderBottomWidth: 3, borderBottomColor: colors.sunnyLip } : today ? { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.sunny } : { backgroundColor: colors.surface }, st]}>
-      <PawIcon size={20} color={done ? colors.onBright : colors.text3} />
-    </Animated.View>
-  );
-}
-
-function CheckGlyph() {
-  return <Text style={{ color: colors.onFill, fontSize: 15, fontFamily: fonts.bodyXBold }}>✓</Text>;
-}
-
-function WigglePaw({ reduce }: { reduce: boolean }) {
-  const r = useSharedValue(0);
-  useEffect(() => {
-    if (reduce) return;
-    r.value = withRepeat(
-      withSequence(withTiming(-6, { duration: 300 }), withTiming(6, { duration: 600 }), withTiming(0, { duration: 300 }), withTiming(0, { duration: 1200 })),
-      -1,
-    );
-  }, [reduce, r]);
-  const s = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
-  return (
-    <Animated.View style={s}>
-      <PawIcon size={18} color={colors.gold} />
-    </Animated.View>
-  );
-}
-
-function SpinRing({ reduce, label }: { reduce: boolean; label: string }) {
-  const r = useSharedValue(0);
-  useEffect(() => {
-    if (reduce) return;
-    r.value = withRepeat(withTiming(360, { duration: 12000, easing: Easing.linear }), -1);
-  }, [reduce, r]);
-  const s = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
-  return (
-    <View style={{ width: 52, height: 52 }}>
-      <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 26, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.pink }, s]} />
-      <View style={{ position: 'absolute', left: 7, top: 7, right: 7, bottom: 7, borderRadius: 22, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.heading, fontSize: 14, color: colors.onFill }}>{label}</Text>
-      </View>
-    </View>
+    <Pressable accessibilityRole="link" accessibilityLabel={label} {...({ title: label } as object)} onPress={onPress} style={[s.round, chunky]}>
+      {children}
+      {count ? (
+        <View style={[s.countBadge, { backgroundColor: colors.coralFill }]}><Text style={{ fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill }}>{count > 9 ? '9+' : count}</Text></View>
+      ) : dot ? <View style={s.badgeDot} /> : null}
+    </Pressable>
   );
 }
 
@@ -424,7 +194,7 @@ function StoryChip({ story, onPress, reduce }: { story: Story; onPress: () => vo
   }, [reduce, story.seen, r]);
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${story.label}, ${story.seen ? 'seen' : 'new'} story`} onPress={onPress} style={styles.storyChip}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${story.label}, ${story.seen ? 'seen' : 'new'} story`} onPress={onPress} style={s.storyChip}>
       <View style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View
           style={[
@@ -433,57 +203,33 @@ function StoryChip({ story, onPress, reduce }: { story: Story; onPress: () => vo
             spin,
           ]}
         />
-        <Image source={petImages[story.image]} style={styles.storyImg} accessibilityLabel="" />
+        <Image source={petImages[story.image]} style={s.storyImg} accessibilityLabel="" />
       </View>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.charcoal }} numberOfLines={1}>{story.label}</Text>
+      <Text style={s.storyLabel}>{story.label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  hero: { marginHorizontal: 16, height: 300, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.inverse, justifyContent: 'space-between' },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12 },
-  heroBottom: { padding: 18, gap: 6, minHeight: 44 },
-  heroDate: { fontFamily: fonts.bodyBold, fontSize: 14, color: 'rgba(255,255,255,.9)' },
-  heroGreeting: { fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 36, color: colors.onFill },
-  levelBadge: { alignSelf: 'flex-start', backgroundColor: colors.sunny, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, borderBottomWidth: 3, borderBottomColor: colors.sunnyLip },
-  bento: { marginHorizontal: 20, flexDirection: 'row', gap: 12 },
-  tileBig: { flex: 1.25, minHeight: 150, borderRadius: 24, padding: 16, justifyContent: 'space-between', borderBottomWidth: 5 },
-  tileSmall: { flex: 1, minHeight: 69, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center', borderBottomWidth: 4 },
-  header: { paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', rowGap: 8 },
-  avatarBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  countBadge: { position: 'absolute', top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, borderWidth: 2, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  headerBtns: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  date: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text3 },
-  date2: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
-  rhythmPill: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rhythmTxt: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
+  headerRow: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  icons: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  greeting: { fontFamily: fonts.headingBold, fontSize: 26, lineHeight: 32, color: colors.charcoal },
+  date: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  badgeDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.card },
-  storyRow: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 2, minHeight: 92 },
-  storyChip: { width: 68, alignItems: 'center', gap: 6 },
+  countBadge: { position: 'absolute', top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, borderWidth: 2, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  badgeDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.card, backgroundColor: colors.coral },
+  progress: { marginHorizontal: 20, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14 },
+  progTitle: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
+  track: { height: 10, borderRadius: 5, backgroundColor: colors.surface, overflow: 'hidden' },
+  fill: { height: 10, borderRadius: 5, backgroundColor: colors.leaf },
+  lesson: { marginHorizontal: 20, minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.sunnyTint, borderRadius: radius.xl, padding: 14 },
+  lessonK: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 },
+  lessonT: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
+  h2: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
+  storyRow: { gap: 12, paddingHorizontal: 20, paddingBottom: 2 },
+  storyChip: { width: 88, alignItems: 'center', gap: 6 },
   storyImg: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: colors.cream },
-  petRow: { paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
-  chipImg: { width: 28, height: 28, borderRadius: 14 },
-  addPet: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  planBtn: { marginLeft: 'auto', minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, justifyContent: 'center' },
-  planTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
-  ringsCard: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.sheet, padding: 18, flexDirection: 'row', gap: 16, alignItems: 'center' },
-  ringsTitle: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3 },
-  logPlay: { minHeight: 44, marginTop: 2, borderRadius: 999, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center' },
-  logPlayTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.goldDark },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  h3: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
-  back: { position: 'absolute', height: 176, borderRadius: 26 },
-  card: { flex: 1, borderRadius: 26, padding: 18, gap: 10 },
-  tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, overflow: 'hidden', fontFamily: fonts.bodyXBold, fontSize: 13 },
-  cardBtn: { flex: 1, height: 46, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  skip: { width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', opacity: 0.8 },
-  allDone: { ...StyleSheet.absoluteFill, bottom: 10, borderRadius: 26, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 20 },
-  again: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
-  rhythm: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
-  dot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  recap: { marginHorizontal: 20, flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.inverse, borderRadius: radius.xl, padding: 16 },
-  toast: { position: 'absolute', alignSelf: 'center', top: 56, backgroundColor: colors.inverse, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, zIndex: 40 },
+  storyLabel: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16, color: colors.charcoal, textAlign: 'center' },
 });
+

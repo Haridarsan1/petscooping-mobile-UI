@@ -1,3 +1,4 @@
+import { shiftText } from './today';
 import { PetSpecies, SERVICE_SPECIES, ServiceId } from '../pricing/services';
 import { colors } from '../theme';
 
@@ -263,11 +264,11 @@ export const serviceById = (id: string) => SERVICES.find((s) => s.id === id);
 
 /** Demo next-visit labels, shown only when the service is in the plan. */
 export const NEXT_VISIT: Partial<Record<ServiceId, string>> = {
-  yard: 'Mon, Nov 30',
-  litter: 'Thu, Dec 3',
-  groom: 'Sat, Dec 5',
-  vet: 'Sat, Dec 12',
-  train: 'Wed, Dec 16',
+  yard: shiftText('Mon, Nov 30'),
+  litter: shiftText('Thu, Dec 3'),
+  groom: shiftText('Sat, Dec 5'),
+  vet: shiftText('Sat, Dec 12'),
+  train: shiftText('Wed, Dec 16'),
 };
 
 export const HOW_IT_WORKS = [

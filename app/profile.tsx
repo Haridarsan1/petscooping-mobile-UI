@@ -31,10 +31,17 @@ import { go, useTopPad } from '../src/nav';
 import { colors, fonts, radius, type } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 import { Platform } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { openEmergency } from '../src/data/ui';
+
+type Sec = 'profile' | 'household' | 'plan' | 'notifications' | 'settings' | 'help';
+const SECS: Record<Sec, string> = { profile: 'Profile', household: 'Household', plan: 'Plan and billing', notifications: 'Notification settings', settings: 'Settings', help: 'Help' };
 
 type SheetId = 'invite' | 'card' | 'delete' | 'terms' | 'phone' | 'remove' | null;
 
 export default function Profile() {
+  const params = useLocalSearchParams<{ s?: string }>();
+  const sec: Sec = (Object.keys(SECS) as Sec[]).includes(params.s as Sec) ? (params.s as Sec) : 'profile';
   const top = useTopPad();
   const t = useT();
   const reduce = useReduceMotion();
@@ -79,12 +86,12 @@ export default function Profile() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 48, gap: 16 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <BackButton label="Back to Home" fallback="/" />
-          <Text accessibilityRole="header" style={type.h1}>{t('Profile')}</Text>
+          <BackButton label="Back to Account" fallback="/account" />
+          <Text accessibilityRole="header" style={type.h1}>{t(SECS[sec])}</Text>
         </View>
 
         {/* who */}
-        <View style={styles.card}>
+        {sec === 'profile' ? <View style={styles.card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Avatar account={me} size={60} />
             <View style={{ flex: 1, gap: 4 }}>
@@ -95,7 +102,7 @@ export default function Profile() {
           </View>
           {!canPlan ? <Text style={styles.hint}>{owner}. You can view the plan and visits, but not change plan, payment or pets.</Text> : null}
           <Button label={t('Switch account')} variant="outline" height={44} fontSize={14} onPress={openSwitcher} />
-        </View>
+        </View> : null}
 
         {note ? (
           <View style={styles.noteBox} accessibilityLiveRegion="polite" accessibilityRole="alert">
@@ -104,16 +111,21 @@ export default function Profile() {
           </View>
         ) : null}
 
+        {sec === 'profile' ? (
         <Section title={t('Personal info')}>
           <Line label={t('Name')} value={me.name} />
           <Line label={t('Email')} value={me.email ?? ''} />
           <Line label={t('Phone')} value={info.phone} action={{ label: 'Edit', onPress: () => (canPay ? (setPhone(info.phone), setSheet('phone')) : openAskOwner('change the phone number')) }} last />
         </Section>
+        ) : null}
 
+        {sec === 'profile' ? (
         <Section title={t('Addresses')}>
           <Line label={t('Home address')} value={`${info.address.line1}, ${info.address.line2}`} sub={`Access note: ${info.address.note}`} last />
         </Section>
+        ) : null}
 
+        {sec === 'household' ? (
         <Section title={t('Household members')}>
           {members.map((m, i) => (
             <Line key={m.id} label={m.name} value={m.status ? `${m.role} · ${m.status}` : m.role} sub={m.email} last={i === members.length - 1} />
@@ -126,7 +138,9 @@ export default function Profile() {
           ))}
           {!canRemove ? <Text style={styles.hint}>{owner} to remove a pet.</Text> : null}
         </Section>
+        ) : null}
 
+        {sec === 'plan' ? (
         <Section title={t('Payment methods')}>
           {store.cards[hh].map((c, i) => (
             <Line key={c.id} label={c.label} value={c.pending ? 'Pending · demo' : c.primary ? 'Primary' : ''} last={i === store.cards[hh].length - 1} />
@@ -134,7 +148,9 @@ export default function Profile() {
           <Button label={t('Add card')} variant="outline" height={44} fontSize={14} onPress={() => (canPay ? (setCardSent(false), setSheet('card')) : openAskOwner('add a payment card'))} />
           {!canPay ? <Text style={styles.hint}>{owner}.</Text> : null}
         </Section>
+        ) : null}
 
+        {sec === 'plan' ? (
         <Section title={t('Subscription')}>
           <Line label="Monthly plan" value={`$${quote.total}/month`} sub={`${quote.serviceCount} ${quote.serviceCount === 1 ? 'service' : 'services'}. ${DEMO_PRICING_NOTE}`} last />
           <Button label={t('Visits')} variant="outline" height={44} fontSize={14} onPress={() => go('/visits')} />
@@ -142,7 +158,9 @@ export default function Profile() {
           {!canPlan ? <Button label="Ask to change the plan" variant="outline" height={44} fontSize={14} onPress={() => openAskOwner('change the plan')} /> : null}
           {!canPlan ? <Text style={styles.hint}>{owner} to change the plan.</Text> : null}
         </Section>
+        ) : null}
 
+        {sec === 'notifications' ? (
         <Section title={t('Notification settings')}>
           {NOTIF_PREFS.map(([k, label, sub], i) => (
             <View key={k} style={[styles.prefRow, i < NOTIF_PREFS.length - 1 ? styles.rule : null]}>
@@ -154,7 +172,9 @@ export default function Profile() {
             </View>
           ))}
         </Section>
+        ) : null}
 
+        {sec === 'settings' ? (
         <Section title={t('Accessibility')}>
           <Text style={styles.value}>{t('Text size')}: {Math.round(settings.textScale * 100)}%</Text>
           <Slider
@@ -199,21 +219,26 @@ export default function Profile() {
           </View>
           <Text style={styles.muted}>Español applies to Home, Services, Profile and sign-in.</Text>
         </Section>
+        ) : null}
 
+        {sec === 'profile' ? (
         <Section title={t('Privacy')}>
           <Button label={t('Download my data')} variant="outline" height={44} fontSize={14} onPress={() => { requestDataCopy(hh); flash(t('We’ll email a copy · demo')); }} />
           {store.dataRequested[hh] ? <Text style={styles.hint}>{t('We’ll email a copy · demo')}</Text> : null}
           <Button label={t('Delete account')} variant="outline" height={44} fontSize={14} style={{ borderColor: colors.coralPressed }} textStyle={{ color: colors.coralPressed }} onPress={() => (canDelete ? (setConfirmText(''), setSheet('delete')) : openAskOwner('delete the account'))} />
           {!canDelete ? <Text style={styles.hint}>{owner}.</Text> : null}
         </Section>
+        ) : null}
 
+        {sec === 'help' ? (
         <Section title={t('Help and support')}>
           <Button label={t('Chat with your Care Coordinator')} variant="dark" height={44} fontSize={14} onPress={() => go('/chat')} />
           <Button label={t('Terms and privacy')} variant="outline" height={44} fontSize={14} onPress={() => setSheet('terms')} />
           <Line label={t('App version')} value={`${version} · demo`} last />
         </Section>
+        ) : null}
 
-        <Button label={t('Sign out')} variant="dark" height={52} fontSize={15} onPress={confirmSignOut} />
+        {sec === 'help' ? <Button label={t('Emergency help')} variant="outline" height={48} fontSize={15} onPress={openEmergency} /> : null}
         <Text style={styles.muted}>Demonstration data. Nothing here is real, and no payment is taken.</Text>
       </ScrollView>
 
