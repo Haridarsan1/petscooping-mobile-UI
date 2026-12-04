@@ -5,7 +5,7 @@ import { Text } from '../ScaledText';
 import { CheckIcon, ChevronRight } from '../Icons';
 import { useT } from '../../data/i18n';
 import { go } from '../../nav';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 
 export type FirstStep = { id: 'routine' | 'records' | 'lesson'; label: string; done: boolean; href: string };
 
@@ -31,9 +31,9 @@ export function FirstWeek({ steps }: { steps: FirstStep[] }) {
 }
 
 const s = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 4, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 4, ...cardEdge },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  title: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
   count: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.text3 },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },

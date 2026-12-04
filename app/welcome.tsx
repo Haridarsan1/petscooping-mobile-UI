@@ -24,7 +24,7 @@ import { petImages } from '../src/data/images';
 import { CoverageResult, LifeStage, Species, StarterPlanItem } from '../src/data/types';
 import { startTour } from '../src/data/demoActions';
 import { go, useTopPad } from '../src/nav';
-import { colors, fonts, type } from '../src/theme';
+import { colors, fonts, type, cardEdge } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 
 const STAGES: [LifeStage, string][] = [['young', 'New pet'], ['adult', 'Adult'], ['senior', 'Senior']];
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   zip: { flex: 1, minWidth: 0, height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 1.4, color: colors.charcoal },
   okCard: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.sageLight, borderRadius: 18, padding: 16 },
   okDot: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
-  noCard: { gap: 14, backgroundColor: colors.card, borderRadius: 18, padding: 18 },
+  noCard: { gap: 14, backgroundColor: colors.card, borderRadius: 18, padding: 18, ...cardEdge },
   progress: { height: 8, borderRadius: 8, backgroundColor: colors.border, overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.coralFill },
   species: { flex: 1, height: 150, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },

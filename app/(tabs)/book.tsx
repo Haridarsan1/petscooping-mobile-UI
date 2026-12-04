@@ -20,7 +20,7 @@ import { SERVICES } from '../../src/data/servicesContent';
 import { ServiceIcon } from '../../src/components/service/ServiceIcon';
 import { serviceColor } from '../../src/theme/serviceColors';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 
 const PHOTO = (tile: string, species: 'dog' | 'cat') =>
   tile === 'scoop' ? (species === 'dog' ? serviceImages.yardAfter : serviceImages.litter)
@@ -86,9 +86,9 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   step: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
   quiet: { marginHorizontal: 20, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 },
-  row: { minHeight: 92, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 10, borderWidth: 2, borderColor: 'transparent', borderBottomWidth: 4, borderBottomColor: colors.lip },
+  row: { minHeight: 92, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 10, ...cardEdge },
   photo: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.surface },
-  title: { fontFamily: fonts.heading, fontSize: 18, color: colors.charcoal },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
   line: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.coralPressed },
   promise: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 },
   note: { marginHorizontal: 20, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },

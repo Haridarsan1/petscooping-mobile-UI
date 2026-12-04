@@ -14,7 +14,7 @@ import { petName } from '../../../src/data/petRecords';
 import { useCan } from '../../../src/data/session';
 import { pushToast } from '../../../src/data/ui';
 import { back, useTopPad } from '../../../src/nav';
-import { colors, fonts, type } from '../../../src/theme';
+import { colors, fonts, type, cardEdge } from '../../../src/theme';
 
 const ART: Record<string, IllustrationName> = { feed: 'bowl', water: 'water', walk: 'leash', potty: 'yard', litter: 'litterBox', treat: 'treat', groom: 'brush', med: 'pill', play: 'ball' };
 const TITLE: Record<string, string> = { feed: 'Meal', water: 'Water', walk: 'Walk', potty: 'Potty', litter: 'Litter check', treat: 'Treat', groom: 'Grooming', med: 'Medicine', play: 'Play' };
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
   source: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.leafInk, textAlign: 'center' },
   reason: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 },
-  history: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: 20, padding: 14, gap: 4 },
+  history: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: 20, padding: 14, gap: 4, ...cardEdge },
   histTitle: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3 },
   histRow: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 },
 });

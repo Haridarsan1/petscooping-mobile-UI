@@ -4,13 +4,13 @@
  * for backgrounds that carry white text; `coral` is the coral used for text and icons on the page.
  */
 export const LIGHT = {
-  cream: '#F8F5F1',
-  surface: '#F3EFE9',
+  cream: '#F5F0E9',
+  surface: '#EDE6DC',
   card: '#FFFFFF',
   white: '#FFFFFF',
-  charcoal: '#232326',
-  inverse: '#232326',
-  coral: '#C2415B',
+  charcoal: '#1E1B19',
+  inverse: '#1E1B19',
+  coral: '#B23A52',
   coralFill: '#C2415B',
   coralPressed: '#A73048',
   pink: '#F4C7CF',
@@ -21,11 +21,11 @@ export const LIGHT = {
   gold: '#D4A338',
   goldTint: '#FDF6E2',
   goldDark: '#7A5A0E',
-  border: '#ECE7E9',
-  borderStrong: '#D5CFD2',
-  text2: '#43434A',
-  text3: '#525058',
-  textOnDark2: '#D8D5DA',
+  border: '#E9E2D8',
+  borderStrong: '#D9CFC2',
+  text2: '#4A443F',
+  text3: '#6A625A',
+  textOnDark2: '#DAD5CE',
   scrim: 'rgba(35,35,38,.45)',
   /** frosted pill/card sitting on a photo */
   overlay: 'rgba(255,255,255,.93)',
@@ -36,13 +36,15 @@ export const LIGHT = {
   purple: '#7B5BC4', purpleLip: '#563B9C', purpleTint: '#EEE8FA', purpleInk: '#4E3590',
   sand: '#9A6A2E', sandLip: '#744E1F', sandTint: '#F6EBDD', sandInk: '#6B4720',
   peach: '#E8956A', peachLip: '#BD6F45', peachTint: '#FDEBDD', peachInk: '#8A3F14',
-  coralLip: '#8F2740', pinkLip: '#D997A4', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#D5CFD2',
+  coralLip: '#8F2740', pinkLip: '#D997A4', sageLip: '#5A735D', charcoalLip: '#0B0A08', lip: '#E3D9CC',
   /** fixed colors that must not flip in dark mode: white on fills, dark ink on bright fills, brand blocks */
-  onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
-  placeholder: '#8A858C', goldSoft: '#E6C473',
+  /** the dark button: near-black in light mode, a light button with dark text in dark mode, so it never melts into a dark card */
+  solid: '#1E1B19', solidLip: '#0B0A08', onSolid: '#FFFFFF',
+  onFill: '#FFFFFF', onBright: '#1E1B19', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
+  placeholder: '#8F877E', goldSoft: '#E6C473',
   /** illustrated maps (checkout, live visit) and the Care Pro route map */
   mapBg: '#EEEAE3', mapRoad: '#FFFFFF', mapBlock: '#E2DCD3', mapGreen: '#D3E3D5',
-  routeBg: '#2E2E33', routeRoad: '#43434A', routeIdle: '#525058',
+  routeBg: '#2E2B28', routeRoad: '#443F3A', routeIdle: '#57514A',
 } as const;
 
 export type ColorKey = keyof typeof LIGHT;
@@ -79,6 +81,7 @@ export const DARK: Record<ColorKey, string> = {
   sand: '#9A6A2E', sandLip: '#5E4118', sandTint: '#33291D', sandInk: '#E6C79D',
   peach: '#E8956A', peachLip: '#9A5632', peachTint: '#3A271C', peachInk: '#F3BE9C',
   coralLip: '#8F2740', pinkLip: '#5E2937', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#14110F',
+  solid: '#F3EEE8', solidLip: '#B5ACA2', onSolid: '#1E1B19',
   onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
   placeholder: '#A39D98', goldSoft: '#9C7A2A',
   mapBg: '#2F2B29', mapRoad: '#3F3A38', mapBlock: '#38332F', mapGreen: '#33443A',

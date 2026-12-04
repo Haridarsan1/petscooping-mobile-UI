@@ -35,7 +35,7 @@ type Props = {
 /** face, lip (bottom edge), text, optional border */
 export const BUTTON_COLORS: Record<ButtonVariant, { bg: string; lip: string; fg: string; border?: string }> = {
   primary: { bg: colors.coralFill, lip: colors.coralLip, fg: '#FFFFFF' },
-  dark: { bg: colors.inverse, lip: colors.charcoalLip, fg: '#FFFFFF' },
+  dark: { bg: colors.solid, lip: colors.solidLip, fg: colors.onSolid },
   black: { bg: '#000000', lip: '#2A2A2E', fg: '#FFFFFF' },
   light: { bg: colors.card, lip: colors.lip, fg: colors.charcoal, border: colors.borderStrong },
   outline: { bg: colors.card, lip: colors.lip, fg: colors.charcoal, border: colors.borderStrong },

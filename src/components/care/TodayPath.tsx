@@ -16,7 +16,7 @@ import { openAskOwner } from '../../data/ui';
 import type { Pet } from '../../data/types';
 import { go } from '../../nav';
 import { useT } from '../../data/i18n';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, cardEdge } from '../../theme';
 import { haptic, spring } from '../../theme/motion';
 import { useReduceMotion } from '../../theme/useReduceMotion';
 
@@ -116,7 +116,7 @@ export function TodayPath({ pet, nodes, items, name }: { pet: Pick<Pet, 'id' | '
 }
 
 const styles = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: 28, paddingVertical: 16, gap: 14, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: 28, paddingVertical: 16, gap: 14, ...cardEdge },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
   avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: colors.leaf },
   cap: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.text3 },

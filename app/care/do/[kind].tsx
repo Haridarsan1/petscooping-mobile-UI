@@ -22,6 +22,7 @@ import { openAskOwner } from '../../../src/data/ui';
 import { go } from '../../../src/nav';
 import { colors, fonts } from '../../../src/theme';
 import { useReduceMotion } from '../../../src/theme/useReduceMotion';
+import { CARE_COLORS } from '../../../src/theme/careColors';
 import { TODAY_ISO, weightsOf } from '../../../src/data/petRecords';
 
 const PHOTO = (kind: string, species: 'dog' | 'cat'): number | undefined => {
@@ -32,7 +33,7 @@ const PHOTO = (kind: string, species: 'dog' | 'cat'): number | undefined => {
 export const MINI_KINDS = ['feed', 'water', 'walk', 'potty', 'litter', 'meds', 'brush', 'play', 'weight', 'treat'] as const;
 export type MiniKind = (typeof MINI_KINDS)[number];
 const TITLE: Record<MiniKind, string> = { feed: 'Meal time', water: 'Water bowl', walk: 'Walk', potty: 'Potty', litter: 'Litter check', meds: 'Medicine', brush: 'Grooming', play: 'Play', weight: 'Weigh in', treat: 'Treat' };
-const TONE: Record<MiniKind, string> = { feed: colors.sunnyTint, water: colors.skyTint, walk: colors.leafTint, potty: colors.leafTint, litter: colors.skyTint, meds: colors.pinkTint, brush: colors.skyTint, play: colors.sunnyTint, weight: colors.leafTint, treat: colors.sunnyTint };
+const TONE: Record<MiniKind, string> = { feed: CARE_COLORS.feed.tint, water: CARE_COLORS.water.tint, walk: CARE_COLORS.walk.tint, potty: colors.leafTint, litter: colors.skyTint, meds: CARE_COLORS.meds.tint, brush: colors.skyTint, play: colors.sunnyTint, weight: colors.leafTint, treat: colors.sunnyTint };
 
 /** One mini log per screen: /care/do/feed?pet=bella&slot=feed@07:00. Every save records who, when and what, and nothing completes by itself. */
 export default function MiniInteraction() {

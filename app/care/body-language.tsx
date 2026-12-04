@@ -16,7 +16,7 @@ import { BodyPart, BodyPartKey, SwipeQuizCard } from '../../src/data/careContent
 import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
 import { go, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { Badge } from '../../src/components/Badge';
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   hint: { position: 'absolute', left: 14, bottom: 12 },
   mood: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 16, padding: 4 },
   moodBtn: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  info: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
+  info: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8, ...cardEdge },
   swipeCard: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 18, backgroundColor: colors.card, borderRadius: 28, padding: 14, gap: 10 },
   label: { position: 'absolute', top: 26, borderWidth: 3, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.overlay },
   verdict: { marginTop: 'auto', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 4 },

@@ -24,7 +24,7 @@ import { askOwner } from '../../src/data/accounts';
 import { openAskOwner } from '../../src/data/ui';
 import { useCan, useHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius, shadows, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, shadows, type, cardEdge } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
@@ -268,10 +268,10 @@ export default function YourPlan() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   viewOnly: { backgroundColor: colors.goldTint, borderRadius: radius.lg, padding: 12 },
-  counter: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, gap: 8 },
+  counter: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, gap: 8, ...cardEdge },
   stepBtn: { width: 44, height: 44, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
   stepTxt: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.charcoal },
-  breakdown: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14 },
+  breakdown: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14, ...cardEdge },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
@@ -280,6 +280,6 @@ const styles = StyleSheet.create({
   seg: { flexDirection: 'row', gap: 6, backgroundColor: colors.surface, borderRadius: 14, padding: 4 },
   segBtn: { flex: 1, height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   bar: { position: 'absolute', left: 12, right: 12, bottom: 20, backgroundColor: colors.inverse, borderRadius: 26, paddingVertical: 14, paddingLeft: 20, paddingRight: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  summary: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 6 },
+  summary: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 6, ...cardEdge },
   line: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
 });

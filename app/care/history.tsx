@@ -15,7 +15,7 @@ import { useT } from '../../src/data/i18n';
 import { petName, TODAY_ISO, useRecords } from '../../src/data/petRecords';
 import { currentHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, type } from '../../src/theme';
+import { colors, fonts, type, cardEdge } from '../../src/theme';
 
 const ART: Record<string, IllustrationName> = { feed: 'bowl', water: 'water', walk: 'leash', potty: 'yard', litter: 'litterBox', treat: 'treat', groom: 'brush', med: 'pill', play: 'ball' };
 const label = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -79,7 +79,7 @@ export default function History() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   topBar: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 2 },
-  card: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 6 },
+  card: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 6, ...cardEdge },
   cardTitle: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   day: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, padding: 10, minHeight: 56 },

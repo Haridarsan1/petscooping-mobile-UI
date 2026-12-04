@@ -22,7 +22,7 @@ import { proRoute } from '../../../src/data/routes';
 import { findStop, nextStopAfter, proStore } from '../../../src/data/proStore';
 import { petImages } from '../../../src/data/images';
 import { go, replace, useTopPad } from '../../../src/nav';
-import { colors, fonts, radius, type } from '../../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../../src/theme';
 import { useReduceMotion } from '../../../src/theme/useReduceMotion';
 import { Badge } from '../../../src/components/Badge';
 import { Chip } from '../../../src/components/Chip';
@@ -279,7 +279,7 @@ function PhotoThumb({ reduce }: { reduce: boolean }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
-  petCard: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  petCard: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center', ...cardEdge },
   access: { borderRadius: radius.xl, padding: 16, gap: 10, borderWidth: 1.5 },
   task: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.lg, borderWidth: 1.5 },
   box: { width: 28, height: 28, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

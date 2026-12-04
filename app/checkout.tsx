@@ -31,7 +31,7 @@ import { AddressSuggestion, ArrivalWindow, VisitSlotDay } from '../src/data/type
 import { useApi } from '../src/data/useApi';
 import { DEMO_PRICING_NOTE, quotePlan } from '../src/pricing';
 import { go, useTopPad } from '../src/nav';
-import { colors, fonts, radius, type } from '../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 import { useTourTarget } from '../src/components/demo/useTourTarget';
 import { Badge } from '../src/components/Badge';
@@ -426,8 +426,8 @@ const styles = StyleSheet.create({
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: colors.card, borderRadius: 16, paddingVertical: 6, paddingHorizontal: 14, minHeight: 56 },
   dayBtn: { width: 60, height: 76, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
   winBtn: { flex: 1, height: 64, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  visitCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center' },
-  reviewBox: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
+  visitCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center', ...cardEdge },
+  reviewBox: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6, ...cardEdge },
   reviewLine: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.border },
   check: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
@@ -436,5 +436,5 @@ const styles = StyleSheet.create({
   cancel: { minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.surface, justifyContent: 'center' },
   cardRow: { flexDirection: 'row', gap: 12, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12 },
   sandBox: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.goldTint, alignItems: 'center', justifyContent: 'center' },
-  pendingCard: { width: '100%', backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },
+  pendingCard: { width: '100%', backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6, ...cardEdge },
 });

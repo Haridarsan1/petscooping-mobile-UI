@@ -11,7 +11,7 @@ import { petImages } from '../src/data/images';
 import { useHouseholdId, useCan } from '../src/data/session';
 import { QId, QUESTIONS, WORRY_NOTE, submitCheckin } from '../src/data/wellness';
 import { go, useTopPad } from '../src/nav';
-import { colors, fonts, radius, type } from '../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../src/theme';
 
 /**
  * Weekly wellness check-in. Simple choices, no scores and no medical advice. The answers go on the pet's
@@ -80,7 +80,7 @@ export default function Wellness() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10, ...cardEdge },
   opt: { minHeight: 48, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, justifyContent: 'center' },
   quiet: { minHeight: 44, justifyContent: 'center' },
 });

@@ -34,14 +34,16 @@ export const fonts = {
 } as const;
 
 export const type = {
-  display: { fontFamily: fonts.headingBold, fontSize: 40, color: colors.charcoal },
-  h1: { fontFamily: fonts.headingBold, fontSize: 32, color: colors.charcoal },
-  h2: { fontFamily: fonts.heading, fontSize: 24, color: colors.charcoal },
-  h3: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
+  display: { fontFamily: fonts.headingBold, fontSize: 38, letterSpacing: -0.8, color: colors.charcoal },
+  h1: { fontFamily: fonts.headingBold, fontSize: 30, letterSpacing: -0.7, color: colors.charcoal },
+  h2: { fontFamily: fonts.heading, fontSize: 23, letterSpacing: -0.4, color: colors.charcoal },
+  h3: { fontFamily: fonts.heading, fontSize: 19, letterSpacing: -0.3, color: colors.charcoal },
   body: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text2 },
   bodyStrong: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   label: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   caption: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
+  /** card and section titles inside cards: Manrope ExtraBold, not the wide Unbounded */
+  cardTitle: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
   /** big numerals: rings, prices, counts, stats (Unbounded 700) */
   bigNum: { fontFamily: fonts.headingBold, fontSize: 40, color: colors.charcoal },
 } as const;
@@ -67,10 +69,19 @@ export const shadows = {
   chip: shadow(2, 6, 0.08, 1),
   card: shadow(10, 25, 0.1, 3),
   bar: shadow(30, 60, 0.4, 12),
+  /** two low, warm layers for content cards: 0 1px 2px / .06 and 0 6px 18px / .06 */
+  soft: Platform.select<ViewStyle>({
+    web: { boxShadow: '0 1px 2px rgba(var(--pk-shadow-rgb, 84,58,32),.06), 0 6px 18px rgba(var(--pk-shadow-rgb, 84,58,32),.06)' } as ViewStyle,
+    default: { shadowColor: '#543A20', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 9, elevation: 1 },
+  }) as ViewStyle,
 } as const;
 
-/** Chunky card edge: a thick border with a darker bottom lip. Spread or list it in a card style. */
-export const chunky = {
+/** Content card edge: a 1px warm border and a soft shadow. Cards never look pressable; only buttons, chips and tiles have a lip. */
+export const cardEdge = { borderWidth: 1, borderColor: colors.border, ...shadows.soft } as ViewStyle;
+/** Kept for existing imports: now the card edge. */
+export const chunky = cardEdge;
+/** The thick border with a darker bottom lip, only for things you press (round header buttons, choice tiles, the demo fab). */
+export const pressEdge = {
   borderWidth: 2,
   borderColor: colors.border,
   borderBottomWidth: 5,

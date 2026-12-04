@@ -40,7 +40,7 @@ import { openAskOwner } from '../../src/data/ui';
 import { useCan, useHouseholdId } from '../../src/data/session';
 import { PRESETS, fromPrice, isInPlan, matchesPreset, presetInput, quotePreset } from '../../src/pricing/services';
 import { go, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius, type } from '../../src/theme';
+import { chunky, colors, fonts, pressEdge, radius, type, cardEdge } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { useTourTarget } from '../../src/components/demo/useTourTarget';
@@ -146,7 +146,7 @@ function ServicesHub() {
             accessibilityRole="button"
             accessibilityLabel={`Your plan, ${quote.total} dollars per month, ${quote.serviceCount} ${quote.serviceCount === 1 ? 'service' : 'services'}. Demonstration pricing. Opens your plan.`}
             onPress={() => go('/plan')}
-            style={[styles.pill, chunky]}
+            style={[styles.pill, pressEdge]}
           >
             <View style={styles.pillDot} />
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.onFill }}>
@@ -262,7 +262,7 @@ function ServicesHub() {
                     accessibilityState={{ selected: current }}
                     accessibilityLabel={`${pr.name} preset. ${pr.blurb} ${q.total} dollars per month, demonstration pricing.${current ? ' Current plan.' : ' Tap to use this preset.'}`}
                     onPress={() => applyPreset(pr.id)}
-                    style={[styles.preset, chunky, current ? { borderColor: colors.charcoal } : null]}
+                    style={[styles.preset, pressEdge, current ? { borderColor: colors.charcoal } : null]}
                   >
                     <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{pr.name}</Text>
                     <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal }}>${q.total}<Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>/mo</Text></Text>
@@ -410,12 +410,12 @@ const styles = StyleSheet.create({
   sectionHead: { paddingHorizontal: 20, gap: 2 },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
-  rec: { minHeight: 190, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
+  rec: { minHeight: 190, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12, ...cardEdge },
   tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   preset: { width: 164, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 8, borderWidth: 1.5, borderColor: 'transparent' },
   quiz: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inverse, borderRadius: radius.sheet, padding: 18, minHeight: 44 },
   quizGo: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
-  how: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
+  how: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8, ...cardEdge },
   howLine: { position: 'absolute', left: 15, top: 38, bottom: -14, width: 2, backgroundColor: colors.border },
   howRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   howNum: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },

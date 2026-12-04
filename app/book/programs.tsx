@@ -15,7 +15,7 @@ import { useRecords } from '../../src/data/petRecords';
 import { usePros } from '../../src/data/pros';
 import { VET_NOTE } from '../../src/data/servicesContent';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius } from '../../src/theme';
+import { colors, fonts, radius, cardEdge } from '../../src/theme';
 
 /** Book → Train (or Vet): a single session, or an approved program from a verified Pro. */
 export default function BookPrograms() {
@@ -54,8 +54,8 @@ export default function BookPrograms() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   step: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
-  h: { fontFamily: fonts.heading, fontSize: 18, color: colors.charcoal },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 8, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  h: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 8, ...cardEdge },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   line: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 },

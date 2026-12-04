@@ -28,7 +28,7 @@ import { customerVisits } from '../../src/data/schedule';
 import { useCan, useHouseholdId } from '../../src/data/session';
 import { programProgress, usePrograms } from '../../src/data/programs';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { accentHue } from '../../src/theme/serviceColors';
 
 type Section = 'today' | 'training' | 'records';
@@ -163,13 +163,13 @@ function Pets() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  profile: { marginHorizontal: 20, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 14 },
+  profile: { marginHorizontal: 20, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 14, ...cardEdge },
   name: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   sub: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 },
   src: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 },
   note: { marginHorizontal: 20, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 },
   h: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 6 },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 6, ...cardEdge },
   lesson: { marginHorizontal: 20, minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.sunnyTint, borderRadius: radius.xl, padding: 14 },
   lessonK: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 },
 });

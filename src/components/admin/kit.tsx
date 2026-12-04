@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
 import { Text } from '../ScaledText';
 import { go } from '../../nav';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 
 /** Small building blocks shared by the admin pages. */
 export function Panel({ title, children, style, right }: { title?: string; children: React.ReactNode; style?: object; right?: React.ReactNode }) {
@@ -98,7 +98,7 @@ export const checkTone = (s: string) => (s === 'Verified' ? 'sage' : s === 'Expi
 export const DemoTag = () => <Pill text="Demo data" tone="gold" />;
 
 const s = StyleSheet.create({
-  panel: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 18, gap: 12 },
+  panel: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 18, gap: 12, ...cardEdge },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   pill: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   kv: { flexDirection: 'row', gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border },

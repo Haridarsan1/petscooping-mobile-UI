@@ -8,13 +8,14 @@ import { useCan } from '../../data/session';
 import { openAskOwner, pushToast } from '../../data/ui';
 import { go } from '../../nav';
 import { colors, fonts, radius } from '../../theme';
+import { CARE_COLORS } from '../../theme/careColors';
 import { TODAY_ISO } from '../../data/today';
 
 type Tap = { id: 'fed' | 'walked' | 'meds'; label: string; done: string; art: IllustrationName; tint: string; ink: string; route: string };
 const TAPS: Tap[] = [
-  { id: 'fed', label: 'Fed', done: 'Fed ✓', art: 'bowl', tint: colors.sunnyTint, ink: colors.sunnyInk, route: 'feed' },
-  { id: 'walked', label: 'Walked', done: 'Walked ✓', art: 'leash', tint: colors.leafTint, ink: colors.leafInk, route: 'walk' },
-  { id: 'meds', label: 'Meds', done: 'Given ✓', art: 'pill', tint: colors.purpleTint, ink: colors.purpleInk, route: 'meds' },
+  { id: 'fed', label: 'Fed', done: 'Fed ✓', art: 'bowl', tint: CARE_COLORS.feed.tint, ink: CARE_COLORS.feed.ink, route: 'feed' },
+  { id: 'walked', label: 'Walked', done: 'Walked ✓', art: 'leash', tint: CARE_COLORS.walk.tint, ink: CARE_COLORS.walk.ink, route: 'walk' },
+  { id: 'meds', label: 'Meds', done: 'Given ✓', art: 'pill', tint: CARE_COLORS.meds.tint, ink: CARE_COLORS.meds.ink, route: 'meds' },
 ];
 
 /**
@@ -56,7 +57,7 @@ export function TodayTaps({ petId }: { petId: string }) {
 }
 
 const s = StyleSheet.create({
-  h: { marginHorizontal: 20, fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
+  h: { marginHorizontal: 20, fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
   row: { marginHorizontal: 20, flexDirection: 'row', gap: 10 },
   btn: { flex: 1, minHeight: 80, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },

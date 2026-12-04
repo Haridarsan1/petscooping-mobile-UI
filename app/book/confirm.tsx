@@ -15,7 +15,7 @@ import { useCan, useHouseholdId } from '../../src/data/session';
 import { openAskOwner } from '../../src/data/ui';
 import { VET_NOTE } from '../../src/data/servicesContent';
 import { replace, useTopPad } from '../../src/nav';
-import { colors, fonts, radius } from '../../src/theme';
+import { colors, fonts, radius, cardEdge } from '../../src/theme';
 
 /** Book, step 3 of 3: confirm. Says whether it uses an included visit or shows the add-on price. Payment stays pending. */
 export default function BookConfirm() {
@@ -76,7 +76,7 @@ export default function BookConfirm() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   step: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8, ...cardEdge },
   title: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
   line: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 },
   price: { fontFamily: fonts.heading, fontSize: 18, color: colors.charcoal },

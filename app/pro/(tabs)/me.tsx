@@ -20,7 +20,7 @@ import { useAccount } from '../../../src/data/session';
 import { confirmSignOut, openSwitcher } from '../../../src/data/ui';
 import { ExpiryBanner } from '../../../src/components/pro/ExpiryBanner';
 import { go, useTopPad } from '../../../src/nav';
-import { colors, fonts, radius, type } from '../../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../../src/theme';
 
 export default withAccountKey(ProMe);
 
@@ -125,6 +125,6 @@ const styles = StyleSheet.create({
   statV: { fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal },
   statL: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
   root: { flex: 1, backgroundColor: colors.surface },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 6 },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 6, ...cardEdge },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
 });

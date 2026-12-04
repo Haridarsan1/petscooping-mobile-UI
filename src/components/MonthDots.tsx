@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './ScaledText';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { colors, fonts } from '../theme';
+import { colors, fonts, cardEdge } from '../theme';
 import { TODAY_MONTH, TODAY_YEAR } from '../data/today';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -71,7 +71,7 @@ export function MonthDots({ year = TODAY_YEAR, month = TODAY_MONTH, marks, today
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8 },
+  wrap: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8, ...cardEdge },
   title: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dow: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, paddingBottom: 4 },

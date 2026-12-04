@@ -11,7 +11,7 @@ import { OVERLAY_NAMES, Overlay } from '../../src/data/adminContent';
 import { api } from '../../src/data/api';
 import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
@@ -210,7 +210,7 @@ function OverlayPreview({ kind }: { kind: Overlay }) {
 }
 
 const styles = StyleSheet.create({
-  panel: { backgroundColor: colors.card, borderRadius: radius.xl },
+  panel: { backgroundColor: colors.card, borderRadius: radius.xl, ...cardEdge },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   listRow: { minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 10, borderRadius: 12 },
   step: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1.5 },

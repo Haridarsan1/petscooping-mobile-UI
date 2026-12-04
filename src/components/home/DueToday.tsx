@@ -11,7 +11,7 @@ import { useT } from '../../data/i18n';
 import { useCan } from '../../data/session';
 import { openAskOwner } from '../../data/ui';
 import { go } from '../../nav';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 
 const ART: Record<ItemKind, IllustrationName> = { feed: 'bowl', water: 'water', walk: 'leash', potty: 'yard', litter: 'litterBox', groom: 'brush', med: 'pill' };
 const ROUTE: Record<ItemKind, string> = { feed: 'feed', water: 'water', walk: 'walk', potty: 'potty', litter: 'litter', groom: 'brush', med: 'meds' };
@@ -58,9 +58,9 @@ export function DueToday({ petId, petName, items, hasRoutine }: { petId: string;
 }
 
 const s = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 6, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 6, ...cardEdge },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  title: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
   more: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },

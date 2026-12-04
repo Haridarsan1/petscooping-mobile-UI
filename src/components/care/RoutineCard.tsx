@@ -13,7 +13,7 @@ import { openAskOwner, pushToast } from '../../data/ui';
 import { ChevronDown, ChevronRight } from '../Icons';
 import { go } from '../../nav';
 import type { Pet } from '../../data/types';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, cardEdge } from '../../theme';
 
 const ART: Record<ItemKind, IllustrationName> = { feed: 'bowl', water: 'water', walk: 'leash', potty: 'yard', litter: 'litterBox', groom: 'brush', med: 'pill' };
 const ROUTE: Record<ItemKind, string> = { feed: 'feed', water: 'water', walk: 'walk', potty: 'potty', litter: 'litter', groom: 'brush', med: 'meds' };
@@ -122,7 +122,7 @@ export function RoutineCard({ pet, items }: { pet: Pick<Pet, 'id' | 'name'>; ite
 }
 
 const styles = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: 28, padding: 16, gap: 6, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: 28, padding: 16, gap: 6, ...cardEdge },
   title: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.text3 },
   count: { fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 56 },

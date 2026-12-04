@@ -17,7 +17,7 @@ import { MILESTONES, WEIGHT_HISTORY } from '../data/petFacts';
 import { useTimeline } from '../data/timeline';
 import { TODAY_LABEL } from '../data/today';
 import { go } from '../nav';
-import { colors, fonts, radius, type } from '../theme';
+import { colors, fonts, radius, type, cardEdge } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
 import { Badge } from './Badge';
 import { PetIdCard } from './health/PetIdCard';
@@ -326,15 +326,15 @@ const styles = StyleSheet.create({
   addPet: { position: 'absolute', right: 16, top: 52, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.overlay, justifyContent: 'center' },
   sheet: { marginTop: -36, backgroundColor: colors.cream, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40, gap: 20 },
   stageChip: { backgroundColor: colors.goldTint, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  journey: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 18, gap: 14 },
+  journey: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 18, gap: 14, ...cardEdge },
   node: { width: 28, height: 28, borderRadius: 14 },
   tabs: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 16, padding: 4 },
   tab: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: colors.card },
   rail: { position: 'absolute', left: 9, top: 8, bottom: 8, width: 2, backgroundColor: colors.border },
   railDot: { position: 'absolute', left: -26, top: 18, width: 16, height: 16, borderRadius: 8, borderWidth: 3, borderColor: colors.cream, zIndex: 1 },
-  eventCard: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
-  box: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 10 },
+  eventCard: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, gap: 4, ...cardEdge },
+  box: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 10, ...cardEdge },
   boxTitle: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
-  linkCard: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, minHeight: 44 },
+  linkCard: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 4, minHeight: 44, ...cardEdge },
 });

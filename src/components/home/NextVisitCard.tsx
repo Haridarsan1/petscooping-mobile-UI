@@ -12,7 +12,7 @@ import { farewellStore } from '../../data/appState';
 import { STATUS_TONE, serviceColor, visitStateOf } from '../../theme/serviceColors';
 import { go } from '../../nav';
 import { useTourTarget } from '../demo/useTourTarget';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 
 /** First card on Home: the live or next visit with its status, time, Care Pro ID and one button (Track or Report). */
 export function NextVisitCard({ next }: { next: NextVisit }) {
@@ -39,9 +39,9 @@ export function NextVisitCard({ next }: { next: NextVisit }) {
 }
 
 const s = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, borderLeftWidth: 6, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, ...cardEdge, borderLeftWidth: 6 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: { fontFamily: fonts.heading, fontSize: 17, lineHeight: 22, color: colors.charcoal },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, lineHeight: 22, color: colors.charcoal },
   status: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.text2 },
   bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 },
   pro: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },

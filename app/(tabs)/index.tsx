@@ -28,7 +28,7 @@ import { useAccount, useHouseholdId } from '../../src/data/session';
 import { updateSettings, useSettings } from '../../src/data/settings';
 import { pushToast } from '../../src/data/ui';
 import { go, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius } from '../../src/theme';
+import { chunky, colors, fonts, pressEdge, radius } from '../../src/theme';
 
 /**
  * Home, in this order and nothing else: pet photos, four service tiles, the next visit, the latest report, Today (three
@@ -108,7 +108,7 @@ function QuietCard({ petId, name }: { petId: string; name: string }) {
 
 function RoundBtn({ children, label, dot, onPress }: { children: React.ReactNode; label: string; dot?: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={label} {...({ title: label } as object)} onPress={onPress} style={[s.round, chunky]}>
+    <Pressable accessibilityRole="link" accessibilityLabel={label} {...({ title: label } as object)} onPress={onPress} style={[s.round, pressEdge]}>
       {children}
       {dot ? <View style={s.badgeDot} /> : null}
     </Pressable>

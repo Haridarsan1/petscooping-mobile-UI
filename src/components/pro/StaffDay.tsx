@@ -12,7 +12,7 @@ import { useAccount } from '../../data/session';
 import { petImages } from '../../data/images';
 import type { Pet } from '../../data/types';
 import { go, useTopPad } from '../../nav';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 import { useReduceMotion } from '../../theme/useReduceMotion';
 import { Badge } from '../Badge';
 import { TODAY_LABEL } from '../../data/today';
@@ -93,7 +93,7 @@ export function StaffDay({ heading, subline, items, footnote, kind, extra }: { h
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   head: { backgroundColor: colors.inverse, paddingHorizontal: 20, paddingBottom: 20, gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, ...cardEdge },
   thumb: { width: 52, height: 52, borderRadius: 16 },
   chip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.goldTint },
   open: { height: 52, borderRadius: 16, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },

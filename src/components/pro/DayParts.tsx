@@ -12,7 +12,7 @@ import { directoryFor } from '../../data/households';
 import { SUPPLIES, WEATHER_ALERT, daySummary, suppliesReady, toggleSupply, useProOps } from '../../data/proOps';
 import { dateLabel } from '../../data/schedule';
 import { staffLabel } from '../../data/staff';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 import { useReduceMotion } from '../../theme/useReduceMotion';
 
 type Kind = 'pro' | 'trainer' | 'vet';
@@ -114,7 +114,7 @@ function Stat({ v, l }: { v: string | number; l: string }) {
 export const proLabelOf = staffLabel;
 
 const s = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10, ...cardEdge },
   h: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   weather: { backgroundColor: colors.goldTint, borderRadius: 14, padding: 12 },

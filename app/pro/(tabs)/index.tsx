@@ -105,11 +105,14 @@ function StaffToday() {
               <G>
                 {PINS.slice(0, data.stops.length).map(([x, y], i) => {
                   const st = status[data.stops[i].id];
-                  const fill = st === 'done' ? colors.sage : st === 'next' ? colors.coral : colors.onFill;
+                  // a filled circle in the visit's service color with the number on it; the current stop is coral
+                  const svc = serviceKeyOf(data.stops[i].service);
+                  const fill = st === 'next' ? colors.coralFill : serviceColor(svc).fill;
+                  const ink = st !== 'next' && svc === 'groom' ? colors.onBright : colors.onFill; // dark number on the bright sunny fill, white on the rest
                   return (
-                    <G key={i}>
-                      <Circle cx={x} cy={y} r={11} fill={fill} />
-                      <SvgText x={x} y={y + 4} fontFamily={fonts.bodyXBold} fontSize={12} textAnchor="middle" fill={st === 'up' ? colors.charcoal : colors.onFill}>{i + 1}</SvgText>
+                    <G key={i} opacity={st === 'done' ? 0.6 : 1}>
+                      <Circle cx={x} cy={y} r={11} fill={fill} stroke={colors.onFill} strokeWidth={1.5} />
+                      <SvgText x={x} y={y + 4} fontFamily={fonts.bodyXBold} fontSize={12} textAnchor="middle" fill={ink}>{i + 1}</SvgText>
                     </G>
                   );
                 })}

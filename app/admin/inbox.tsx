@@ -16,7 +16,7 @@ import { directoryList } from '../../src/data/customerView';
 import { QUESTIONS, useWellness } from '../../src/data/wellness';
 import { useCan } from '../../src/data/session';
 import { go } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { TODAY_LONG } from '../../src/data/today';
 
 type Tab = 'chats' | 'issues' | 'farewell' | 'checkins';
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   demo: { backgroundColor: colors.goldTint, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   tabs: { flexDirection: 'row', alignSelf: 'flex-start', flexWrap: 'wrap', gap: 4, backgroundColor: colors.surface, borderRadius: 14, padding: 4 },
   tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  panel: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 18 },
+  panel: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 18, ...cardEdge },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.charcoal },
   thread: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border },
   av: { width: 44, height: 44, borderRadius: 14 },

@@ -15,7 +15,7 @@ import { Blob } from '../../src/components/service/Blob';
 import { Illustration } from '../../src/components/illustrations';
 import { serviceColor } from '../../src/theme/serviceColors';
 import { useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 
 /**
  * Apply to join PawKeep: eight steps from application to going live, for groomers, trainers and vets. Everything is
@@ -169,7 +169,7 @@ const s = StyleSheet.create({
   tracker: { flexDirection: 'row', justifyContent: 'space-between' },
   dotHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12, ...cardEdge },
   h: { fontFamily: fonts.heading, fontSize: 20, color: colors.charcoal },
   label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

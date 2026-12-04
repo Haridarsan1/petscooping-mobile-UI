@@ -13,7 +13,7 @@ export function installWebTheme() {
   const el = document.createElement('style');
   el.id = 'pk-theme';
   el.textContent =
-    `:root{${block(LIGHT)}--pk-shadow-rgb:35,35,38;color-scheme:light}` +
+    `:root{${block(LIGHT)}--pk-shadow-rgb:84,58,32;color-scheme:light}` +
     `:root[data-theme="dark"]{${block(DARK)}--pk-shadow-rgb:0,0,0;color-scheme:dark}` +
     `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${block(DARK)}--pk-shadow-rgb:0,0,0;color-scheme:dark}}` +
     `html,body{background:var(--pk-cream);transition:background-color .25s ease}` +

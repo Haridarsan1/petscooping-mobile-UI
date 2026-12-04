@@ -12,7 +12,7 @@ import { CASE_STEPS, useCases } from '../../../src/data/caseStore';
 import { setFarewell } from '../../../src/data/appState';
 import { petImages } from '../../../src/data/images';
 import { go, useTopPad } from '../../../src/nav';
-import { colors, fonts, radius } from '../../../src/theme';
+import { colors, fonts, radius, cardEdge } from '../../../src/theme';
 import { useReduceMotion } from '../../../src/theme/useReduceMotion';
 import { Badge } from '../../../src/components/Badge';
 
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   demoTag: { position: 'absolute', right: 16, top: 60 },
   sheet: { marginTop: -28, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 24, paddingHorizontal: 22, gap: 16 },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 12, ...cardEdge },
   cc: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   num: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },

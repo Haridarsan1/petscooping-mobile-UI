@@ -10,7 +10,7 @@ import { CustomerVisit, customerVisits, serviceName } from '../../data/schedule'
 import { directoryFor } from '../../data/households';
 import type { HouseholdKey } from '../../data/households';
 import { go } from '../../nav';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, cardEdge } from '../../theme';
 
 const PHOTOS = (v: CustomerVisit): [number, number] =>
   v.service === 'yard' ? [serviceImages.yardBefore, serviceImages.yardAfter]
@@ -65,10 +65,10 @@ export function LatestReport({ visit }: { visit: CustomerVisit }) {
 }
 
 const s = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, gap: 10, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, gap: 10, ...cardEdge },
   photos: { flexDirection: 'row', gap: 8 },
   photo: { flex: 1, height: 108, borderRadius: radius.md, backgroundColor: colors.surface },
-  title: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
+  title: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
   sub: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 },
   stars: { flexDirection: 'row', alignItems: 'center' },
   star: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

@@ -20,7 +20,7 @@ import { useApi } from '../../src/data/useApi';
 import type { Household } from '../../src/data/types';
 import { quotePlan } from '../../src/pricing';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 
 export default withAccountKey(Account);
 
@@ -116,14 +116,14 @@ function Account() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, ...cardEdge },
   name: { fontFamily: fonts.heading, fontSize: 18, color: colors.charcoal },
-  h2: { fontFamily: fonts.heading, fontSize: 17, color: colors.charcoal },
-  pet: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10 },
+  h2: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
+  pet: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, ...cardEdge },
   petImg: { width: 44, height: 44, borderRadius: 22 },
   petName: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   sub: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 },
-  list: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 14 },
+  list: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 14, ...cardEdge },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   rule: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowTitle: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },

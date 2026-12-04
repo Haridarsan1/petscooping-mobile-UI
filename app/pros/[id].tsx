@@ -12,7 +12,7 @@ import { usd } from '../../src/data/booking';
 import { fmtDate, useRecords } from '../../src/data/petRecords';
 import { VET_NOTE } from '../../src/data/servicesContent';
 import { useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 
 /** A Pro's public profile: the checks they passed with dates, rating, visits and (when they have any) programs. Staff appear by ID. */
 export default function ProProfile() {
@@ -79,10 +79,10 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 2 },
+  stat: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 2, ...cardEdge },
   statV: { fontFamily: fonts.heading, fontSize: 22, color: colors.charcoal },
   statL: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10, ...cardEdge },
   h: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   dot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

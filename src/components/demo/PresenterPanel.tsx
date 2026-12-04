@@ -5,7 +5,7 @@ import { usePathname } from 'expo-router';
 import { Button } from '../Button';
 import { goNextStop, resetDemoAndGo, startTour } from '../../data/demoActions';
 import { notesFor } from '../../data/presenterNotes';
-import { chunky, colors, fonts, radius } from '../../theme';
+import { chunky, colors, fonts, radius, cardEdge } from '../../theme';
 import { AccountCard } from './AccountCard';
 import { OfflineToggle } from './OfflineToggle';
 import { ClockPanel } from './ClockPanel';
@@ -60,7 +60,7 @@ export function PresenterPanel() {
 
 const styles = StyleSheet.create({
   wrap: { width: PANEL_WIDTH, alignSelf: 'stretch', justifyContent: 'center', paddingVertical: 24, paddingRight: 24, maxHeight: '100%' },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 20, gap: 18 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 20, gap: 18, ...cardEdge },
   eyebrow: { fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal },
   small: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text3 },
   rule: { height: 1, backgroundColor: colors.border },

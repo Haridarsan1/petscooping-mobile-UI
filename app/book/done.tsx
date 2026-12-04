@@ -10,7 +10,7 @@ import { Text } from '../../src/components/ScaledText';
 import { usd } from '../../src/data/booking';
 import { getVisit, serviceName, whenLabel, useSchedule } from '../../src/data/schedule';
 import { go, replace, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 
 /** Success: the booking is now in Visits. It says "requested" and "payment pending", never "confirmed" or "paid". */
 export default function BookDone() {
@@ -41,7 +41,7 @@ export default function BookDone() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream, paddingHorizontal: 20, alignItems: 'center', gap: 16 },
-  card: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8 },
+  card: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 8, ...cardEdge },
   title: { fontFamily: fonts.heading, fontSize: 18, color: colors.charcoal },
   line: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 },
   small: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3, textAlign: 'center' },

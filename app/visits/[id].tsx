@@ -25,7 +25,7 @@ import { VISIT_REACTIONS, VisitDef } from '../../src/data/appContent';
 import { api } from '../../src/data/api';
 import { useApi } from '../../src/data/useApi';
 import { go, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius, type } from '../../src/theme';
+import { chunky, colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { isVisitDone } from '../../src/data/moments';
@@ -357,12 +357,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   sheet: { marginTop: -28, backgroundColor: colors.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 22, paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
   eyebrow: { fontFamily: fonts.bodyXBold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.coral },
-  steps: { backgroundColor: colors.card, borderRadius: radius.xl, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 2 },
+  steps: { backgroundColor: colors.card, borderRadius: radius.xl, paddingTop: 16, paddingHorizontal: 18, paddingBottom: 2, ...cardEdge },
   stepDot: { width: 18, height: 18, borderRadius: 9 },
-  pro: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
+  pro: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14, ...cardEdge },
   proAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
   msgBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  report: { backgroundColor: colors.card, borderRadius: 26, padding: 18, gap: 14 },
+  report: { backgroundColor: colors.card, borderRadius: 26, padding: 18, gap: 14, ...cardEdge },
   badge: { flex: 1, backgroundColor: colors.cream, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 8 },
   badgeIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   ringNote: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.sageLight, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },

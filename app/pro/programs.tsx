@@ -10,7 +10,7 @@ import { createProgram, programStore, usePrograms } from '../../src/data/program
 import { useAccount } from '../../src/data/session';
 import { pushToast } from '../../src/data/ui';
 import { useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 
 const TONE = { review: 'gold', approved: 'sage', rejected: 'coral' } as const;
 const LABEL = { review: 'In review', approved: 'Live in the app', rejected: 'Not approved' } as const;
@@ -67,7 +67,7 @@ function Programs() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 8 },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 8, ...cardEdge },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'space-between' },
   name: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   h: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },

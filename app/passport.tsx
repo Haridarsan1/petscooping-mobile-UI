@@ -19,7 +19,7 @@ import { petImages } from '../src/data/images';
 import { useApi } from '../src/data/useApi';
 import { useLocalSearchParams } from 'expo-router';
 import { go, useTopPad } from '../src/nav';
-import { chunky, colors, fonts, radius, type } from '../src/theme';
+import { chunky, colors, fonts, radius, type, cardEdge } from '../src/theme';
 import { useLoop } from '../src/theme/useLoop';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 import { useTourTarget } from '../src/components/demo/useTourTarget';
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   shine: { position: 'absolute', top: 0, bottom: 0, width: 100, backgroundColor: 'rgba(255,255,255,.18)' },
   recapRow: { position: 'absolute', left: 18, right: 18, bottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   playCircle: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
-  grid: { backgroundColor: colors.card, borderRadius: 26, paddingVertical: 18, paddingHorizontal: 14, flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 },
+  grid: { backgroundColor: colors.card, borderRadius: 26, paddingVertical: 18, paddingHorizontal: 14, flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, ...cardEdge },
   cell: { width: '33.33%', alignItems: 'center', gap: 6, paddingVertical: 4, minHeight: 44 },
   detail: { backgroundColor: colors.inverse, borderRadius: radius.xl, padding: 16, gap: 6 },
 });

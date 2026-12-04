@@ -11,6 +11,12 @@ describe('theme tokens', () => {
       expect(parseInt(DARK[k].slice(1), 16)).toBeGreaterThan(0x0f0f0f);
     }
   });
+  it('light neutrals are warm: no cool or pink cast (red is at least blue)', () => {
+    for (const k of ['cream', 'surface', 'card', 'charcoal', 'inverse', 'border', 'borderStrong', 'lip', 'text2', 'text3', 'placeholder', 'onBright', 'textOnDark2', 'charcoalLip', 'routeBg', 'routeRoad', 'routeIdle'] as const) {
+      const n = parseInt(LIGHT[k].slice(1), 16);
+      expect({ k, ok: ((n >> 16) & 255) >= (n & 255) }).toEqual({ k, ok: true });
+    }
+  });
   const pairs: [string, string, string][] = [
     ['charcoal', 'cream', 'ink on page'], ['charcoal', 'card', 'ink on card'], ['charcoal', 'surface', 'ink on surface'],
     ['text2', 'cream', 'secondary text on page'], ['text2', 'card', 'secondary text on card'],
@@ -39,6 +45,11 @@ describe('theme tokens', () => {
   for (const [mode, map] of [['light', LIGHT], ['dark', DARK]] as const) {
     it.each(pairs)(`${mode}: %s on %s meets AA (4.5:1) — %s`, (fg, bg) => {
       expect(contrast((map as Record<string, string>)[fg], (map as Record<string, string>)[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+    it(`${mode}: the dark button (solid) has AA text and stands apart from the card`, () => {
+      const m = map as Record<string, string>;
+      expect(contrast(m.onSolid, m.solid)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(m.solid, m.card)).toBeGreaterThanOrEqual(3);
     });
     it(`${mode}: white text on coral fills and on inverse surfaces meets AA`, () => {
       expect(contrast('#FFFFFF', (map as Record<string, string>).coralFill)).toBeGreaterThanOrEqual(4.5);

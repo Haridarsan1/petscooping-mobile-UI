@@ -4,7 +4,7 @@ import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
 import { Text } from './ScaledText';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { ChevronRight } from './Icons';
-import { colors, fonts } from '../theme';
+import { colors, fonts, cardEdge } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
 
 export type AccordionItem = { q: string; a: string };
@@ -58,7 +58,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
+  wrap: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16, ...cardEdge },
   head: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 8 },
   q: { flex: 1, fontFamily: fonts.bodyXBold, fontSize: 16, lineHeight: 21, color: colors.charcoal },
   measure: { position: 'absolute', left: 0, right: 0, top: 0, paddingBottom: 16 },

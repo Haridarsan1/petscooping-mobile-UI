@@ -15,7 +15,7 @@ import { usePros } from '../../src/data/pros';
 import { serviceName, useSchedule } from '../../src/data/schedule';
 import { useHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius } from '../../src/theme';
+import { colors, fonts, radius, cardEdge } from '../../src/theme';
 
 /** Book, step 2 of 3: a time slot. Every slot shows one available verified Pro. */
 export default function BookSlot() {
@@ -64,7 +64,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   step: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
   empty: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text2 },
-  slot: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10 },
+  slot: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, ...cardEdge },
   time: { width: 92, minHeight: 56, borderRadius: radius.md, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   timeText: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.onFill },
   pick: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onFill },

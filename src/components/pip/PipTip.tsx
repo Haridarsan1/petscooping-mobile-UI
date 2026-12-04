@@ -8,7 +8,7 @@ import { Pip } from './Pip';
 import { Text } from '../ScaledText';
 import { dismissTip, nextTip, tipFor, useTipState } from '../../data/tips';
 import { useSettings } from '../../data/settings';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, cardEdge } from '../../theme';
 import { useReduceMotion } from '../../theme/useReduceMotion';
 
 /**
@@ -41,7 +41,7 @@ export function PipTip({ householdId }: { householdId: string }) {
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 20 },
-  bubble: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.card, borderRadius: 18, borderWidth: 2, borderColor: colors.border, borderBottomWidth: 4, borderBottomColor: colors.lip },
+  bubble: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.card, borderRadius: 18, borderWidth: 2, borderColor: colors.border },
   tail: { position: 'absolute', left: -8, top: 20, width: 12, height: 12, backgroundColor: colors.card, borderLeftWidth: 2, borderBottomWidth: 2, borderColor: colors.border, transform: [{ rotate: '45deg' }] },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

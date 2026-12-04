@@ -25,7 +25,7 @@ export function Card({ children, tone = 'card', style }: { children: React.React
   return <View style={[s.card, tone === 'card' ? chunky : null, { backgroundColor: bg }, style]}>{children}</View>;
 }
 export const H = ({ children, style }: { children: React.ReactNode; style?: object }) => (
-  <Text accessibilityRole="header" style={[{ fontFamily: fonts.headingBold, fontSize: 18, color: colors.charcoal }, style]}>{children}</Text>
+  <Text accessibilityRole="header" style={[{ fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal }, style]}>{children}</Text>
 );
 export const Sub = ({ children, style }: { children: React.ReactNode; style?: object }) => (
   <Text style={[{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 }, style]}>{children}</Text>

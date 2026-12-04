@@ -13,7 +13,7 @@ import { petName, TODAY_ISO, useRecords } from '../../src/data/petRecords';
 import { currentHouseholdId } from '../../src/data/session';
 import { pushToast } from '../../src/data/ui';
 import { useTopPad } from '../../src/nav';
-import { colors, fonts, type } from '../../src/theme';
+import { colors, fonts, type, cardEdge } from '../../src/theme';
 
 /** Share with my vet (demo): a 14 or 30 day summary of the owner's own logs, each line with its source. Nothing is sent anywhere. */
 export default function ShareWithVet() {
@@ -75,7 +75,7 @@ export default function ShareWithVet() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   topBar: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 2 },
-  card: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8 },
+  card: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 8, ...cardEdge },
   title: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   line: { gap: 1 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3, textTransform: 'uppercase', letterSpacing: 0.8 },

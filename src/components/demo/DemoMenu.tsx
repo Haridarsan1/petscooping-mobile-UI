@@ -4,7 +4,7 @@ import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
 import { Text } from '../ScaledText';
 import { Button } from '../Button';
 import { resetDemoAndGo, startTour } from '../../data/demoActions';
-import { chunky, colors, fonts, radius } from '../../theme';
+import { chunky, colors, fonts, pressEdge, radius } from '../../theme';
 import { AccountCard } from './AccountCard';
 import { OfflineToggle } from './OfflineToggle';
 import { ClockPanel } from './ClockPanel';
@@ -34,7 +34,7 @@ export function DemoMenu({ bottom = 24, edge = false, right = false }: { bottom?
         accessibilityLabel={open ? 'Close demo menu' : 'Open demo menu'}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((o) => !o)}
-        style={[styles.fab, chunky, edge ? styles.fabEdge : null]}
+        style={[styles.fab, pressEdge, edge ? styles.fabEdge : null]}
       >
         <Text style={styles.fabTxt}>{open ? '×' : edge ? '⋯' : 'Demo'}</Text>
       </Pressable>

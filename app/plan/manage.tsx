@@ -18,7 +18,7 @@ import { UpcomingVisit } from '../../src/data/types';
 import { useApi } from '../../src/data/useApi';
 import { DEMO_PRICING_NOTE, quotePlan } from '../../src/pricing';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { Badge } from '../../src/components/Badge';
 
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   banner: { backgroundColor: colors.inverse, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   bannerBtn: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.card, justifyContent: 'center' },
-  summary: { backgroundColor: colors.card, borderRadius: 24, padding: 18, gap: 10 },
+  summary: { backgroundColor: colors.card, borderRadius: 24, padding: 18, gap: 10, ...cardEdge },
   tile: { flex: 1, height: 96, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 8 },
   visit: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 14 },
   skipBtn: { minHeight: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

@@ -12,7 +12,7 @@ import { useCan } from '../../src/data/session';
 import { go } from '../../src/nav';
 import { petImages } from '../../src/data/images';
 import { useApi } from '../../src/data/useApi';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 import { TODAY_LONG } from '../../src/data/today';
@@ -164,8 +164,8 @@ const styles = StyleSheet.create({
   demo: { backgroundColor: colors.goldTint, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   stormBtn: { minHeight: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: colors.charcoal, justifyContent: 'center' },
   storm: { backgroundColor: colors.inverse, borderRadius: radius.lg, paddingVertical: 16, paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  kpi: { flexGrow: 1, flexBasis: 190, backgroundColor: colors.card, borderRadius: 20, padding: 18, gap: 4 },
-  panel: { backgroundColor: colors.card, borderRadius: radius.xl },
+  kpi: { flexGrow: 1, flexBasis: 190, backgroundColor: colors.card, borderRadius: 20, padding: 18, gap: 4, ...cardEdge },
+  panel: { backgroundColor: colors.card, borderRadius: radius.xl, ...cardEdge },
   tabs: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, padding: 4, gap: 4 },
   tab: { minHeight: 44, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center' },
   tr: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 8 },

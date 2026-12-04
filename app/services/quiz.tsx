@@ -13,7 +13,7 @@ import { SERVICE_COLOR } from '../../src/data/servicesContent';
 import { DEMO_PRICING_NOTE, quotePlan } from '../../src/pricing';
 import { PET_COUNTS, QuizAnswers, buildPlanFromAnswers } from '../../src/pricing/quiz';
 import { go, back, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, radius, type } from '../../src/theme';
+import { chunky, colors, fonts, pressEdge, radius, type, cardEdge } from '../../src/theme';
 import { useCountUp } from '../../src/theme/useCountUp';
 import { useReduceMotion } from '../../src/theme/useReduceMotion';
 
@@ -100,7 +100,7 @@ function OptionCard({ q, option, selected, index, reduce, onPress }: { q: QuizQu
         accessibilityState={{ selected }}
         accessibilityLabel={`${option.label}. ${option.hint}`}
         onPress={onPress}
-        style={[styles.option, chunky, { borderColor: selected ? colors.charcoal : 'transparent' }]}
+        style={[styles.option, pressEdge, { borderColor: selected ? colors.charcoal : 'transparent' }]}
       >
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal }}>{option.label}</Text>
@@ -169,6 +169,6 @@ const styles = StyleSheet.create({
   option: { minHeight: 76, backgroundColor: colors.card, borderRadius: radius.xl, borderWidth: 2, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   radio: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   result: { backgroundColor: colors.inverse, borderRadius: radius.sheet, padding: 20, gap: 4 },
-  lines: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 16, paddingVertical: 6 },
+  lines: { backgroundColor: colors.card, borderRadius: radius.xl, paddingHorizontal: 16, paddingVertical: 6, ...cardEdge },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
 });

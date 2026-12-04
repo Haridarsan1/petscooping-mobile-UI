@@ -28,7 +28,7 @@ import { useApi } from '../src/data/useApi';
 import { Household } from '../src/data/types';
 import { DEMO_PRICING_NOTE, quotePlan } from '../src/pricing';
 import { go, useTopPad } from '../src/nav';
-import { colors, fonts, radius, type } from '../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 import { Platform } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -339,7 +339,7 @@ function Line({ label, value, sub, action, last }: { label: string; value: strin
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 10, ...cardEdge },
   label: { fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.text3 },
   value: { fontFamily: fonts.bodyXBold, fontSize: 14.5, color: colors.charcoal },
   muted: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },

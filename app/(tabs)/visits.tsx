@@ -25,7 +25,7 @@ import { useAccount, useCan, useHouseholdId } from '../../src/data/session';
 import { openAskOwner, pushToast } from '../../src/data/ui';
 import { go, useTopPad } from '../../src/nav';
 import { TODAY_DAY, TODAY_MONTH, TODAY_YEAR, monthName } from '../../src/data/today';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { Chip } from '../../src/components/Chip';
 import { Badge } from '../../src/components/Badge';
 import { VerifiedBadge } from '../../src/components/CareTeamSheet';
@@ -199,7 +199,7 @@ export default function Visits() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
-  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, ...cardEdge },
   addCard: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, borderWidth: 2, borderColor: colors.border },
   addTitle: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   title: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ScaledText';
 import type { Series } from '../../data/careCore';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, cardEdge } from '../../theme';
 
 /** A small bar chart: one bar per day, the number printed on top of the tallest. A day with no logs is an empty bar, never a guess. */
 export function Bars({ title, data, color, unit, extra, legend, height = 84 }: { title: string; data: Series; color: string; unit: string; extra?: Series; extraColor?: string; legend?: string; height?: number }) {
@@ -32,7 +32,7 @@ export function Bars({ title, data, color, unit, extra, legend, height = 84 }: {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: 22, padding: 14, gap: 10, ...cardEdge },
   title: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal },
   legend: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text2 },
   total: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text2 },
