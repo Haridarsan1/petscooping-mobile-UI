@@ -1,6 +1,7 @@
 import { shiftText } from './today';
 import { PetSpecies, SERVICE_SPECIES, ServiceId } from '../pricing/services';
 import { colors } from '../theme';
+import { SERVICE_COLORS } from '../theme/serviceColors';
 
 /** "Dogs only", "Cats only" or "Dogs & cats". */
 export const speciesNote = (species: PetSpecies[]) =>
@@ -115,7 +116,7 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'A tabby cat sitting calmly on a staircase',
     bookable: true,
     vetNote: false,
-    tint: { bg: colors.sunnyTint, ink: colors.sunnyInk },
+    tint: { bg: colors.sandTint, ink: colors.sandInk },
     steps: [
       { title: 'Heads-up', body: 'You’re notified when your Care Pro is on the way.' },
       { title: 'Quiet arrival', body: 'Cats hide, so your Care Pro keeps it calm and never chases.' },
@@ -147,7 +148,7 @@ export const SERVICES: ServiceContent[] = [
     second: { image: 'groomCat', alt: 'A fluffy cat looking calm' },
     bookable: true,
     vetNote: false,
-    tint: { bg: colors.pinkTint, ink: colors.coralPressed },
+    tint: { bg: colors.sunnyTint, ink: colors.sunnyInk },
     steps: [
       { title: 'Settle in', body: 'A short sniff-and-treat time first, at your pet’s pace.' },
       { title: 'Brush-out', body: 'A gentle brush-out before the bath.' },
@@ -210,7 +211,7 @@ export const SERVICES: ServiceContent[] = [
     heroAlt: 'An Australian shepherd looking happy',
     bookable: true,
     vetNote: false,
-    tint: { bg: colors.pinkTint, ink: colors.coralPressed },
+    tint: { bg: colors.purpleTint, ink: colors.purpleInk },
     steps: [
       { title: 'Meet and plan', body: 'Your trainer reads your pet’s notes and sets small goals.' },
       { title: 'Warm-up', body: 'A short settle-in so your dog is relaxed.' },
@@ -278,18 +279,11 @@ export const HOW_IT_WORKS = [
   { title: 'Photo report', body: 'You get photos and notes after every visit.' },
 ];
 
-/** One brand color per bookable service, used by the plan breakdown bar and calendar dots. */
+/** One strong color per bookable service (see src/theme/serviceColors.ts): plan bar, calendar dots, schedule blocks. */
 export const SERVICE_COLOR: Record<'yard' | 'litter' | 'groom' | 'vet' | 'train', string> = {
-  yard: colors.leaf,
-  litter: colors.sunny,
-  groom: '#E8829A',
-  vet: colors.sky,
-  train: colors.coralFill,
+  yard: SERVICE_COLORS.yard.fill,
+  litter: SERVICE_COLORS.litter.fill,
+  groom: SERVICE_COLORS.groom.fill,
+  vet: SERVICE_COLORS.vet.fill,
+  train: SERVICE_COLORS.train.fill,
 };
-
-/** One color per service, used on cards, visits, calendar dots and the admin schedule. */
-export const SERVICE_HUE = { yard: 'leaf', litter: 'sunny', groom: 'pink', vet: 'sky', train: 'coral' } as const;
-export type ServiceHue = (typeof SERVICE_HUE)[keyof typeof SERVICE_HUE];
-export const serviceHue = (id: string): ServiceHue | 'sage' => (SERVICE_HUE as Record<string, ServiceHue>)[id] ?? 'sage';
-/** solid color for dots and stripes */
-export const serviceDot = (id: string): string => (SERVICE_COLOR as Record<string, string>)[id] ?? colors.sage;

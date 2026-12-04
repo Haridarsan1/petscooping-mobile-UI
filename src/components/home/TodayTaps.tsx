@@ -10,11 +10,11 @@ import { go } from '../../nav';
 import { colors, fonts, radius } from '../../theme';
 import { TODAY_ISO } from '../../data/today';
 
-type Tap = { id: 'fed' | 'walked' | 'meds'; label: string; done: string; art: IllustrationName; tint: string; route: string };
+type Tap = { id: 'fed' | 'walked' | 'meds'; label: string; done: string; art: IllustrationName; tint: string; ink: string; route: string };
 const TAPS: Tap[] = [
-  { id: 'fed', label: 'Fed', done: 'Fed ✓', art: 'bowl', tint: colors.sunnyTint, route: 'feed' },
-  { id: 'walked', label: 'Walked', done: 'Walked ✓', art: 'leash', tint: colors.leafTint, route: 'walk' },
-  { id: 'meds', label: 'Meds', done: 'Given ✓', art: 'pill', tint: colors.pinkTint, route: 'meds' },
+  { id: 'fed', label: 'Fed', done: 'Fed ✓', art: 'bowl', tint: colors.sunnyTint, ink: colors.sunnyInk, route: 'feed' },
+  { id: 'walked', label: 'Walked', done: 'Walked ✓', art: 'leash', tint: colors.leafTint, ink: colors.leafInk, route: 'walk' },
+  { id: 'meds', label: 'Meds', done: 'Given ✓', art: 'pill', tint: colors.purpleTint, ink: colors.purpleInk, route: 'meds' },
 ];
 
 /**
@@ -46,7 +46,7 @@ export function TodayTaps({ petId }: { petId: string }) {
           return (
             <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={d ? `${t.done}. Log again` : `Log: ${t.label}`} onPress={() => press(t)} style={[s.btn, { backgroundColor: d ? colors.leafTint : t.tint }]}>
               <Illustration name={t.art} size={36} />
-              <Text style={s.label}>{d ? t.done : t.label}</Text>
+              <Text style={[s.label, { color: d ? colors.leafInk : t.ink }]}>{d ? t.done : t.label}</Text>
             </Pressable>
           );
         })}

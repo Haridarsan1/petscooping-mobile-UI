@@ -10,6 +10,8 @@ export type Pet = {
   breed: string;
   /** key into the image registry */
   image: 'bella' | 'milo' | 'pepper' | 'scout' | 'rosie';
+  /** soft accent color stored with the pet, so it is the same on every screen */
+  accent?: 'peach' | 'sky' | 'leaf' | 'purple' | 'sunny' | 'sand';
   ageLabel?: string;
   weightLbs?: number;
   traits?: string[];

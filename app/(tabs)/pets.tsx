@@ -29,6 +29,7 @@ import { useCan, useHouseholdId } from '../../src/data/session';
 import { programProgress, usePrograms } from '../../src/data/programs';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
+import { accentHue } from '../../src/theme/serviceColors';
 
 type Section = 'today' | 'training' | 'records';
 const SECTIONS: [Section, string][] = [['today', 'Today'], ['training', 'Training'], ['records', 'Records']];
@@ -64,9 +65,11 @@ function Pets() {
     { id: 'lesson', label: 'Try a lesson', done: Object.keys(log.lessons).length > 0, href: lesson.href },
   ];
   const sum = healthSummary(pet.id);
+  const accent = accentHue(pet.accent, quiet);
 
   return (
     <View style={s.root}>
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 230, backgroundColor: accent.tint }} />
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingBottom: 32, gap: 14 }} showsVerticalScrollIndicator={false}>
         <View style={s.header}>
           <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>{t('Pets')}</Text>
@@ -114,7 +117,7 @@ function Pets() {
                     <Text style={s.h}>{g.program.name}</Text>
                     <Text accessibilityLiveRegion="polite" style={s.sub}>{g.done} of {g.total} sessions done</Text>
                     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: g.total, now: g.done }} style={{ height: 10, borderRadius: 5, backgroundColor: colors.surface }}>
-                      <View style={{ height: 10, borderRadius: 5, width: `${(g.done / g.total) * 100}%`, backgroundColor: colors.leaf }} />
+                      <View style={{ height: 10, borderRadius: 5, width: `${(g.done / g.total) * 100}%`, backgroundColor: accent.fill }} />
                     </View>
                     <Text style={s.src}>Each session your Pro finishes moves this forward.</Text>
                   </View>

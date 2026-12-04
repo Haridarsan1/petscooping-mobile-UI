@@ -8,11 +8,13 @@ export function tintFor(minutes: number): { period: 'morning' | 'afternoon' | 'e
   if (minutes < 17 * 60) return { period: 'afternoon', color: 'rgba(226,184,79,.38)' };
   return { period: 'evening', color: 'rgba(141,177,145,.4)' };
 }
-export function TimeTint({ minutes }: { minutes: number }) {
+/** `accent` (the selected pet's tint) is blended in, so switching pets changes the mood a little. Omit it in quiet mode. */
+export function TimeTint({ minutes, accent }: { minutes: number; accent?: string }) {
   const { color } = tintFor(minutes);
   return (
     <View pointerEvents="none" style={s.wrap}>
       <LinearGradient colors={[color, 'rgba(255,255,255,0)']} style={StyleSheet.absoluteFill} />
+      {accent ? <View style={[StyleSheet.absoluteFill, { opacity: 0.7 }]}><LinearGradient colors={[accent, 'rgba(255,255,255,0)']} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} /></View> : null}
     </View>
   );
 }

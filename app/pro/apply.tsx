@@ -11,6 +11,9 @@ import { APPLY_KINDS, APPLY_STEPS, Application, ApplyKind, CHECKS_NOTE, SKILLS_S
 import { useRecords } from '../../src/data/petRecords';
 import { useAccount } from '../../src/data/session';
 import { confirmSignOut, pushToast } from '../../src/data/ui';
+import { Blob } from '../../src/components/service/Blob';
+import { Illustration } from '../../src/components/illustrations';
+import { serviceColor } from '../../src/theme/serviceColors';
 import { useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
 
@@ -38,6 +41,7 @@ function Apply() {
     <View style={s.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 16, paddingBottom: 40, gap: 12 }} keyboardShouldPersistTaps="handled">
         <View style={s.head}>
+          <Blob hue={serviceColor(app.kind === 'groomer' ? 'groom' : app.kind === 'trainer' ? 'train' : app.kind === 'vet' ? 'vet' : 'yard')} size={72}><Illustration name="van" size={44} /></Blob>
           <View style={{ flex: 1, gap: 2 }}>
             <Text accessibilityRole="header" style={type.h1}>Join PawKeep</Text>
             <Text style={s.small}>Step {step} of 8 · {APPLY_STEPS[step - 1].label}</Text>

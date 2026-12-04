@@ -10,6 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { withAccountKey } from '../../../src/components/withAccountKey';
 import { TrainerToday, VetToday } from '../../../src/components/pro/RoleDays';
 import { useAccount } from '../../../src/data/session';
+import { serviceColor, serviceKeyOf } from '../../../src/theme/serviceColors';
 import { reorderStop, useSchedule } from '../../../src/data/schedule';
 import { Celebration } from '../../../src/components/juicy/Celebration';
 import { PullToRefresh } from '../../../src/components/motion/PullToRefresh';
@@ -126,11 +127,12 @@ function StaffToday() {
           {data.stops.map((s, i) => {
             const st = status[s.id];
             const isNext = st === 'next';
+            const hue = serviceColor(serviceKeyOf(s.service));
             return (
               <Animated.View
                 key={s.id}
                 entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(100 + i * 35)}
-                style={[styles.card, { borderColor: isNext ? colors.charcoal : 'transparent', opacity: st === 'done' ? 0.7 : 1 }]}
+                style={[styles.card, { borderColor: isNext ? colors.charcoal : 'transparent', borderLeftColor: hue.fill, borderLeftWidth: 6, opacity: st === 'done' ? 0.7 : 1 }]}
                 accessible={!isNext}
                 accessibilityLabel={`${s.time} ${s.service}. ${s.who}. ${st === 'done' ? 'Completed' : isNext ? `Next, ${s.eta}` : 'Upcoming'}`}
               >
@@ -144,14 +146,14 @@ function StaffToday() {
                   )}
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                      <Text style={{ flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{s.service}</Text>
+                      <Text style={{ flex: 1, fontFamily: fonts.bodyXBold, fontSize: 15, color: hue.ink }}>{s.service}</Text>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 18, color: colors.charcoal }}>{s.time}</Text>
                     </View>
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>{s.who}</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  <Badge label={st === 'done' ? 'Completed' : isNext ? `Next · ${s.eta}` : 'Upcoming'} tone={st === 'done' ? 'sage' : isNext ? 'coral' : 'neutral'} small />
+                  <Badge label={st === 'done' ? 'Completed' : isNext ? `Next · ${s.eta}` : 'Upcoming'} tone={st === 'done' ? 'leaf' : isNext ? 'coral' : 'neutral'} small />
                   {s.flags.map((f) => (
                     <Badge key={f} label={f} tone="gold" small />
                   ))}

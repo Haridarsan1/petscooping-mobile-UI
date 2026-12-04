@@ -12,7 +12,7 @@ const ICONS: Record<string, { label: string; draw: (c: string, a: boolean) => Re
   index: {
     label: 'Today',
     draw: (c, a) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={a ? c : 'none'} fillOpacity={a ? 0.2 : 1} stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
         <Circle cx={12} cy={9.5} r={2.5} />
       </Svg>
@@ -21,7 +21,7 @@ const ICONS: Record<string, { label: string; draw: (c: string, a: boolean) => Re
   schedule: {
     label: 'Schedule',
     draw: (c, a) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={a ? c : 'none'} fillOpacity={a ? 0.2 : 1} stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round">
         <Rect x={4} y={5} width={16} height={15} rx={3} />
         <Path d="M4 10h16M9 3v4M15 3v4" />
       </Svg>
@@ -30,7 +30,7 @@ const ICONS: Record<string, { label: string; draw: (c: string, a: boolean) => Re
   issues: {
     label: 'Issues',
     draw: (c, a) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={a ? c : 'none'} fillOpacity={a ? 0.2 : 1} stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M12 4l9 16H3z" />
         <Path d="M12 10v4M12 17v.5" />
       </Svg>
@@ -39,7 +39,7 @@ const ICONS: Record<string, { label: string; draw: (c: string, a: boolean) => Re
   me: {
     label: 'Me',
     draw: (c, a) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={a ? c : 'none'} fillOpacity={a ? 0.2 : 1} stroke={c} strokeWidth={a ? 2 : 1.8} strokeLinecap="round">
         <Circle cx={12} cy={8} r={4} />
         <Path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
       </Svg>

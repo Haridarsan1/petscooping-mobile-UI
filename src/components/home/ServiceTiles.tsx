@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ServiceIcon } from '../service/ServiceIcon';
+import { serviceColor } from '../../theme/serviceColors';
 import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
 import { Text } from '../ScaledText';
 import { usePrograms } from '../../data/programs';
@@ -20,7 +21,7 @@ const PHOTO = (tile: BookTile, species: 'dog' | 'cat') =>
   : tile === 'vet' ? serviceImages.vet : serviceImages.trainDog;
 
 /** Four big service tiles. Each says what the plan still includes this month, or a "from" price (demo). */
-export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; household: HouseholdKey }) {
+export function ServiceTiles({ pet, pets, household, quiet = false }: { pet: Pet; pets: Pet[]; household: HouseholdKey; quiet?: boolean }) {
   const [plan] = usePlan();
   useSchedule();
   usePrograms();
@@ -31,6 +32,8 @@ export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; 
         const service = serviceForTile(t.id, pet.species);
         const line = tileLine(t.id, service, plan, household, counts);
         const off = !service;
+        const svc = service ?? 'train';
+        const hue = serviceColor(svc, quiet);
         return (
           <Pressable
             key={t.id}
@@ -41,10 +44,10 @@ export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; 
             style={[s.tile, off ? { opacity: 0.6 } : null]}
           >
             <Image source={PHOTO(t.id, pet.species)} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
-            <LinearGradient colors={['transparent', colors.scrim]} style={StyleSheet.absoluteFill} start={{ x: 0.5, y: 0.25 }} end={{ x: 0.5, y: 1 }} />
-            <View style={s.text}>
-              <Text style={s.label}>{t.label}</Text>
-              <Text style={s.line} numberOfLines={2}>{line}</Text>
+            <View style={s.icon}><ServiceIcon service={svc} size={36} quiet={quiet} /></View>
+            <View style={[s.band, { backgroundColor: hue.tint }]}>
+              <Text style={[s.label, { color: hue.ink }]}>{t.label}</Text>
+              <Text style={[s.line, { color: hue.ink }]} numberOfLines={2}>{line}</Text>
             </View>
           </Pressable>
         );
@@ -55,8 +58,9 @@ export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; 
 
 const s = StyleSheet.create({
   grid: { marginHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { width: '47.5%', flexGrow: 1, height: 136, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.surface, justifyContent: 'flex-end' },
-  text: { padding: 12, gap: 1 },
-  label: { fontFamily: fonts.heading, fontSize: 18, color: colors.onFill },
-  line: { fontFamily: fonts.bodyXBold, fontSize: 13, lineHeight: 17, color: colors.onFill },
+  tile: { width: '47.5%', flexGrow: 1, height: 150, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.surface, justifyContent: 'flex-end' },
+  icon: { position: 'absolute', top: 8, left: 8 },
+  band: { paddingHorizontal: 12, paddingVertical: 8, gap: 1 },
+  label: { fontFamily: fonts.heading, fontSize: 17 },
+  line: { fontFamily: fonts.bodyXBold, fontSize: 13, lineHeight: 17 },
 });

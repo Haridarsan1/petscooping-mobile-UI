@@ -76,8 +76,8 @@ export const DEMO_PROFILES: Record<string, ProfileBase> = {
 export const DEMO_HOUSEHOLD: Household = {
   owner: { id: 'own_001', firstName: 'Maya', lastName: 'Rivera', email: 'maya@example.com' },
   pets: [
-    { id: 'bella', name: 'Bella', species: 'dog', stage: 'young', breed: 'Golden retriever', image: 'bella', ageLabel: '9 months' },
-    { id: 'milo', name: 'Milo', species: 'cat', stage: 'adult', breed: 'Tabby', image: 'milo' },
+    { id: 'bella', name: 'Bella', species: 'dog', stage: 'young', breed: 'Golden retriever', image: 'bella', accent: 'peach', ageLabel: '9 months' },
+    { id: 'milo', name: 'Milo', species: 'cat', stage: 'adult', breed: 'Tabby', image: 'milo', accent: 'sky' },
   ],
 };
 
@@ -132,7 +132,7 @@ export const DEMO_HOME_ZIP = '78704';
 export const DEMO_LEE_HOUSEHOLD: Household = {
   owner: { id: 'own_002', firstName: 'Ruth', lastName: 'Lee', email: 'ruth@example.com' },
   pets: [
-    { id: 'pepper', name: 'Pepper', species: 'dog', stage: 'senior', breed: 'Beagle', image: 'pepper', ageLabel: '14 years', weightLbs: 24 },
+    { id: 'pepper', name: 'Pepper', species: 'dog', stage: 'senior', breed: 'Beagle', image: 'pepper', accent: 'sand', ageLabel: '14 years', weightLbs: 24 },
   ],
 };
 
@@ -141,7 +141,7 @@ const JUNO_BORN = addIsoDays(TODAY_ISO, -122);
 export const DEMO_CARTER_HOUSEHOLD: Household = {
   owner: { id: 'own_003', firstName: 'Sam', lastName: 'Carter', email: 'sam@example.com' },
   pets: [
-    { id: 'juno', name: 'Juno', species: 'dog', stage: 'young', breed: 'Australian shepherd', image: 'scout', ageLabel: '4 months', birthYear: Number(JUNO_BORN.slice(0, 4)), birthMonth: Number(JUNO_BORN.slice(5, 7)) },
+    { id: 'juno', name: 'Juno', species: 'dog', stage: 'young', breed: 'Australian shepherd', image: 'scout', accent: 'purple', ageLabel: '4 months', birthYear: Number(JUNO_BORN.slice(0, 4)), birthMonth: Number(JUNO_BORN.slice(5, 7)) },
   ],
 };
 

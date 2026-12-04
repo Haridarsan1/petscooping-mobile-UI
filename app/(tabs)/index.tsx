@@ -11,6 +11,7 @@ import { PerksStrip } from '../../src/components/partners/PerksStrip';
 import { PetPhotos } from '../../src/components/home/PetPhotos';
 import { ServiceTiles } from '../../src/components/home/ServiceTiles';
 import { TodayTaps } from '../../src/components/home/TodayTaps';
+import { accentHue } from '../../src/theme/serviceColors';
 import { TimeTint } from '../../src/components/motion/TimeTint';
 import { PullToRefresh } from '../../src/components/motion/PullToRefresh';
 import { withAccountKey } from '../../src/components/withAccountKey';
@@ -57,7 +58,7 @@ function Home() {
 
   return (
     <View style={s.root}>
-      <TimeTint minutes={clock.minutes} />
+      <TimeTint minutes={clock.minutes} accent={quiet ? undefined : accentHue(pet.accent).tint} />
       <PullToRefresh onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Everything is up to date'); r(); }, 900))} contentContainerStyle={{ paddingTop: top - 8, paddingBottom: 28, gap: 16 }} showsVerticalScrollIndicator={false}>
         <View style={s.headerRow}>
           <PetPhotos pets={pets} current={pet} onPick={setPetId} />

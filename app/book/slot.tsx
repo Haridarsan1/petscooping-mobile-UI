@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
 import { BackButton } from '../../src/components/BackButton';
+import { ServiceHeader } from '../../src/components/service/ServiceHeader';
 import { Chip } from '../../src/components/Chip';
 import { ProChip } from '../../src/components/ProChip';
 import { Text } from '../../src/components/ScaledText';
@@ -14,7 +15,7 @@ import { usePros } from '../../src/data/pros';
 import { serviceName, useSchedule } from '../../src/data/schedule';
 import { useHouseholdId } from '../../src/data/session';
 import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius } from '../../src/theme';
 
 /** Book, step 2 of 3: a time slot. Every slot shows one available verified Pro. */
 export default function BookSlot() {
@@ -34,10 +35,7 @@ export default function BookSlot() {
     <View style={s.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
         <BackButton fallback="/book" />
-        <View style={{ gap: 4 }}>
-          <Text accessibilityRole="header" style={[type.h1, { fontSize: 26 }]}>{program ? program.name : service ? serviceName(service) : 'Book'}{pet ? ` · ${pet.name}` : ''}</Text>
-          <Text style={s.step}>Step 2 of 3 · {program ? `Pick the first of ${program.sessions} weekly sessions` : 'Choose a time'}</Text>
-        </View>
+        <ServiceHeader service={service ?? 'train'} title={`${program ? program.name : service ? serviceName(service) : 'Book'}${pet ? ` · ${pet.name}` : ''}`} step={`Step 2 of 3 · ${program ? `Pick the first of ${program.sessions} weekly sessions` : 'Choose a time'}`} />
         {days.length === 0 ? <Text style={s.empty}>No verified Pro is free in {dir?.zip ?? 'your area'} this week. Message us and we will find a time.</Text> : (
           <>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

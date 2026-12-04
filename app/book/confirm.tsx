@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { BackButton } from '../../src/components/BackButton';
 import { Button } from '../../src/components/Button';
+import { ServiceHeader } from '../../src/components/service/ServiceHeader';
 import { ProChip } from '../../src/components/ProChip';
 import { Text } from '../../src/components/ScaledText';
 import { BookTile, bookVisit, quoteBooking, serviceForTile, slotsFor, usd } from '../../src/data/booking';
@@ -14,7 +15,7 @@ import { useCan, useHouseholdId } from '../../src/data/session';
 import { openAskOwner } from '../../src/data/ui';
 import { VET_NOTE } from '../../src/data/servicesContent';
 import { replace, useTopPad } from '../../src/nav';
-import { colors, fonts, radius, type } from '../../src/theme';
+import { colors, fonts, radius } from '../../src/theme';
 
 /** Book, step 3 of 3: confirm. Says whether it uses an included visit or shows the add-on price. Payment stays pending. */
 export default function BookConfirm() {
@@ -47,10 +48,7 @@ export default function BookConfirm() {
     <View style={s.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
         <BackButton fallback="/book" />
-        <View style={{ gap: 4 }}>
-          <Text accessibilityRole="header" style={[type.h1, { fontSize: 26 }]}>Confirm</Text>
-          <Text style={s.step}>Step 3 of 3</Text>
-        </View>
+        <ServiceHeader service={service} title="Confirm" step="Step 3 of 3" />
         <View style={s.card}>
           <Text style={s.title}>{serviceName(service)} · {pet.name}</Text>
           <Text style={s.line}>{slot.dayLabel} · {slot.label}</Text>
@@ -64,7 +62,7 @@ export default function BookConfirm() {
             {sessionSlots(program, slot).map((x, i) => <Text key={x.id} style={s.line}>Session {i + 1} · {x.dayLabel} · {x.label}</Text>)}
           </View>
         ) : null}
-        <View style={[s.card, { backgroundColor: quote.uses === 'included' || program ? colors.leafTint : colors.sunnyTint }]}>
+        <View style={[s.card, { backgroundColor: quote.uses === 'included' || program ? colors.leafTint : colors.sandTint }]}>
           <Text accessibilityRole="header" style={s.price}>{program ? `Program: ${usd(program.price)} · demo (${usd(Math.round(perSession(program)))} a session)` : quote.line}</Text>
           <Text style={s.small}>Payment pending. Nothing is charged in this demo.</Text>
         </View>

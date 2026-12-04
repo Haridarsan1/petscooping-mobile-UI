@@ -16,10 +16,12 @@ describe('theme tokens', () => {
     ['text2', 'cream', 'secondary text on page'], ['text2', 'card', 'secondary text on card'],
     ['text3', 'cream', 'tertiary text on page'], ['text3', 'card', 'tertiary text on card'],
     ['coral', 'cream', 'coral text on page'], ['coral', 'card', 'coral text on card'],
-    ['leafInk', 'leafTint', 'leaf ink on tint'], ['sunnyInk', 'sunnyTint', 'sunny ink on tint'], ['skyInk', 'skyTint', 'sky ink on tint'], ['purpleInk', 'purpleTint', 'purple ink on tint'],
+    ['leafInk', 'leafTint', 'leaf ink on tint'], ['sunnyInk', 'sunnyTint', 'sunny ink on tint'], ['skyInk', 'skyTint', 'sky ink on tint'], ['purpleInk', 'purpleTint', 'purple ink on tint'], ['sandInk', 'sandTint', 'sand ink on tint'], ['peachInk', 'peachTint', 'peach ink on tint'],
+    ['leafInk', 'card', 'leaf ink on card'], ['sandInk', 'card', 'sand ink on card'], ['sunnyInk', 'card', 'sunny ink on card'], ['skyInk', 'card', 'sky ink on card'], ['purpleInk', 'card', 'purple ink on card'], ['peachInk', 'card', 'peach ink on card'],
+    ['sandInk', 'cream', 'sand ink on page'], ['leafInk', 'cream', 'leaf ink on page'], ['skyInk', 'cream', 'sky ink on page'], ['purpleInk', 'cream', 'purple ink on page'], ['sunnyInk', 'cream', 'sunny ink on page'],
     ['sageDark', 'sageLight', 'sage text on tint'], ['goldDark', 'goldTint', 'gold text on tint'], ['coralPressed', 'pinkTint', 'coral text on tint'],
   ];
-  it.each(['leaf', 'sky', 'purple'] as const)('white text on %s fill meets AA in both modes', (k) => {
+  it.each(['leaf', 'sky', 'purple', 'sand'] as const)('white text on %s fill meets AA in both modes', (k) => {
     expect(contrast('#FFFFFF', LIGHT[k])).toBeGreaterThanOrEqual(4.5);
     expect(contrast('#FFFFFF', DARK[k])).toBeGreaterThanOrEqual(4.5);
   });

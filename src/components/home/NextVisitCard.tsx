@@ -1,33 +1,33 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Illustration, IllustrationName } from '../illustrations';
+import { Illustration } from '../illustrations';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { ProChip } from '../ProChip';
 import { Text } from '../ScaledText';
 import type { NextVisit } from '../../data/homeData';
 import { useT } from '../../data/i18n';
-import { SERVICE_COLOR } from '../../data/servicesContent';
+import { ServiceIcon } from '../service/ServiceIcon';
+import { farewellStore } from '../../data/appState';
+import { STATUS_TONE, serviceColor, visitStateOf } from '../../theme/serviceColors';
 import { go } from '../../nav';
 import { useTourTarget } from '../demo/useTourTarget';
 import { colors, fonts, radius } from '../../theme';
-
-const ART: Record<string, IllustrationName> = { yard: 'yard', litter: 'litterBox', groom: 'brush', vet: 'stethoscope', train: 'treat' };
 
 /** First card on Home: the live or next visit with its status, time, Care Pro ID and one button (Track or Report). */
 export function NextVisitCard({ next }: { next: NextVisit }) {
   const t = useT();
   const live = next.moment === 'live';
   const tour = useTourTarget('home-next-visit');
+  const quiet = !!farewellStore.use().pets[next.visit.petId ?? ''];
   return (
-    <View {...tour} style={[s.card, { borderLeftColor: SERVICE_COLOR[next.visit.service] }]}>
+    <View {...tour} style={[s.card, { borderLeftColor: serviceColor(next.visit.service, quiet).fill }]}>
       <View style={s.top}>
-        <Illustration name={ART[next.visit.service] ?? 'van'} size={44} />
+        <ServiceIcon service={next.visit.service} size={48} quiet={quiet} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={s.title} numberOfLines={2}>{next.title}</Text>
-          <Text style={s.status} accessibilityLiveRegion="polite">{t(next.status)}</Text>
+          <View accessibilityLiveRegion="polite"><Badge small label={t(next.status)} tone={quiet ? 'sage' : STATUS_TONE[visitStateOf(next.visit.status, next.visit.flag)]} dot={live} /></View>
         </View>
-        {live ? <Badge label={t('Live')} tone="coral" dot /> : next.moment === 'done' ? <Badge label={t('Report ready')} tone="sage" /> : null}
       </View>
       <ProChip staffId={next.visit.proId} />
       <View style={s.bottom}>

@@ -15,6 +15,9 @@ import { useT } from '../../src/data/i18n';
 import { useScreenState } from '../../src/data/demoState';
 import { CustomerVisit, customerVisits, pendingOf, requestChange, scheduleStore, serviceName } from '../../src/data/schedule';
 import { SERVICE_COLOR } from '../../src/data/servicesContent';
+import { ServiceIcon } from '../../src/components/service/ServiceIcon';
+import { farewellStore } from '../../src/data/appState';
+import { STATUS_TONE, serviceColor, visitStateOf } from '../../src/theme/serviceColors';
 import { Illustration, IllustrationName } from '../../src/components/illustrations';
 
 import { staffLabel } from '../../src/data/staff';
@@ -37,6 +40,7 @@ export default function Visits() {
   const t = useT();
   const me = useAccount();
   const hh = useHouseholdId();
+  const farewell = farewellStore.use().pets;
   const canManage = useCan('visits.manage');
   scheduleStore.use();
   const nextMonth = TODAY_MONTH === 12 ? 1 : TODAY_MONTH + 1;
@@ -63,18 +67,20 @@ export default function Visits() {
   const row = (x: CustomerVisit, past?: boolean) => {
     const pend = pendingOf(x.id);
     const live = x.customerVisitId;
+    const quietPet = !!farewell[x.petId ?? ''];
     const card = (
-      <View style={s.card}>
+      <View style={[s.card, { borderLeftWidth: 6, borderLeftColor: serviceColor(x.service, quietPet).fill }]}>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <View style={[s.dot, { backgroundColor: SERVICE_COLOR[x.service] }]} />
+          <ServiceIcon service={x.service} size={38} quiet={quietPet} />
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={s.title}>{x.title}</Text>
             <Text style={s.sub}>{x.when.includes(x.time) ? x.when : `${x.when} · ${x.time}`}{x.status === 'done' ? ' · completed' : x.status === 'onway' ? ' · on the way' : x.status === 'arrived' ? ' · arrived' : x.status === 'soon' ? ' · on the way soon' : ''}</Text>
             <Text style={s.sub}>{x.service === 'vet' ? 'Independent vet' : staffLabel(x.proId)}</Text>
           </View>
         </View>
-        {pend ? <Badge label={pend.label} tone="gold" /> : <VerifiedBadge staffId={x.service === 'vet' ? 'vet-v03' : x.proId} />}
-        {x.booking ? <Badge label={`Requested · payment pending${x.booking.uses === 'included' ? ' · included' : ''}`} tone="gold" /> : null}
+        {x.status !== 'scheduled' && x.status !== 'soon' ? <Badge small label={x.status === 'done' ? 'Done' : x.status === 'onway' ? 'On the way' : 'Arrived'} tone={quietPet ? 'sage' : STATUS_TONE[visitStateOf(x.status, x.flag)]} /> : null}
+        {pend ? <Badge label={pend.label} tone="sand" /> : <VerifiedBadge staffId={x.service === 'vet' ? 'vet-v03' : x.proId} />}
+        {x.booking ? <Badge label={`Requested · payment pending${x.booking.uses === 'included' ? ' · included' : ''}`} tone="sand" /> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {past ? <Button label="Open report" variant="outline" height={44} fontSize={14} onPress={() => go(`/visits/pv_${x.id}`)} /> : null}
           {!past && live ? <Button label="Track visit" variant="dark" height={44} fontSize={14} onPress={() => go(`/visits/${live}`)} /> : null}

@@ -22,7 +22,7 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
   index: {
     label: 'Home',
     Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={active ? color : 'none'} fillOpacity={active ? 0.2 : 1} stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z" />
       </Svg>
     ),
@@ -30,7 +30,7 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
   visits: {
     label: 'Visits',
     Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={active ? color : 'none'} fillOpacity={active ? 0.2 : 1} stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
         <Rect x={4} y={5} width={16} height={15} rx={3} />
         <Path d="M4 10h16M8 3v4M16 3v4M9.5 15l2 2 3.5-4" />
       </Svg>
@@ -47,7 +47,7 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
   pets: {
     label: 'Pets',
     Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinejoin="round" strokeLinecap="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={active ? color : 'none'} fillOpacity={active ? 0.2 : 1} stroke={color} strokeWidth={sw(active)} strokeLinejoin="round" strokeLinecap="round">
         <Circle cx={6.5} cy={10} r={1.8} /><Circle cx={10} cy={6} r={1.8} /><Circle cx={14} cy={6} r={1.8} /><Circle cx={17.5} cy={10} r={1.8} />
         <Path d="M12 12c-2.8 0-5.2 3-5.2 5.4 0 1.5 1.3 2.3 2.6 1.9.9-.3 1.7-.7 2.6-.7s1.7.4 2.6.7c1.3.4 2.6-.4 2.6-1.9C17.2 15 14.8 12 12 12z" />
       </Svg>
@@ -56,7 +56,7 @@ const TABS: Record<string, { label: string; Icon: (p: IconProps) => React.ReactE
   account: {
     label: 'Account',
     Icon: ({ color, active }) => (
-      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill={active ? color : 'none'} fillOpacity={active ? 0.2 : 1} stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
         <Circle cx={12} cy={8.5} r={3.5} />
         <Path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5" />
       </Svg>

@@ -23,6 +23,7 @@ import {
 } from './demo';
 import { DISPATCH, ISSUES_QUEUE, STUDIO, WAITLIST } from './adminContent';
 import { dashboardKpis } from './reports';
+import { nextAccent } from './petAccent';
 import { PRO_PROFILE, PRO_SCHEDULE, ROUTE_STOPS, StopDef } from './proContent';
 import { ageText, lifeStage, monthsSince } from './petUtils';
 import { ChatMsg, HEALTH, HEALTH_LEE, NOTIFS, Notif, VISITS, VisitDef } from './appContent';
@@ -240,6 +241,7 @@ export const api = {
       stage: lifeStage(months, input.species),
       breed: input.breed,
       image: input.image,
+      accent: nextAccent(mine().pets.length),
       ageLabel: ageText(months),
       weightLbs: input.weightLbs,
       traits: input.traits,

@@ -17,6 +17,8 @@ import { usePlan } from '../../src/data/planStore';
 import { useSchedule } from '../../src/data/schedule';
 import { useHouseholdId } from '../../src/data/session';
 import { SERVICES } from '../../src/data/servicesContent';
+import { ServiceIcon } from '../../src/components/service/ServiceIcon';
+import { serviceColor } from '../../src/theme/serviceColors';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type } from '../../src/theme';
 
@@ -53,6 +55,7 @@ function Book() {
             const service = serviceForTile(t.id, pet.species);
             const line = tileLine(t.id, service, plan, hh, counts);
             const off = !service;
+            const hue = serviceColor(service ?? 'train', quiet);
             return (
               <Pressable
                 key={t.id}
@@ -60,12 +63,12 @@ function Book() {
                 accessibilityState={{ disabled: off }}
                 accessibilityLabel={`${t.label}. ${off ? 'Training is for dogs only' : line}`}
                 onPress={() => (off ? undefined : go(t.id === 'train' || t.id === 'vet' ? `/book/programs?service=${t.id}&pet=${pet.id}` : `/book/slot?service=${t.id}&pet=${pet.id}`))}
-                style={[s.row, params.service === t.id ? { borderColor: colors.coral } : null, off ? { opacity: 0.6 } : null]}
+                style={[s.row, { borderLeftWidth: 6, borderLeftColor: hue.fill }, params.service === t.id ? { borderTopColor: hue.fill, borderRightColor: hue.fill } : null, off ? { opacity: 0.6 } : null]}
               >
                 <Image source={PHOTO(t.id, pet.species)} style={s.photo} contentFit="cover" accessibilityLabel="" />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={s.title}>{t.label}</Text>
-                  <Text style={s.line}>{off ? 'Dogs only' : line}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><ServiceIcon service={service ?? 'train'} size={28} quiet={quiet} /><Text style={s.title}>{t.label}</Text></View>
+                  <Text style={[s.line, { color: hue.ink }]}>{off ? 'Dogs only' : line}</Text>
                   <Text numberOfLines={1} style={s.promise}>{promise(service ?? 'train')}</Text>
                 </View>
                 <ChevronRight size={18} color={colors.text3} />

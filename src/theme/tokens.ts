@@ -34,6 +34,8 @@ export const LIGHT = {
   sunny: '#F8C531', sunnyLip: '#CC9A10', sunnyTint: '#FFF4CC', sunnyInk: '#6E5000',
   sky: '#2B78BE', skyLip: '#1D5589', skyTint: '#E1F0FC', skyInk: '#1B5185',
   purple: '#7B5BC4', purpleLip: '#563B9C', purpleTint: '#EEE8FA', purpleInk: '#4E3590',
+  sand: '#9A6A2E', sandLip: '#744E1F', sandTint: '#F6EBDD', sandInk: '#6B4720',
+  peach: '#E8956A', peachLip: '#BD6F45', peachTint: '#FDEBDD', peachInk: '#8A3F14',
   coralLip: '#8F2740', pinkLip: '#D997A4', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#D5CFD2',
   /** fixed colors that must not flip in dark mode: white on fills, dark ink on bright fills, brand blocks */
   onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
@@ -74,6 +76,8 @@ export const DARK: Record<ColorKey, string> = {
   sunny: '#F8C531', sunnyLip: '#B88A10', sunnyTint: '#3A3013', sunnyInk: '#F5D872',
   sky: '#2B78BE', skyLip: '#1B4F80', skyTint: '#1B2A38', skyInk: '#9CCBF0',
   purple: '#7B5BC4', purpleLip: '#4D3490', purpleTint: '#2B2438', purpleInk: '#CDB9F3',
+  sand: '#9A6A2E', sandLip: '#5E4118', sandTint: '#33291D', sandInk: '#E6C79D',
+  peach: '#E8956A', peachLip: '#9A5632', peachTint: '#3A271C', peachInk: '#F3BE9C',
   coralLip: '#8F2740', pinkLip: '#5E2937', sageLip: '#5A735D', charcoalLip: '#0B0B0D', lip: '#14110F',
   onFill: '#FFFFFF', onBright: '#232326', brandPink: '#F4C7CF', brandSage: '#EBF3EC', deviceBlack: '#000000',
   placeholder: '#A39D98', goldSoft: '#9C7A2A',

@@ -2,6 +2,7 @@ import { shiftText } from './today';
 import type { SignalId } from '../components/lesson/Signals';
 import type { Pet } from './types';
 import { colors } from '../theme';
+import { SERVICE_COLORS } from '../theme/serviceColors';
 
 /** Demonstration learning content. Medical guidance is reviewed by independent licensed veterinarians before launch. */
 
@@ -181,9 +182,9 @@ export const BODY_QUIZ: SwipeQuizCard[] = [
 export type StampDef = { id: string; title: string; date: string; hint: string; earned: boolean; color?: string; rot?: number; how: string };
 export const PASSPORT_STAMPS: StampDef[] = [
   { id: 'hello', title: 'Hello Bella', date: shiftText('Oct 18'), hint: 'Joined', earned: true, color: colors.charcoal, rot: -6, how: 'Earned when Bella joined PawKeep.' },
-  { id: 'groom', title: 'First groom', date: shiftText('Nov 20'), hint: 'Groom day', earned: true, color: colors.coral, rot: 5, how: 'Earned after Bella’s first at-home grooming visit.' },
-  { id: 'name', title: 'Name pro', date: shiftText('Nov 25'), hint: 'Lesson', earned: true, color: colors.sageDark, rot: -3, how: 'Earned by finishing the Name response lesson.' },
-  { id: 'vet', title: 'Vet check', date: shiftText('Nov 2'), hint: 'Wellness', earned: true, color: colors.goldDark, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
+  { id: 'groom', title: 'First groom', date: shiftText('Nov 20'), hint: 'Groom day', earned: true, color: SERVICE_COLORS.groom.ink, rot: 5, how: 'Earned after Bella’s first at-home grooming visit.' },
+  { id: 'name', title: 'Name pro', date: shiftText('Nov 25'), hint: 'Lesson', earned: true, color: SERVICE_COLORS.train.ink, rot: -3, how: 'Earned by finishing the Name response lesson.' },
+  { id: 'vet', title: 'Vet check', date: shiftText('Nov 2'), hint: 'Wellness', earned: true, color: SERVICE_COLORS.vet.ink, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
   { id: 'sit', title: 'Sit star', date: 'Lesson 3', hint: 'Today’s lesson', earned: false, how: 'Finish the Teach “Sit” lesson and one practice session.' },
   { id: 'bday', title: 'Birthday', date: 'Feb 2027', hint: 'Bella turns 1', earned: false, how: 'A special stamp and card on Bella’s first birthday.' },
 ];
@@ -197,9 +198,9 @@ export const RECAP = {
   lessons: 6,
   topSkill: 'answering to her name',
   newStamps: [
-    { label: ['FIRST', 'GROOM'], color: colors.coral, rot: -8 },
-    { label: ['NAME', 'PRO'], color: colors.sageDark, rot: 6 },
-    { label: ['VET', 'CHECK'], color: colors.goldDark, rot: -4 },
+    { label: ['FIRST', 'GROOM'], color: SERVICE_COLORS.groom.ink, rot: -8 },
+    { label: ['NAME', 'PRO'], color: SERVICE_COLORS.train.ink, rot: 6 },
+    { label: ['VET', 'CHECK'], color: SERVICE_COLORS.vet.ink, rot: -4 },
   ],
   next: 'Next up: the “Sit Star” stamp.',
 };
@@ -209,7 +210,7 @@ export type RecapType = typeof RECAP;
 /** Milo (a cat): a small passport. Stamps are for real milestones only. */
 export const PASSPORT_STAMPS_MILO: StampDef[] = [
   { id: 'hello', title: 'Hello Milo', date: shiftText('Oct 18'), hint: 'Joined', earned: true, color: colors.charcoal, rot: -6, how: 'Earned when Milo joined PawKeep.' },
-  { id: 'litter', title: 'First litter care', date: shiftText('Nov 24'), hint: 'Litter day', earned: true, color: colors.coral, rot: 5, how: 'Earned after Milo’s first litter care visit.' },
+  { id: 'litter', title: 'First litter care', date: shiftText('Nov 24'), hint: 'Litter day', earned: true, color: SERVICE_COLORS.litter.ink, rot: 5, how: 'Earned after Milo’s first litter care visit.' },
   { id: 'vet', title: 'Vet check', date: 'Not yet', hint: 'Wellness', earned: false, how: 'Earned after a home wellness exam with an independent licensed veterinarian.' },
 ];
 
@@ -234,9 +235,9 @@ export const RECAP_CARTER: typeof RECAP = {
 
 export const PASSPORT_STAMPS_LEE: StampDef[] = [
   { id: 'hello', title: 'Hello Pepper', date: shiftText('Mar 2'), hint: 'Joined', earned: true, color: colors.charcoal, rot: -6, how: 'Earned when Pepper joined PawKeep.' },
-  { id: 'groom', title: 'Gentle groom', date: shiftText('Nov 18'), hint: 'Groom day', earned: true, color: colors.coral, rot: 5, how: 'Earned after Pepper’s first gentler grooming visit.' },
-  { id: 'rest', title: 'Cozy spot', date: shiftText('Nov 24'), hint: 'Lesson', earned: true, color: colors.sageDark, rot: -3, how: 'Earned by finishing the Comfortable resting spots lesson.' },
-  { id: 'vet', title: 'Vet check', date: shiftText('Jun 9'), hint: 'Wellness', earned: true, color: colors.goldDark, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
+  { id: 'groom', title: 'Gentle groom', date: shiftText('Nov 18'), hint: 'Groom day', earned: true, color: SERVICE_COLORS.groom.ink, rot: 5, how: 'Earned after Pepper’s first gentler grooming visit.' },
+  { id: 'rest', title: 'Cozy spot', date: shiftText('Nov 24'), hint: 'Lesson', earned: true, color: SERVICE_COLORS.train.ink, rot: -3, how: 'Earned by finishing the Comfortable resting spots lesson.' },
+  { id: 'vet', title: 'Vet check', date: shiftText('Jun 9'), hint: 'Wellness', earned: true, color: SERVICE_COLORS.vet.ink, rot: 7, how: 'Earned after the home wellness exam with an independent licensed veterinarian.' },
   { id: 'play', title: 'Gentle play', date: 'Lesson 2', hint: 'Today’s lesson', earned: false, how: 'Finish the Gentle play for older legs lesson and one practice session.' },
 ];
 
@@ -249,8 +250,8 @@ export const RECAP_LEE: typeof RECAP = {
   lessons: 2,
   topSkill: 'finding comfortable resting spots',
   newStamps: [
-    { label: ['GENTLE', 'GROOM'], color: colors.coral, rot: -8 },
-    { label: ['COZY', 'SPOT'], color: colors.sageDark, rot: 6 },
+    { label: ['GENTLE', 'GROOM'], color: SERVICE_COLORS.groom.ink, rot: -8 },
+    { label: ['COZY', 'SPOT'], color: SERVICE_COLORS.train.ink, rot: 6 },
   ],
   next: 'Next up: “Gentle play” and Pepper’s wellness check-in.',
 };

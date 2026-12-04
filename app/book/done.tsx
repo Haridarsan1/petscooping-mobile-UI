@@ -1,6 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { Blob } from '../../src/components/service/Blob';
+import { serviceColor } from '../../src/theme/serviceColors';
 import { Button } from '../../src/components/Button';
 import { Illustration } from '../../src/components/illustrations';
 import { ProChip } from '../../src/components/ProChip';
@@ -18,7 +20,7 @@ export default function BookDone() {
   const v = id ? getVisit(String(id)) : undefined;
   return (
     <View style={[s.root, { paddingTop: top + 20 }]}>
-      <Illustration name="van" size={96} />
+      <Blob hue={serviceColor(v?.service ?? 'other')} size={150}><Illustration name="van" size={96} /></Blob>
       <Text accessibilityRole="header" style={[type.h1, { fontSize: 26, textAlign: 'center' }]}>Booking requested</Text>
       {v ? (
         <View style={s.card}>

@@ -136,6 +136,7 @@ export default function YourPlan() {
           <View>
             {quote.lines.map((l) => (
               <View key={l.key} style={styles.itemRow}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVICE_COLOR[l.key as keyof typeof SERVICE_COLOR] ?? colors.sage }} />
                 <View style={{ flex: 1, gap: 1 }}>
                   <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>{l.name}</Text>
                   <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{l.detail}</Text>
@@ -154,7 +155,7 @@ export default function YourPlan() {
           const active = s > 0;
           const el = eligiblePets(d);
           return (
-            <View key={d.key} style={[styles.card, { borderColor: active ? colors.charcoal : colors.border, opacity: d.ok ? 1 : 0.55 }, active ? chunky : null]}>
+            <View key={d.key} style={[styles.card, { borderColor: active ? colors.charcoal : colors.border, opacity: d.ok ? 1 : 0.55 }, active ? chunky : null, active ? { borderLeftWidth: 6, borderLeftColor: SERVICE_COLOR[d.key] } : null]}>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
                 <View style={[styles.iconBox, { backgroundColor: d.tint }]}>
                   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={d.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -166,7 +167,7 @@ export default function YourPlan() {
                     <Pressable accessibilityRole="link" accessibilityLabel={`${d.name}, learn more`} onPress={() => go(`/services/${d.key}`)} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
                       <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{d.name}</Text>
                     </Pressable>
-                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: active ? colors.charcoal : colors.text3 }}>
+                    <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: active ? d.ink : colors.text3 }}>
                       {active ? `$${serviceAmount(plan, d.key)}` : d.ok ? 'Off' : '—'}
                     </Text>
                   </View>
@@ -271,7 +272,7 @@ const styles = StyleSheet.create({
   stepBtn: { width: 44, height: 44, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' },
   stepTxt: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.charcoal },
   breakdown: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14 },
-  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, gap: 14, borderWidth: 1.5 },

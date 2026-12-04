@@ -6,6 +6,7 @@ import { BackButton } from '../../src/components/BackButton';
 import { ProPhoto } from '../../src/components/ProChip';
 import { Text } from '../../src/components/ScaledText';
 import { CHECKS_NOTE, checksFor, isProVerified, proSummary, usePros } from '../../src/data/pros';
+import { serviceColor } from '../../src/theme/serviceColors';
 import { programsOf, usePrograms } from '../../src/data/programs';
 import { usd } from '../../src/data/booking';
 import { fmtDate, useRecords } from '../../src/data/petRecords';
@@ -60,10 +61,10 @@ export default function ProProfile() {
           <View style={s.card}>
             <Text accessibilityRole="header" style={s.h}>Programs</Text>
             {progs.map((g) => (
-              <View key={g.id} style={{ gap: 2 }}>
-                <Text style={s.checkT}>{g.name} · {g.sessions} sessions</Text>
-                <Text style={s.line}>{g.audience} · {usd(g.price)} · demo</Text>
-                <Text style={s.line}>{g.goals.join(' · ')}</Text>
+              <View key={g.id} style={{ gap: 2, backgroundColor: serviceColor(g.kind).tint, borderLeftWidth: 5, borderLeftColor: serviceColor(g.kind).fill, borderRadius: radius.md, padding: 10 }}>
+                <Text style={[s.checkT, { color: serviceColor(g.kind).ink }]}>{g.name} · {g.sessions} sessions</Text>
+                <Text style={[s.line, { color: serviceColor(g.kind).ink }]}>{g.audience} · {usd(g.price)} · demo</Text>
+                <Text style={[s.line, { color: serviceColor(g.kind).ink }]}>{g.goals.join(' · ')}</Text>
               </View>
             ))}
           </View>

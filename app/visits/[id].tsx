@@ -17,6 +17,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { BackButton } from '../../src/components/BackButton';
+import { serviceColor, serviceKeyOf } from '../../src/theme/serviceColors';
 import { ProChip } from '../../src/components/ProChip';
 import { Button } from '../../src/components/Button';
 import { ChatIcon } from '../../src/components/Icons';
@@ -95,6 +96,7 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
   const cur = reactions.find((r) => r.id === react);
   const complete = stage === 4;
   const scene = sceneFor(visit.service);
+  const hue = serviceColor(serviceKeyOf(visit.service));
   const [partyReport, setPartyReport] = useState(false);
 
   return (
@@ -106,7 +108,7 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
         <View style={styles.sheet}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ gap: 4, flex: 1 }}>
-              <Text style={styles.eyebrow}>{visit.service}</Text>
+              <View style={{ alignSelf: 'flex-start', backgroundColor: hue.tint, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 }}><Text style={[styles.eyebrow, { color: hue.ink }]}>{visit.service}</Text></View>
               <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.h1, { fontSize: 24 }]}>{headline}</Text>
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3 }}>{subline}</Text>
             </View>
@@ -124,10 +126,10 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
                     <View
                       style={[
                         styles.stepDot,
-                        done ? { backgroundColor: colors.sage } : now ? { backgroundColor: colors.card, borderWidth: 5, borderColor: colors.coral, transform: [{ scale: 1.15 }] } : { backgroundColor: colors.card, borderWidth: 2, borderColor: colors.borderStrong },
+                        done ? { backgroundColor: hue.fill } : now ? { backgroundColor: colors.card, borderWidth: 5, borderColor: hue.fill, transform: [{ scale: 1.15 }] } : { backgroundColor: colors.card, borderWidth: 2, borderColor: colors.borderStrong },
                       ]}
                     />
-                    {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: done ? colors.sage : colors.border }} /> : null}
+                    {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: done ? hue.fill : colors.border }} /> : null}
                   </View>
                   <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 14 }}>
                     <Text style={{ fontFamily: now ? fonts.bodyXBold : fonts.bodySemi, fontSize: 16, color: i <= stage ? colors.charcoal : colors.text3 }}>{s.name}</Text>
