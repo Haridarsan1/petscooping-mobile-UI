@@ -175,7 +175,7 @@ export const submittedApplications = (): Application[] => Object.values(prosStor
 
 /* -------------------------------------------- go live -------------------------------------------- */
 const SERVICES_OF: Record<ApplyKind, { role: Staff['role']; services: Staff['services'] }> = {
-  groomer: { role: 'Care Pro', services: ['groom'] }, trainer: { role: 'Trainer', services: ['train'] }, vet: { role: 'Independent vet', services: ['vet'] },
+  groomer: { role: 'Groomer', services: ['groom'] }, trainer: { role: 'Trainer', services: ['train'] }, vet: { role: 'Independent vet', services: ['vet'] },
 };
 const APPLICANT_ID = 'pro-n01';
 const applicantDefaults = (): Partial<Staff> => ({ role: 'Care Pro', services: [], areas: ['78704'], org: 'Applicant (demo)', docs: 'Pending', background: 'Pending' });

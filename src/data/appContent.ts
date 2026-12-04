@@ -14,6 +14,8 @@ export type VisitDef = {
   heads: [string, string][];
   report: { title: string; minutes: string; summary: string; slides: string[]; badges: { label: string; path: string; color: string }[] };
   gateNote: string;
+  /** the Care team ID doing the visit (shown with the Verified badge) */
+  proId?: string;
 };
 
 const HEART = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z';
@@ -28,8 +30,9 @@ export const VISITS: Record<string, VisitDef> = {
     service: 'Yard care · Today',
     initialStage: 1,
     gateNote: 'Has your gate note: push latch firmly',
+    proId: 'pro-a07',
     steps: [
-      { name: 'Scheduled', time: 'Yesterday' },
+      { name: 'Scheduled', time: '' },
       { name: 'On the way', time: '10:22 AM' },
       { name: 'Arrived', time: '10:31 AM' },
       { name: 'Cleaning the yard', time: '10:33 AM' },
@@ -61,6 +64,7 @@ export const VISITS: Record<string, VisitDef> = {
     service: shiftText('Litter care · Thu, Dec 3'),
     initialStage: 0,
     gateNote: 'Has your access note on file',
+    proId: 'pro-a07',
     steps: [
       { name: 'Scheduled', time: 'Booked' },
       { name: 'On the way', time: '9:05 AM' },
@@ -131,7 +135,7 @@ export const NOTIFS: Notif[] = [
   { id: 'n1', pet: 'bella', group: 'Today', time: '10:22 AM', title: 'Your Care Pro is on the way', body: 'Yard care for Bella · about 8 minutes away.', kind: 'van', href: '/visits/v_001', ring: true, category: 'visit' },
   { id: 'n2', pet: 'bella', group: 'Today', time: '9:43 AM', title: 'New message from your trainer', body: '“Great progress on Name response this week…”', kind: 'chat', href: '/chat', category: 'message' },
   { id: 'n3', pet: 'bella', group: 'Today', time: '8:00 AM', title: 'Today’s lesson is ready', body: 'Teach “Sit” · 3 minutes · Sit Star stamp up for grabs.', kind: 'book', href: '/care/lesson/sit', category: 'lesson' },
-  { id: 'n4', pet: 'milo', group: 'Earlier', time: 'Yesterday', title: 'Flea & tick reminder, Tuesday', body: 'From your vet’s schedule. Log it when given to keep Milo’s Care ring full.', kind: 'shield', href: '/health', category: 'health' },
+  { id: 'n4', pet: 'milo', group: 'Earlier', time: 'Yesterday', title: 'Flea & tick reminder, Tuesday', body: 'From your vet’s schedule. Log it when given.', kind: 'shield', href: '/health', category: 'health' },
   { id: 'n5', pet: 'bella', group: 'Earlier', time: 'Wed', title: 'Bella’s November recap is ready', body: '9 visits, 41 practice minutes and 3 new stamps.', kind: 'star', href: '/recap', category: 'recap' },
   { id: 'n6', pet: 'milo', group: 'Earlier', time: 'Tue', title: 'Rain expected Thursday', body: 'Litter care is indoors, so Milo’s visit is unchanged.', kind: 'cloud', href: '/plan/manage', category: 'info' },
 ];

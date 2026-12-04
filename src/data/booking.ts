@@ -98,6 +98,7 @@ export function tileLine(tile: BookTile, service: BookableServiceId | null, plan
   const q = quoteBooking(plan, service, household, pets, visits);
   if (q.uses === 'included' && tile === 'groom') return `${q.remaining} groom${q.remaining === 1 ? '' : 's'} included`;
   if (q.uses === 'included') return `${q.remaining} included`;
+  if (service === 'train') return `${usd(addOnPrice(service))} a session · demo`;
   return `from ${usd(addOnPrice(service))} · demo`;
 }
 

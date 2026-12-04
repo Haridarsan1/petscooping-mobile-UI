@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usePathname } from 'expo-router';
 import { getAccount, useAccount } from '../data/session';
-import { guardRedirect } from '../data/permissions';
+import { guardRedirect, lockedAdminPage } from '../data/permissions';
+import { AdminLocked } from './AdminLocked';
 import { replace } from '../nav';
 import { colors } from '../theme';
 
@@ -27,6 +28,14 @@ export function RouteGuard() {
     return () => clearTimeout(id);
   }, [redirect, pathname]);
 
+  const locked = lockedAdminPage(account, pathname);
+  if (locked && account) {
+    return (
+      <View style={[styles.cover, { padding: 24, justifyContent: 'center' }]}>
+        <AdminLocked page={locked.page} needs={locked.needs} who={locked.who} home={() => replace(account.home)} />
+      </View>
+    );
+  }
   return redirect ? <View pointerEvents="auto" style={styles.cover} /> : null;
 }
 

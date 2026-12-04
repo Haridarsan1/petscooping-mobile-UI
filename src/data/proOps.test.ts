@@ -15,6 +15,8 @@ describe('start of day', () => {
     ['bags', 'gloves', 'sanitiser'].forEach(toggleSupply);
     expect(suppliesReady('pro')).toBe(true);
     startDay('pro-a07');
+    expect(getVisit('s3')!.status).toBe('scheduled'); // the groom belongs to Groomer G-02's route
+    startDay('groomer-g02');
     expect(getVisit('s3')!.status).toBe('soon');
     expect(getVisit('s2')!.status).toBe('soon');
     expect(notifsFor('rivera').filter((n) => n.id === 'rs-rivera-pro-a07')).toHaveLength(1);
@@ -77,8 +79,9 @@ describe('end of day, thank-yous, earnings and recognition', () => {
   });
   it('earns badges from demo data', () => {
     const b = badges('pro-a07');
-    expect(b.find((x) => x.id === 'ontime')!.count).toBe(4);
+    expect(b.find((x) => x.id === 'ontime')!.count).toBe(3);
     expect(b.find((x) => x.id === 'ontime')!.earned).toBe(false);
+    completeVisit('s1');
     completeVisit('s2');
     expect(badges('pro-a07').find((x) => x.id === 'ontime')!.earned).toBe(true);
   });

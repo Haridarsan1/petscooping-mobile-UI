@@ -82,6 +82,6 @@ describe('one source for names, IDs, addresses, pet facts, prices and times', ()
     expect(staffLabel('vet-v03')).toBe('Independent vet V-03');
   });
   it('no invented staff names anywhere in the staff directory', () => {
-    for (const s of STAFF) expect(s.label).toMatch(/^(Pro [A-Z]-\d\d|Trainer T-\d\d|Independent vet V-\d\d)$/);
+    for (const s of STAFF) expect(s.label).toMatch(/^(Pro [A-Z]-\d\d|Groomer G-\d\d|Trainer T-\d\d|Independent vet V-\d\d)$/);
   });
 });

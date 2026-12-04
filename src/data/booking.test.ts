@@ -21,7 +21,7 @@ describe('tiles', () => {
 describe('slots', () => {
   it('only offers verified Pros who cover the ZIP and do the service', () => {
     const ids = eligiblePros('groom', '78704').map((p) => p.id);
-    expect(ids).toContain('pro-a07');
+    expect(ids).toEqual(['groomer-g02']);
     expect(ids).not.toContain('pro-c11'); // does not groom
     expect(eligiblePros('vet', '78704').map((p) => p.id)).toEqual(['vet-v03']); // V-05 is not verified yet
     for (const s of slotsFor('groom', '78704')) expect(isProVerified(s.proId)).toBe(true);

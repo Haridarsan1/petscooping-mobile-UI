@@ -10,7 +10,7 @@ export function CredentialCards({ staffId, role }: { staffId: string; role: 'vet
   useRecords();
   const list = credentialsFor(staffId);
   const lic = list.filter((c) => c.kind === 'vet-license');
-  const certs = list.filter((c) => c.kind === 'trainer-cert');
+  const certs = list.filter((c) => c.kind === 'trainer-cert' || c.kind === 'groomer-cert');
   const bg = list.filter((c) => c.kind === 'background');
   const block = (title: string, items: typeof list, note: string) => items.length ? (
     <Card>
@@ -31,6 +31,7 @@ export function CredentialCards({ staffId, role }: { staffId: string; role: 'vet
     <View style={{ gap: 12 }}>
       {role === 'vet' ? block('State veterinary license', lic, 'Demo verification. Vet licenses are issued by a state board; this app never looks one up.') : null}
       {role === 'trainer' ? block('Voluntary certifications', certs, 'Voluntary certifications (such as CCPDT, IAABC or KPA), not a government license. Demo verification.') : null}
+      {certs.length && role !== 'trainer' ? block('Certificates (voluntary)', certs, 'Texas does not license groomers, so these are voluntary certificates, not a government license. Demo verification.') : null}
       {block('Background check', bg, 'Demo verification, no real screening is run.')}
     </View>
   );

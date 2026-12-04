@@ -7,6 +7,7 @@ import { Text } from '../ScaledText';
 import { rateVisit, ratingOf, useBooking } from '../../data/booking';
 import { serviceImages } from '../../data/images';
 import { CustomerVisit, customerVisits, serviceName } from '../../data/schedule';
+import { directoryFor } from '../../data/households';
 import type { HouseholdKey } from '../../data/households';
 import { go } from '../../nav';
 import { colors, fonts, radius } from '../../theme';
@@ -17,10 +18,22 @@ const PHOTOS = (v: CustomerVisit): [number, number] =>
   : v.service === 'groom' ? [serviceImages.groomDog, serviceImages.groomCat]
   : v.service === 'vet' ? [serviceImages.vet, serviceImages.vet] : [serviceImages.trainDog, serviceImages.trainDog];
 
-/** The most recent finished visit of the household, or undefined. */
-export function latestDone(household: HouseholdKey): CustomerVisit | undefined {
+/** The most recent finished visit for the selected pet, or undefined. A visit with no pet belongs to the household's first pet. */
+export function latestDone(household: HouseholdKey, petId?: string): CustomerVisit | undefined {
   const v = customerVisits(household);
-  return [...v.today.filter((x) => x.status === 'done'), ...v.past][0];
+  const first = directoryFor(household)?.pets[0]?.id;
+  const mine = (x: CustomerVisit) => !petId || (x.petId ?? first) === petId;
+  return [...v.today.filter((x) => x.status === 'done'), ...v.past].find(mine);
+}
+
+/** Calm empty state: no report yet for this pet. */
+export function NoReportYet({ petName }: { petName: string }) {
+  return (
+    <View style={s.card}>
+      <Text accessibilityRole="header" style={s.title}>Latest report</Text>
+      <Text style={s.sub}>{petName}’s first report will show up here after a visit.</Text>
+    </View>
+  );
 }
 
 /** Latest report: two photos, the visit, a one-tap star rating and one primary action. */

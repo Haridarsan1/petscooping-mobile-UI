@@ -180,7 +180,7 @@ export default function Welcome() {
                 />
                 <Button label="Check" variant="dark" height={56} fontSize={16} radius={16} onPress={async () => setCoverage(await api.checkCoverage(zip))} />
               </View>
-              <Text style={styles.hint}>Try 78704, 80202 or 98101. Coverage shown is demonstration data.</Text>
+              <Text style={styles.hint}>Try 78704, 78701 or 78745. Coverage shown is demonstration data.</Text>
             </View>
             {coverage?.covered && (
               <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 16 }}>

@@ -8,7 +8,7 @@ import { colors } from '../theme';
 export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner';
 export type AppKind = 'customer' | 'pro' | 'admin' | 'partner';
 export type HouseholdId = 'rivera' | 'lee' | 'carter';
-export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'pro-n01' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner-store';
+export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'groomer-g02' | 'pro-n01' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner-store';
 
 export type Permission =
   // customers
@@ -95,6 +95,11 @@ export const ACCOUNTS: Account[] = [
     avatar: { kind: 'initials', text: 'A7', bg: colors.pinkTint, fg: colors.coralPressed }, home: '/pro', permissions: ['route.view', 'visit.complete'],
   },
   {
+    id: 'groomer-g02', role: 'pro', app: 'pro', group: 'Care team', name: 'Groomer G-02', firstName: 'Groomer G-02', roleLabel: 'Independent groomer',
+    blurb: 'An independent groomer: grooming visits on the route, certificates (Texas does not license groomers) and a weekly payout at 75% of the session price, held 48 hours after each visit.',
+    avatar: { kind: 'initials', text: 'G2', bg: colors.skyTint, fg: colors.skyInk }, home: '/pro', permissions: ['route.view', 'visit.complete'],
+  },
+  {
     id: 'pro-n01', role: 'pro', app: 'pro', group: 'Care team', name: 'Pro N-01', firstName: 'Pro N-01', roleLabel: 'New applicant',
     blurb: 'A new groomer, trainer or vet applying to join: eight steps from application to going live. Everything is simulated.',
     avatar: { kind: 'initials', text: 'N1', bg: colors.surface, fg: colors.text2 }, home: '/pro/apply', permissions: ['apply.submit'],
@@ -117,9 +122,9 @@ export const ACCOUNTS: Account[] = [
   },
   {
     id: 'admin', role: 'admin', app: 'admin', group: 'PawKeep team', name: 'Operations admin', firstName: 'Operations admin', roleLabel: 'Admin',
-    blurb: 'Full operations panel: dispatch, storm mode, pricing, service areas, lesson studio and the inbox.',
+    blurb: 'Full operations panel: dispatch, storm mode, pricing, service areas, lesson studio and the inbox, plus Partners (read-only; Money stays with Owner and Finance).',
     avatar: { kind: 'initials', text: 'OP', bg: colors.pink, fg: colors.coralPressed }, home: '/admin',
-    permissions: ['admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view', 'verification.view', 'verification.approve', 'programs.review'],
+    permissions: ['partners.view', 'admin.access', 'dispatch.view', 'inbox.view', 'chat.reply', 'issues.manage', 'farewell.cases', 'storm.toggle', 'pricing.edit', 'areas.edit', 'lessons.edit', 'customers.view', 'customers.message', 'customers.note', 'customers.reschedule', 'schedule.view', 'schedule.reassign', 'staff.view', 'staff.invite', 'reports.view', 'verification.view', 'verification.approve', 'programs.review'],
   },
 ];
 
@@ -141,8 +146,8 @@ ACCOUNTS.push(
 
 ACCOUNTS.push({
   id: 'partner-store', role: 'partner', app: 'partner', group: 'Partners', name: 'Partner store', firstName: 'Partner store', roleLabel: 'Partner store',
-  blurb: 'A demo pet shop (Barkley’s Pet Supply): one read-only screen with its own signups and rewards. No customer names, no pricing, no admin tools.',
-  avatar: { kind: 'initials', text: 'PS', bg: colors.surface, fg: colors.text2 }, home: '/partner', partnerId: 'bark', permissions: ['partner.store'],
+  blurb: 'A demo pet shop (Acme Demo Pet Shop): one read-only screen with its own signups and rewards. No customer names, no pricing, no admin tools.',
+  avatar: { kind: 'initials', text: 'PS', bg: colors.surface, fg: colors.text2 }, home: '/partner', partnerId: 'acme', permissions: ['partner.store'],
 });
 
 export const ACCOUNT_GROUPS: AccountGroup[] = ['Customers', 'Care team', 'PawKeep team', 'Partners'];

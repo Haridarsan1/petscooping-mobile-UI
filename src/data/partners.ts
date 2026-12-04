@@ -17,19 +17,19 @@ export const WELCOME_OFFER = 'First visit free · demo';
 export const PARTNER_NOTE = 'Demo partners with made-up names. Rewards are pending and nothing is paid out.';
 
 export const PARTNERS: Partner[] = [
-  { id: 'bark', code: 'PK-BARK', name: 'Barkley’s Pet Supply (demo)', kind: 'shop', zip: '78704', blurb: 'Neighborhood pet shop on South Lamar.', perk: '10% off food at Barkley’s Pet Supply (demo) for PawKeep members · demo', storeLine: '10% off food' },
-  { id: 'wags', code: 'PK-WAGS', name: 'Wagging Tails Feed & Pet (demo)', kind: 'shop', zip: '78701', blurb: 'Downtown feed store and treat bar.', perk: '10% off treats at Wagging Tails Feed & Pet (demo) for PawKeep members · demo', storeLine: '10% off treats' },
-  { id: 'paws', code: 'PK-PAWS', name: 'Second Chance Paws Rescue (demo)', kind: 'shelter', zip: '78745', blurb: 'Dog rescue with adoption days every Saturday.', perk: 'Adopted from Second Chance Paws Rescue (demo)? A free welcome visit for your new dog · demo', storeLine: 'Free welcome visit' },
-  { id: 'resc', code: 'PK-RESC', name: 'Hill Country Rescue (demo)', kind: 'shelter', zip: '78704', blurb: 'Foster-based rescue for dogs and cats.', perk: 'Adopted from Hill Country Rescue (demo)? A free welcome visit for your new pet · demo', storeLine: 'Free welcome visit' },
-  { id: 'havn', code: 'PK-HAVN', name: 'Cat Haven Shelter (demo)', kind: 'shelter', zip: '78701', blurb: 'Cat shelter and adoption lounge.', perk: 'Adopted from Cat Haven Shelter (demo)? A free litter starter visit · demo', storeLine: 'Free litter starter visit' },
-  { id: 'loft', code: 'PK-LOFT', name: 'The Loft on Lamar Apartments (demo)', kind: 'apartment', zip: '78704', blurb: 'Pet-friendly apartment community.', perk: 'Residents of The Loft on Lamar (demo): first month of Scoop at half price · demo', storeLine: 'Resident rate' },
-  { id: 'oaks', code: 'PK-OAKS', name: 'Oakline Apartments (demo)', kind: 'apartment', zip: '78701', blurb: 'Downtown apartments with a pet spa.', perk: 'Residents of Oakline Apartments (demo): first month of Scoop at half price · demo', storeLine: 'Resident rate' },
-  { id: 'home', code: 'PK-HOME', name: 'Homebound Realty (demo)', kind: 'realtor', zip: '78704', blurb: 'Realtor team that gifts a move-in visit.', perk: 'Moved with Homebound Realty (demo)? A free first groom as a move-in gift · demo', storeLine: 'Move-in gift' },
+  { id: 'acme', code: 'PK-ACME', name: 'Acme Demo Pet Shop (demo)', kind: 'shop', zip: '78704', blurb: 'Neighborhood pet shop on South Lamar.', perk: '10% off food at Acme Demo Pet Shop (demo) for PawKeep members · demo', storeLine: '10% off food' },
+  { id: 'treat', code: 'PK-TREAT', name: 'Sample Treat Barn (demo)', kind: 'shop', zip: '78701', blurb: 'Downtown feed store and treat bar.', perk: '10% off treats at Sample Treat Barn (demo) for PawKeep members · demo', storeLine: '10% off treats' },
+  { id: 'exdog', code: 'PK-EXDOG', name: 'Example Dog Rescue (demo)', kind: 'shelter', zip: '78745', blurb: 'Dog rescue with adoption days every Saturday.', perk: 'Adopted from Example Dog Rescue (demo)? A free welcome visit for your new dog · demo', storeLine: 'Free welcome visit' },
+  { id: 'plres', code: 'PK-PLRES', name: 'Placeholder Pet Rescue (demo)', kind: 'shelter', zip: '78704', blurb: 'Foster-based rescue for dogs and cats.', perk: 'Adopted from Placeholder Pet Rescue (demo)? A free welcome visit for your new pet · demo', storeLine: 'Free welcome visit' },
+  { id: 'excat', code: 'PK-EXCAT', name: 'Sample Cat Shelter (demo)', kind: 'shelter', zip: '78701', blurb: 'Cat shelter and adoption lounge.', perk: 'Adopted from Sample Cat Shelter (demo)? A free litter starter visit · demo', storeLine: 'Free litter starter visit' },
+  { id: 'lofts', code: 'PK-LOFTS', name: 'Example Lofts Apartments (demo)', kind: 'apartment', zip: '78704', blurb: 'Pet-friendly apartment community.', perk: 'Residents of The Example Lofts (demo): first month of Scoop at half price · demo', storeLine: 'Resident rate' },
+  { id: 'pltow', code: 'PK-PLTOW', name: 'Placeholder Towers Apartments (demo)', kind: 'apartment', zip: '78701', blurb: 'Downtown apartments with a pet spa.', perk: 'Residents of Placeholder Towers Apartments (demo): first month of Scoop at half price · demo', storeLine: 'Resident rate' },
+  { id: 'plrlt', code: 'PK-PLRLT', name: 'Placeholder Realty Co. (demo)', kind: 'realtor', zip: '78704', blurb: 'Realtor team that gifts a move-in visit.', perk: 'Moved with Placeholder Realty Co. (demo)? A free first groom as a move-in gift · demo', storeLine: 'Move-in gift' },
 ];
 
 export const partnerById = (id: string | null | undefined) => PARTNERS.find((p) => p.id === id);
 const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-/** Finds a partner by its code. "pk-bark" and " PK-BARK " both work; anything else is not a code. */
+/** Finds a partner by its code. "pk-acme" and " PK-ACME " both work; anything else is not a code. */
 export function partnerByCode(code: string): Partner | undefined {
   const c = norm(code);
   return c ? PARTNERS.find((p) => norm(p.code) === c) : undefined;
@@ -56,16 +56,16 @@ export function qrSvg(code: string, px = 240): string | null {
 export type Referral = { id: string; partnerId: string; household?: HouseholdKey; paidMonths: number };
 
 export const SEED_REFERRALS: Referral[] = [
-  { id: 'r1', partnerId: 'bark', household: 'nguyen', paidMonths: 2 },
-  { id: 'r2', partnerId: 'bark', paidMonths: 3 }, { id: 'r3', partnerId: 'bark', paidMonths: 2 }, { id: 'r4', partnerId: 'bark', paidMonths: 1 },
-  { id: 'r5', partnerId: 'bark', paidMonths: 0 }, { id: 'r6', partnerId: 'bark', paidMonths: 1 },
-  { id: 'r7', partnerId: 'wags', household: 'patel', paidMonths: 3 }, { id: 'r8', partnerId: 'wags', paidMonths: 2 }, { id: 'r9', partnerId: 'wags', paidMonths: 1 }, { id: 'r10', partnerId: 'wags', paidMonths: 0 },
-  { id: 'r11', partnerId: 'paws', paidMonths: 4 }, { id: 'r12', partnerId: 'paws', paidMonths: 2 }, { id: 'r13', partnerId: 'paws', paidMonths: 2 }, { id: 'r14', partnerId: 'paws', paidMonths: 1 }, { id: 'r15', partnerId: 'paws', paidMonths: 1 }, { id: 'r16', partnerId: 'paws', paidMonths: 0 },
-  { id: 'r17', partnerId: 'resc', paidMonths: 2 }, { id: 'r18', partnerId: 'resc', paidMonths: 1 }, { id: 'r19', partnerId: 'resc', paidMonths: 0 },
-  { id: 'r20', partnerId: 'havn', paidMonths: 3 }, { id: 'r21', partnerId: 'havn', paidMonths: 1 },
-  { id: 'r22', partnerId: 'loft', household: 'okafor', paidMonths: 2 }, { id: 'r23', partnerId: 'loft', paidMonths: 2 }, { id: 'r24', partnerId: 'loft', paidMonths: 2 }, { id: 'r25', partnerId: 'loft', paidMonths: 1 }, { id: 'r26', partnerId: 'loft', paidMonths: 1 }, { id: 'r27', partnerId: 'loft', paidMonths: 0 },
-  { id: 'r28', partnerId: 'oaks', paidMonths: 2 }, { id: 'r29', partnerId: 'oaks', paidMonths: 1 }, { id: 'r30', partnerId: 'oaks', paidMonths: 0 },
-  { id: 'r31', partnerId: 'home', household: 'brooks', paidMonths: 1 }, { id: 'r32', partnerId: 'home', paidMonths: 1 }, { id: 'r33', partnerId: 'home', paidMonths: 0 },
+  { id: 'r1', partnerId: 'acme', household: 'nguyen', paidMonths: 2 },
+  { id: 'r2', partnerId: 'acme', paidMonths: 3 }, { id: 'r3', partnerId: 'acme', paidMonths: 2 }, { id: 'r4', partnerId: 'acme', paidMonths: 1 },
+  { id: 'r5', partnerId: 'acme', paidMonths: 0 }, { id: 'r6', partnerId: 'acme', paidMonths: 1 },
+  { id: 'r7', partnerId: 'treat', household: 'patel', paidMonths: 3 }, { id: 'r8', partnerId: 'treat', paidMonths: 2 }, { id: 'r9', partnerId: 'treat', paidMonths: 1 }, { id: 'r10', partnerId: 'treat', paidMonths: 0 },
+  { id: 'r11', partnerId: 'exdog', paidMonths: 4 }, { id: 'r12', partnerId: 'exdog', paidMonths: 2 }, { id: 'r13', partnerId: 'exdog', paidMonths: 2 }, { id: 'r14', partnerId: 'exdog', paidMonths: 1 }, { id: 'r15', partnerId: 'exdog', paidMonths: 1 }, { id: 'r16', partnerId: 'exdog', paidMonths: 0 },
+  { id: 'r17', partnerId: 'plres', paidMonths: 2 }, { id: 'r18', partnerId: 'plres', paidMonths: 1 }, { id: 'r19', partnerId: 'plres', paidMonths: 0 },
+  { id: 'r20', partnerId: 'excat', paidMonths: 3 }, { id: 'r21', partnerId: 'excat', paidMonths: 1 },
+  { id: 'r22', partnerId: 'lofts', household: 'okafor', paidMonths: 2 }, { id: 'r23', partnerId: 'lofts', paidMonths: 2 }, { id: 'r24', partnerId: 'lofts', paidMonths: 2 }, { id: 'r25', partnerId: 'lofts', paidMonths: 1 }, { id: 'r26', partnerId: 'lofts', paidMonths: 1 }, { id: 'r27', partnerId: 'lofts', paidMonths: 0 },
+  { id: 'r28', partnerId: 'pltow', paidMonths: 2 }, { id: 'r29', partnerId: 'pltow', paidMonths: 1 }, { id: 'r30', partnerId: 'pltow', paidMonths: 0 },
+  { id: 'r31', partnerId: 'plrlt', household: 'brooks', paidMonths: 1 }, { id: 'r32', partnerId: 'plrlt', paidMonths: 1 }, { id: 'r33', partnerId: 'plrlt', paidMonths: 0 },
 ];
 
 type State = { referrals: Referral[]; seq: number; pending: string | null; last: { code: string; household: HouseholdKey } | null };

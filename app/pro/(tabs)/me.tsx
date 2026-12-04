@@ -52,7 +52,7 @@ function ProMe() {
           <Text style={styles.sub}>Weekly payout</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={styles.stat} accessible accessibilityLabel={`Payable now ${fmt(pay.payable)}`}><Text style={styles.statV}>{fmt(pay.payable)}</Text><Text style={styles.statL}>Payable now</Text></View>
-            <View style={styles.stat} accessible accessibilityLabel={`On hold ${fmt(pay.held)}`}><Text style={styles.statV}>{fmt(pay.held)}</Text><Text style={styles.statL}>On hold</Text></View>
+            {pay.payrollOnly ? null : <View style={styles.stat} accessible accessibilityLabel={`On hold ${fmt(pay.held)}`}><Text style={styles.statV}>{fmt(pay.held)}</Text><Text style={styles.statL}>On hold</Text></View>}
           </View>
           {pay.lines.map((l) => (
             <View key={l.visitId} style={{ gap: 2, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6 }}>
@@ -79,7 +79,7 @@ function ProMe() {
               <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.charcoal }}>{fmt(l.amount)}</Text>
             </View>
           ))}
-          <Text style={styles.small}>Pay for a visit is on hold until 48 hours after it is done with photos. An open complaint holds it longer.</Text>
+          <Text style={styles.small}>{pay.payrollOnly ? 'Scooping is paid per stop through payroll, so there is no hold.' : 'Pay for a visit by an independent Pro is on hold until 48 hours after it is done with photos. An open complaint holds it longer.'}</Text>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: colors.goldDark }}>{PAYOUT_NOTE}{me.role === 'vet' ? ' Independent vets are paid by their own practice.' : ''}</Text>
         </View>
         <View style={styles.card}>

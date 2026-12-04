@@ -62,7 +62,7 @@ export type PetProfileRec = {
 };
 
 /* ------------------------------------------- credentials ------------------------------------------- */
-export type CredKind = 'vet-license' | 'trainer-cert' | 'background';
+export type CredKind = 'vet-license' | 'trainer-cert' | 'groomer-cert' | 'background';
 export type Review = 'pending' | 'verified' | 'update' | 'rejected';
 export type Credential = {
   id: string; staffId: string; kind: CredKind;
@@ -79,7 +79,7 @@ export function credDisplay(c: Credential): CredDisplay {
   return d < 0 ? 'expired' : d <= EXPIRING_DAYS ? 'expiring' : 'verified';
 }
 export const CRED_LABEL: Record<CredDisplay, string> = { pending: 'Pending', verified: 'Verified', expiring: 'Expiring', expired: 'Expired', update: 'Update requested', rejected: 'Rejected' };
-export const CRED_KIND_LABEL: Record<CredKind, string> = { 'vet-license': 'State veterinary license', 'trainer-cert': 'Voluntary certification', background: 'Background check' };
+export const CRED_KIND_LABEL: Record<CredKind, string> = { 'vet-license': 'State veterinary license', 'trainer-cert': 'Voluntary certification', 'groomer-cert': 'Voluntary certification', background: 'Background check' };
 export const DEMO_VERIFICATION = 'Demo verification';
 
 /* ----------------------------------------------- seed ----------------------------------------------- */
@@ -158,6 +158,9 @@ const seed = (): State => deepShift<State>({
     { id: 'c-t01-ccpdt', staffId: 'trainer-t01', kind: 'trainer-cert', issuer: 'CCPDT (voluntary certification)', credential: 'CPDT-KA', number: 'DEMO-CERT-0101', expiresOn: '2027-06-30', ceHours: { done: 18, need: 36 }, review: 'verified', reviewedBy: 'Operations admin' },
     { id: 'c-t01-iaabc', staffId: 'trainer-t01', kind: 'trainer-cert', issuer: 'IAABC (voluntary certification)', credential: 'Certified Dog Behavior Consultant', number: 'DEMO-CERT-0102', expiresOn: '2026-12-15', ceHours: { done: 10, need: 10 }, review: 'verified', reviewedBy: 'Operations admin' },
     { id: 'c-t01-kpa', staffId: 'trainer-t01', kind: 'trainer-cert', issuer: 'KPA (voluntary certification)', credential: 'KPA Certified Training Partner', number: 'DEMO-CERT-0103', expiresOn: null, review: 'pending' },
+    { id: 'c-g02-cert', staffId: 'groomer-g02', kind: 'groomer-cert', issuer: 'Demo grooming academy (voluntary certification)', credential: 'Certified professional groomer', number: 'DEMO-CERT-0201', expiresOn: '2027-11-30', review: 'verified', reviewedBy: 'Operations admin' },
+    { id: 'c-g02-first', staffId: 'groomer-g02', kind: 'groomer-cert', issuer: 'Demo pet first-aid course (voluntary certification)', credential: 'Pet first aid and CPR', number: 'DEMO-CERT-0202', expiresOn: '2027-04-30', review: 'verified', reviewedBy: 'Operations admin' },
+    { id: 'c-g02-bg', staffId: 'groomer-g02', kind: 'background', issuer: 'Demo screening service', credential: 'Background check', number: 'DEMO-BG-0202', expiresOn: '2027-08-31', review: 'verified', reviewedBy: 'Operations admin' },
     { id: 'c-a07-bg', staffId: 'pro-a07', kind: 'background', issuer: 'Demo screening service', credential: 'Background check', number: 'DEMO-BG-0007', expiresOn: '2027-09-30', review: 'verified', reviewedBy: 'Operations admin' },
     { id: 'c-b02-bg', staffId: 'pro-b02', kind: 'background', issuer: 'Demo screening service', credential: 'Background check', number: 'DEMO-BG-0002', expiresOn: '2027-05-31', review: 'verified', reviewedBy: 'Operations admin' },
     { id: 'c-c11-bg', staffId: 'pro-c11', kind: 'background', issuer: 'Demo screening service', credential: 'Background check', number: 'DEMO-BG-0011', expiresOn: '2026-12-20', review: 'verified', reviewedBy: 'Operations admin' },

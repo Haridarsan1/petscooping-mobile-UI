@@ -21,7 +21,8 @@ import {
   DEMO_WEEK,
   DEMO_WINDOWS,
 } from './demo';
-import { DISPATCH, ISSUES_QUEUE, KPIS, STUDIO, WAITLIST } from './adminContent';
+import { DISPATCH, ISSUES_QUEUE, STUDIO, WAITLIST } from './adminContent';
+import { dashboardKpis } from './reports';
 import { PRO_PROFILE, PRO_SCHEDULE, ROUTE_STOPS, StopDef } from './proContent';
 import { ageText, lifeStage, monthsSince } from './petUtils';
 import { ChatMsg, HEALTH, HEALTH_LEE, NOTIFS, Notif, VISITS, VisitDef } from './appContent';
@@ -140,7 +141,7 @@ function pastVisitDef(opsId: string): VisitDef | null {
   const done = ['Scheduled', 'On the way', 'Arrived', 'In progress', 'Completed'].map((n) => ({ name: n, time: n === 'Completed' ? `${v.time}` : '' }));
   return {
     id: `pv_${opsId}`, petName: name, petImage: pet?.image ?? 'bella', service: `${svc.name} · ${dateLabel(v.date)}`, initialStage: 4,
-    gateNote: 'Report from a finished visit', steps: done,
+    gateNote: 'Report from a finished visit', proId: v.proId, steps: done,
     heads: [['Scheduled', ''], ['On the way', ''], ['Arrived', ''], ['In progress', ''], ['All done', `${svc.name} on ${dateLabel(v.date)}`]],
     report: { title: `${name}’s ${svc.name.toLowerCase()} report`, minutes: v.time, summary: svc.sampleReport.join(' '), slides: ['Photo · after (sample)'], badges: [{ label: 'Visit done', path: 'M5 12.5l4.5 4.5L19 7.5', color: colors.sage }] },
   };
@@ -284,7 +285,7 @@ export const api = {
   },
 
   async getAdminDashboard() {
-    return wait({ dispatch: dispatchToday(), kpis: KPIS, issues: ISSUES_QUEUE, waitlist: WAITLIST });
+    return wait({ dispatch: dispatchToday(), kpis: dashboardKpis(), issues: ISSUES_QUEUE, waitlist: WAITLIST });
   },
 
   async getLessonStudio() {

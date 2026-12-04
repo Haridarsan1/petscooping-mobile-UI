@@ -24,6 +24,7 @@ import { useTodayItems } from '../../src/data/careLog';
 import { farewellStore } from '../../src/data/appState';
 import { suggestionFor } from '../../src/data/lessonSuggest';
 import type { Pet } from '../../src/data/types';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { go, useTopPad } from '../../src/nav';
 import { chunky, colors, fonts, radius, type } from '../../src/theme';
 import { useLoop } from '../../src/theme/useLoop';
@@ -48,7 +49,12 @@ function lessonHref(pathId: string, l: CareLesson) {
   return pathId === 'body' ? '/care/body-language' : `/care/lesson/${l.slug}`;
 }
 
-export default withAccountKey(CareHub);
+const KeyedCare = withAccountKey(CareHub);
+/** /care now lives in Pets. A bare link goes to /pets; the Pets page opens the full learning path with ?full=1. */
+export default function CareRoute() {
+  const { full } = useLocalSearchParams<{ full?: string }>();
+  return full ? <KeyedCare /> : <Redirect href="/pets" />;
+}
 
 function CareHub() {
   const { pet, pets, setPetId } = useCurrentPet();

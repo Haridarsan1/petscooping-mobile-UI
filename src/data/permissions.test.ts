@@ -1,5 +1,5 @@
 import { ACCOUNTS, Permission, accountById } from './accounts';
-import { appOfPath, can, guardRedirect } from './permissions';
+import { appOfPath, can, guardRedirect, lockedAdminPage } from './permissions';
 import { getAccount, lastOf, resetSession, sessionStore, signIn, signOut, switchAccount } from './session';
 
 const A = (id: string) => accountById(id)!;
@@ -47,7 +47,7 @@ describe('can(): every role', () => {
   });
   it('staff are roles or IDs, never invented names', () => {
     const staff = ACCOUNTS.filter((a) => a.app !== 'customer').map((a) => a.name);
-    expect(staff).toEqual(['Pro A-07', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin', 'Owner', 'Finance', 'Partner store']);
+    expect(staff).toEqual(['Pro A-07', 'Groomer G-02', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin', 'Owner', 'Finance', 'Partner store']);
     expect(JSON.stringify(ACCOUNTS).toLowerCase()).not.toContain('partner vet');
   });
 });
@@ -90,7 +90,10 @@ describe('guardRedirect', () => {
     expect(guardRedirect(A('pro-a07'), '/pro/visit/s2')).toBeNull();
     expect(guardRedirect(A('trainer-t01'), '/pro/visit/s2')).toBe('/pro');
     expect(guardRedirect(A('admin'), '/admin/lessons')).toBeNull();
-    expect(guardRedirect(A('coordinator'), '/admin/lessons')).toBe('/admin/inbox');
+    // an admin-app role opening a page it may not use stays put and sees a locked message
+    expect(guardRedirect(A('coordinator'), '/admin/lessons')).toBeNull();
+    expect(lockedAdminPage(A('coordinator'), '/admin/lessons')).toMatchObject({ page: 'Lesson studio' });
+    expect(guardRedirect(A('maya'), '/admin/lessons')).toBe('/');
   });
   it('lands every account on a route its own guard accepts', () => {
     for (const a of ACCOUNTS) {
@@ -179,7 +182,7 @@ describe('applicants and programs', () => {
 describe('Money', () => {
   it('only the Owner and Finance roles see it', () => {
     for (const id of ['bizowner', 'finance']) { expect(can(A(id), 'money.view')).toBe(true); expect(guardRedirect(A(id), '/admin/money')).toBeNull(); }
-    for (const id of ['admin', 'coordinator']) { expect(can(A(id), 'money.view')).toBe(false); expect(guardRedirect(A(id), '/admin/money')).toBe(A(id)!.home); }
+    for (const id of ['admin', 'coordinator']) { expect(can(A(id), 'money.view')).toBe(false); expect(guardRedirect(A(id), '/admin/money')).toBeNull(); expect(lockedAdminPage(A(id), '/admin/money')).toMatchObject({ page: 'Money', who: 'Owner and Finance roles' }); }
     for (const id of ['maya', 'pro-a07', 'trainer-t01', 'vet-v03']) expect(guardRedirect(A(id), '/admin/money')).toBe(A(id)!.home);
   });
   it('Finance lands on Money and cannot approve credentials or edit pricing', () => {

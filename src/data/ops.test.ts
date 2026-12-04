@@ -6,9 +6,9 @@ import { addCareNote, notesFor } from './careNotes';
 import { addToCoverage, availabilityLabel, coverageCity, isCovered, waitlistRows } from './coverage';
 import { resetDemo } from './demoMode';
 import { DIRECTORY } from './households';
-import { notifsFor, setStorm } from './moments';
+import { completeStop, notifsFor, setStorm } from './moments';
 import { currentPrices, draftChanges, draftStore, saveDraft } from './pricingDraft';
-import { reportFigures } from './reports';
+import { dashboardKpis, reportFigures } from './reports';
 import { sendRequest } from './requests';
 import { proRoute } from './routes';
 import { TODAY, conflictFor, customerVisits, dispatchToday, getVisit, reassign, routeFor, startRoute, upcomingVisits, visitsOnDay } from './schedule';
@@ -20,8 +20,9 @@ import { DEFAULT_PLAN_TOTAL, quotePlan, DEFAULT_PLAN } from '../pricing';
 beforeEach(() => resetDemo());
 
 describe('schedule is the single source for every role', () => {
-  it('Pro A-07 route today is the five curated stops, in time order', () => {
-    expect(proRoute('pro-a07').map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
+  it('Pro A-07 route today is four scooping stops and Groomer G-02 has the groom, in time order', () => {
+    expect(proRoute('pro-a07').map((s) => s.id)).toEqual(['s1', 's2', 's4', 's5']);
+    expect(proRoute('groomer-g02').map((s) => s.id)).toEqual(['s3']);
     expect(dispatchToday().length).toBe(visitsOnDay([...(require('./schedule').scheduleStore.get().visits)], TODAY).length);
   });
   it('every visit belongs to a known household, Pro and a service that Pro can perform', () => {
@@ -56,18 +57,21 @@ describe('schedule is the single source for every role', () => {
     expect(r.ok).toBe(false);
     expect(r.conflict).toContain('Pro B-02 can’t perform yard waste removal');
     expect(getVisit('u1')!.proId).toBe('pro-a07');
-    expect(conflictFor(getVisit('s3')!, 'pro-b02')).toBeNull();
+    expect(conflictFor(getVisit('s3')!, 'groomer-g02')).toBeNull();
+    expect(conflictFor(getVisit('s3')!, 'pro-b02')).toContain('can’t perform grooming');
   });
   it('a reassigned visit shows up on the new Pro’s route for the Pro app', async () => {
     reassign('lp1', { proId: 'pro-a07' });
     signIn('pro-a07');
     const route = await api.getRoute();
     expect(route.stops.some((s) => s.id === 'lp1')).toBe(true);
-    expect(route.stops.length).toBe(6);
+    expect(route.stops.length).toBe(5);
   });
   it('start route marks today’s remaining visits "soon"', () => {
     const started = startRoute('pro-a07');
-    expect(started.map((v) => v.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
+    expect(started.map((v) => v.id)).toEqual(['s1', 's2', 's4', 's5']);
+    expect(getVisit('s3')!.status).toBe('scheduled');
+    expect(startRoute('groomer-g02').map((v) => v.id)).toEqual(['s3']);
     expect(getVisit('s3')!.status).toBe('soon');
     expect(getVisit('s1')!.status).toBe('soon');
   });
@@ -137,8 +141,23 @@ describe('coverage, pricing draft, farewell case, notes, requests, reports', () 
     const r = reportFigures();
     expect(r.visitsThisWeek).toBeGreaterThan(10);
     expect(r.completionRate).toBe(Math.round((r.todayDone / r.todayTotal) * 100));
-    expect(r.lessonsTotal).toBe(318);
+    expect(r.lessonsTotal).toBe(31);
     expect(r.issuesByType.length).toBeGreaterThan(0);
+  });
+  it('one demo scale: the dashboard, Reports, Schedule and Customers agree', async () => {
+    const k = Object.fromEntries(dashboardKpis().map((x) => [x.label, x]));
+    const r = reportFigures();
+    expect(k['Visits today'].value).toBe(String(r.todayTotal));
+    expect(k['Visits today'].value).toBe(String(dispatchToday().length));
+    expect(k['Visits today'].note).toBe(`${r.todayDone} completed so far`);
+    expect(k['Lessons finished this week'].value).toBe(String(r.lessonsTotal));
+    expect(k['Lessons finished this week'].note).toBe(`across ${DIRECTORY.length} households`);
+    expect(Number(k['Visits today'].value)).toBeLessThan(15); // no invented 42
+    completeStop('s1');
+    const after = reportFigures();
+    expect(after.todayDone).toBeGreaterThan(r.todayDone);
+    expect(after.completionRate).toBeGreaterThan(0);
+    expect(dashboardKpis()[0].note).toBe(`${after.todayDone} completed so far`);
   });
   it('staff invites end on "Invite sent · demo"', () => {
     expect(inviteStaff('new@example.com', 'Care Pro').note).toBe('Invite sent · demo');

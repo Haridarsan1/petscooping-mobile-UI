@@ -34,7 +34,7 @@ export default function AdminStaff() {
         <>
           <Field accessibilityLabel="Email" value={email} onChangeText={setEmail} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {(['Care Pro', 'Trainer', 'Independent vet'] as StaffRole[]).map((r) => <Chip key={r} label={r} selected={role === r} onPress={() => setRole(r)} square />)}
+            {(['Care Pro', 'Groomer', 'Trainer', 'Independent vet'] as StaffRole[]).map((r) => <Chip key={r} label={r} selected={role === r} onPress={() => setRole(r)} square />)}
           </View>
           <Button label="Send invite" height={52} fontSize={15} disabled={!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)} onPress={() => { setSent(inviteStaff(email, role).note); setEmail(''); }} />
         </>

@@ -22,7 +22,7 @@ import { openAskOwner } from '../../../src/data/ui';
 import { go } from '../../../src/nav';
 import { colors, fonts } from '../../../src/theme';
 import { useReduceMotion } from '../../../src/theme/useReduceMotion';
-import { TODAY_ISO } from '../../../src/data/petRecords';
+import { TODAY_ISO, weightsOf } from '../../../src/data/petRecords';
 
 const PHOTO = (kind: string, species: 'dog' | 'cat'): number | undefined => {
   const cat = species === 'cat';
@@ -170,7 +170,7 @@ function Log({ kind, pet, slot, reduce }: { kind: MiniKind; pet: Household['pets
     );
   }
   if (kind === 'weight') {
-    body = <WeightGame reduce={reduce} start={pet.weightLbs ?? 20} onDone={(v) => commit(() => { logHomeWeight(pet.id, v ?? 0, by); })} />;
+    body = <WeightGame reduce={reduce} start={weightsOf(pet.id).slice(-1)[0]?.lbs ?? pet.weightLbs ?? 20} onDone={(v) => commit(() => { logHomeWeight(pet.id, v ?? 0, by); })} />;
   }
   if (kind === 'meds') {
     const med = dueMeds(pet.id).find((m) => !medEntryToday(pet.id, m.id));

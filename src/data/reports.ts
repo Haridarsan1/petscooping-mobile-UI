@@ -3,9 +3,11 @@ import { waitlistRows } from './coverage';
 import { proStore } from './proStore';
 import { TODAY, WEEK_DATES, dowOf, scheduleStore, serviceName, visitsOnDay } from './schedule';
 import { STAFF } from './staff';
+import { DIRECTORY } from './households';
 
 /** Report figures, computed from the schedule and stores where possible. EVERY figure is demo data. */
-export const LESSONS_BY_DAY: [string, number][] = [['Fri', 41], ['Sat', 52], ['Sun', 38], ['Mon', 60], ['Tue', 47], ['Wed', 40], ['Thu', 40]];
+/** Demo lesson completions per day, at the scale of the demo households (see DIRECTORY). */
+export const LESSONS_BY_DAY: [string, number][] = [['Fri', 4], ['Sat', 5], ['Sun', 3], ['Mon', 6], ['Tue', 5], ['Wed', 4], ['Thu', 4]];
 
 export function reportFigures() {
   const visits = scheduleStore.get().visits;
@@ -33,4 +35,20 @@ export function reportFigures() {
     lessonsTotal: LESSONS_BY_DAY.reduce((a, [, n]) => a + n, 0),
     waitlist: waitlistRows(),
   };
+}
+
+/** Dashboard tiles, computed from the same schedule, issues and households as Reports, Customers, Schedule and Money. */
+export function dashboardKpis() {
+  const visits = visitsOnDay(scheduleStore.get().visits, TODAY);
+  const done = visits.filter((v) => v.status === 'done').length;
+  const live = new Set(visits.filter((v) => v.status === 'onway' || v.status === 'arrived').map((v) => v.proId)).size;
+  const issues = [...ISSUES_QUEUE, ...proStore.get().issues];
+  const urgent = ISSUES_QUEUE.filter((i) => i.urgent).length;
+  const lessons = LESSONS_BY_DAY.reduce((a, [, n]) => a + n, 0);
+  return [
+    { label: 'Visits today', value: String(visits.length), note: `${done} completed so far` },
+    { label: 'Live right now', value: String(live), note: live === 1 ? 'Pro on route' : 'Pros on route' },
+    { label: 'Open issues', value: String(issues.length), note: urgent ? `${urgent} needs a call` : 'None urgent' },
+    { label: 'Lessons finished this week', value: String(lessons), note: `across ${DIRECTORY.length} households` },
+  ];
 }

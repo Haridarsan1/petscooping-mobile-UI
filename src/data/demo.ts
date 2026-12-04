@@ -85,14 +85,6 @@ export const DEMO_HOUSEHOLD: Household = {
 export const DEMO_ZIPS: Record<string, string> = {
   '78701': 'Austin, TX',
   '78704': 'Austin, TX',
-  '80202': 'Denver, CO',
-  '98101': 'Seattle, WA',
-  '94103': 'San Francisco, CA',
-  '60601': 'Chicago, IL',
-  '30309': 'Atlanta, GA',
-  '75201': 'Dallas, TX',
-  '28202': 'Charlotte, NC',
-  '85004': 'Phoenix, AZ',
 };
 
 export const DEMO_RINGS: Record<string, { learn: number; care: number; play: number }> = {
@@ -104,13 +96,13 @@ export const DEMO_CARDS: Record<string, TodayCard[]> = {
   bella: [
     { id: 'b1', tag: 'Live now', meta: 'Yard care', title: 'Your Care Pro is 8 min away', body: 'Follow along on the map and get a photo report when it’s done.', cta: 'Track visit', href: '/visits/v_001', theme: 'dark' },
     { id: 'b2', tag: 'Lesson · 3 min', meta: '3 of 8', title: 'Teach “Sit” today', body: 'Animated steps, a quick check, then practice together.', cta: 'Start lesson', href: '/care/lesson/sit', theme: 'sage' },
-    { id: 'b3', tag: 'Reminder', meta: shiftText('Sun, Nov 29'), title: 'Heartworm reminder', body: 'From your vet’s schedule. Log it when given and Bella’s Care ring fills.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'b3', tag: 'Reminder', meta: shiftText('Sun, Nov 29'), title: 'Heartworm reminder', body: 'From your vet’s schedule. Log it when given.', cta: 'Open wallet', href: '/health', theme: 'gold' },
     { id: 'b4', tag: 'Did you know', meta: 'Puppy tip', title: 'Short sessions win', body: 'Two-minute training bursts keep puppies keen and learning faster.', cta: 'More tips', href: '/care/lesson/sit', theme: 'pink' },
   ],
   milo: [
     { id: 'm1', tag: 'Scheduled', meta: shiftText('Thu, Dec 3'), title: 'Litter care visit', body: 'Weekly scoop, refill and box wash. We’ll text you when we’re on the way.', cta: 'View visit', href: '/visits/v_002', theme: 'dark' },
     { id: 'm2', tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Reading tail signals', body: 'Swipe through real cat poses and learn what Milo is telling you.', cta: 'Start lesson', href: '/care/body-language', theme: 'sage' },
-    { id: 'm3', tag: 'Reminder', meta: shiftText('Tue, Dec 1'), title: 'Flea & tick reminder', body: 'From your vet’s schedule. Log it when given to keep Milo’s Care ring full.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'm3', tag: 'Reminder', meta: shiftText('Tue, Dec 1'), title: 'Flea & tick reminder', body: 'From your vet’s schedule. Log it when given.', cta: 'Open wallet', href: '/health', theme: 'gold' },
   ],
 };
 

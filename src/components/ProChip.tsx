@@ -11,6 +11,7 @@ import { colors, fonts } from '../theme';
 
 const TINT: Record<string, { bg: string; fg: string }> = {
   'Care Pro': { bg: colors.pinkTint, fg: colors.coralPressed },
+  Groomer: { bg: colors.skyTint, fg: colors.skyInk },
   Trainer: { bg: colors.goldTint, fg: colors.goldDark },
   'Independent vet': { bg: colors.sageLight, fg: colors.sageDark },
 };

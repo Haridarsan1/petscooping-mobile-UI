@@ -63,14 +63,14 @@ export function seedVisits(): OpsVisit[] {
     V({ id: 'e1', date: D(11, 23), time: '9:00', service: 'yard', household: 'okafor', who: 'Okafor household · 3 dogs', proId: 'pro-a07', status: 'done' }),
     V({ id: 'e2', date: D(11, 24), time: '10:30', service: 'yard', household: 'nguyen', petId: 'scout', who: 'Scout · Nguyen household', proId: 'pro-a07', status: 'done' }),
     V({ id: 'e3', date: D(11, 25), time: '2:00', service: 'litter', household: 'chen', who: 'Chen household · 2 cats', proId: 'pro-a07', status: 'done' }),
-    V({ id: 'e4', date: D(11, 26), time: '11:00', service: 'groom', household: 'patel', petId: 'rosie', who: 'Rosie · Patel household', proId: 'pro-a07', status: 'done' }),
+    V({ id: 'e4', date: D(11, 26), time: '11:00', service: 'groom', household: 'patel', petId: 'rosie', who: 'Rosie · Patel household', proId: 'groomer-g02', status: 'done' }),
     // ---- today (Fri, Nov 27)
     V({ id: 's1', date: D(11, 27), time: '9:00', service: 'yard', household: 'nguyen', petId: 'scout', who: 'Scout · Nguyen household', proId: 'pro-a07', flag: 'issue' }),
     V({ id: 'lp1', date: D(11, 27), time: '9:30', service: 'litter', household: 'lopez', who: 'Lopez household · 2 cats', proId: 'pro-b02' }),
     V({ id: 's2', date: D(11, 27), time: '10:30', service: 'yard', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'pro-a07', customerVisitId: 'v_001' }),
     V({ id: 'ts1', date: D(11, 27), time: '10:45', service: 'train', household: 'brooks', petId: 'luna', who: 'Luna · Brooks household', proId: 'trainer-t01' }),
     V({ id: 'vv1', date: D(11, 27), time: '11:30', service: 'vet', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'vet-v03' }),
-    V({ id: 's3', date: D(11, 27), time: '11:45', service: 'groom', household: 'patel', petId: 'rosie', who: 'Rosie · Patel household', proId: 'pro-a07' }),
+    V({ id: 's3', date: D(11, 27), time: '11:45', service: 'groom', household: 'patel', petId: 'rosie', who: 'Rosie · Patel household', proId: 'groomer-g02' }),
     V({ id: 'vv2', date: D(11, 27), time: '1:00', service: 'vet', household: 'kim', petId: 'mochi', who: 'Mochi · Kim household', proId: 'vet-v03' }),
     V({ id: 's4', date: D(11, 27), time: '1:30', service: 'yard', household: 'okafor', who: 'Okafor household · 3 dogs', proId: 'pro-a07' }),
     V({ id: 'ts2', date: D(11, 27), time: '2:00', service: 'train', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'trainer-t01' }),
@@ -82,7 +82,7 @@ export function seedVisits(): OpsVisit[] {
     V({ id: 'f2', date: D(11, 28), time: '10:30', service: 'litter', household: 'chen', who: 'Chen household · 2 cats', proId: 'pro-b02' }),
     V({ id: 'u1', date: D(11, 30), time: '9:00', window: 'morning', service: 'yard', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'pro-a07', upcomingId: 'v1' }),
     V({ id: 'l1', date: D(11, 30), time: '10:30', window: 'morning', service: 'yard', household: 'lee', petId: 'pepper', who: 'Pepper · Lee household', proId: 'pro-a07', upcomingId: 'l1' }),
-    V({ id: 'f3', date: D(11, 30), time: '1:00', service: 'groom', household: 'patel', petId: 'rosie', who: 'Rosie · Patel household', proId: 'pro-b02' }),
+    V({ id: 'f3', date: D(11, 30), time: '1:00', service: 'groom', household: 'patel', petId: 'rosie', who: 'Rosie · Patel household', proId: 'groomer-g02' }),
     V({ id: 'f4', date: D(12, 1), time: '9:00', service: 'yard', household: 'nguyen', petId: 'scout', who: 'Scout · Nguyen household', proId: 'pro-c11' }),
     V({ id: 'f5', date: D(12, 1), time: '11:00', service: 'litter', household: 'lopez', who: 'Lopez household · 2 cats', proId: 'pro-b02' }),
     V({ id: 'f6', date: D(12, 2), time: '9:30', service: 'yard', household: 'brooks', petId: 'luna', who: 'Luna · Brooks household', proId: 'pro-a07' }),
@@ -91,17 +91,17 @@ export function seedVisits(): OpsVisit[] {
     V({ id: 'u2', date: D(12, 3), time: '9:00', window: '9–11 AM', service: 'litter', household: 'rivera', petId: 'milo', who: 'Milo · Rivera household', proId: 'pro-b02', upcomingId: 'v2', customerVisitId: 'v_002' }),
     V({ id: 'f8', date: D(12, 3), time: '10:00', service: 'yard', household: 'okafor', who: 'Okafor household · 3 dogs', proId: 'pro-c11' }),
     // ---- later
-    V({ id: 'u3', date: D(12, 5), time: '1:00', window: 'afternoon', service: 'groom', household: 'rivera', who: 'Bella & Milo · Rivera household', proId: 'pro-b02', upcomingId: 'v3' }),
-    V({ id: 'l2', date: D(12, 5), time: '9:00', window: 'morning', service: 'groom', household: 'lee', petId: 'pepper', who: 'Pepper · Lee household', proId: 'pro-b02', upcomingId: 'l2' }),
+    V({ id: 'u3', date: D(12, 5), time: '1:00', window: 'afternoon', service: 'groom', household: 'rivera', who: 'Bella & Milo · Rivera household', proId: 'groomer-g02', upcomingId: 'v3' }),
+    V({ id: 'l2', date: D(12, 5), time: '9:00', window: 'morning', service: 'groom', household: 'lee', petId: 'pepper', who: 'Pepper · Lee household', proId: 'groomer-g02', upcomingId: 'l2' }),
     V({ id: 'u4', date: D(12, 7), time: '9:00', window: 'morning', service: 'yard', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'pro-a07', upcomingId: 'v4' }),
     V({ id: 'l3', date: D(12, 8), time: '2:00', window: 'afternoon', service: 'vet', household: 'lee', petId: 'pepper', who: 'Pepper · Lee household', proId: 'vet-v03', upcomingId: 'l3' }),
     V({ id: 'u5', date: D(12, 16), time: '5:00', window: '5 PM', service: 'train', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'trainer-t01', upcomingId: 'v5' }),
     // ---- past
-    V({ id: 'p1', date: D(11, 20), time: '2:00', service: 'groom', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'pro-b02', status: 'done' }),
+    V({ id: 'p1', date: D(11, 20), time: '2:00', service: 'groom', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'groomer-g02', status: 'done' }),
     V({ id: 'p2', date: D(11, 14), time: '10:00', service: 'train', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'trainer-t01', status: 'done' }),
     V({ id: 'p3', date: D(11, 2), time: '11:00', service: 'vet', household: 'rivera', petId: 'bella', who: 'Bella · Rivera household', proId: 'vet-v03', status: 'done' }),
     V({ id: 'p4', date: D(11, 24), time: '9:00', service: 'litter', household: 'rivera', petId: 'milo', who: 'Milo · Rivera household', proId: 'pro-b02', status: 'done' }),
-    V({ id: 'p5', date: D(11, 18), time: '10:00', service: 'groom', household: 'lee', petId: 'pepper', who: 'Pepper · Lee household', proId: 'pro-b02', status: 'done' }),
+    V({ id: 'p5', date: D(11, 18), time: '10:00', service: 'groom', household: 'lee', petId: 'pepper', who: 'Pepper · Lee household', proId: 'groomer-g02', status: 'done' }),
   ];
 }
 

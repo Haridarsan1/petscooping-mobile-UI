@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronRight } from '../../src/components/Icons';
@@ -35,7 +35,12 @@ import { useReduceMotion } from '../../src/theme/useReduceMotion';
  * Health hub: Overview, Vaccines, Meds, Monitoring and Documents for each pet. Due dates and healthy ranges are
  * only what a vet entered. Nothing here is medical advice.
  */
-export default withAccountKey(HealthHub);
+const KeyedHealth = withAccountKey(HealthHub);
+/** A bare /health goes to Pets (Records). Links that name a tab or a pet open the full records hub. */
+export default function HealthRoute() {
+  const { tab, pet } = useLocalSearchParams<{ tab?: string; pet?: string }>();
+  return tab || pet ? <KeyedHealth /> : <Redirect href="/pets" />;
+}
 
 function HealthHub() {
   const top = useTopPad();

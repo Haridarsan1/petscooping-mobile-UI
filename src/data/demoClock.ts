@@ -17,11 +17,12 @@ const m = (h: number, min: number) => h * 60 + min;
 
 export const CLOCK_STEPS: ClockStep[] = [
   {
-    id: 'route', at: m(9, 0), label: 'Pro A-07 starts the route',
+    id: 'route', at: m(9, 0), label: 'Pros start their routes',
     story: 'Supplies are packed. Every customer on the route is told their Care Pro is on the way soon.',
     apply: () => {
       for (const it of SUPPLIES.pro.filter((x) => x.needed)) if (!proOpsStore.get().supplies[it.id]) toggleSupply(it.id);
       startDay('pro-a07');
+      startDay('groomer-g02');
     },
   },
   {
@@ -61,7 +62,7 @@ export const CLOCK_STEPS: ClockStep[] = [
     apply: () => {
       for (const v of scheduleStore.get().visits.filter((x) => isToday(x.date) && x.status !== 'done')) {
         if (v.id === 's2') continue;
-        if (v.proId === 'pro-a07') completeStop(v.id);
+        if (v.proId === 'pro-a07' || v.proId === 'groomer-g02') completeStop(v.id);
         else setStatus(v.id, 'done');
       }
       logEvent({ household: 'rivera', petId: 'bella', actor: 'Care team', kind: 'visit', text: 'Evening summary: all of today’s visits are done.' });

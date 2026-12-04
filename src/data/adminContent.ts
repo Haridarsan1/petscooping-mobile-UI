@@ -15,13 +15,6 @@ export const DISPATCH: DispatchRow[] = [
   { time: '1:30', household: 'Okafor · 3 dogs', service: 'Yard care', pro: 'Pro A-07', status: 'Scheduled', kind: 'sched' },
 ];
 
-export const KPIS = [
-  { label: 'Visits today', value: '42', note: '17 completed so far' },
-  { label: 'Live right now', value: '6', note: 'Care Pros on route' },
-  { label: 'Open issues', value: '3', note: '1 needs a call' },
-  { label: 'Lessons finished this week', value: '318', note: 'across 140 households' },
-];
-
 export const ISSUES_QUEUE = [
   { title: 'Gate open on arrival', body: 'Nguyen · reported 9:12 AM · Scout safe inside', foot: 'Coordinator calling owner', urgent: true },
   { title: 'Reschedule request', body: shiftText('Patel · grooming moved to Dec 4'), foot: '', urgent: false },

@@ -1,7 +1,7 @@
 import { MONEY_CONFIG, splitPayment } from './money';
 import { demoPayments } from './moneyDemo';
 import { ACCOUNTS, accountById } from './accounts';
-import { appOfPath, guardRedirect } from './permissions';
+import { appOfPath, can, guardRedirect, lockedAdminPage } from './permissions';
 import {
   PARTNERS, SEED_REFERRALS, allStats, applyCode, claimPending, holdCode, partnerByCode, partnerOfHousehold, partnersStore, perksFor, qrModules, qrSvg,
   referralFor, resetPartners, statsFor, totalsOf,
@@ -30,24 +30,24 @@ describe('partner list', () => {
 
 describe('codes', () => {
   it('finds a code in any case and with spaces, and rejects others', () => {
-    expect(partnerByCode(' pk-bark ')?.id).toBe('bark');
-    expect(partnerByCode('PK BARK')?.id).toBe('bark');
+    expect(partnerByCode(' pk-acme ')?.id).toBe('acme');
+    expect(partnerByCode('PK ACME')?.id).toBe('acme');
     expect(partnerByCode('')).toBeUndefined();
     expect(partnerByCode('SAVE20')).toBeUndefined();
   });
   it('applyCode stores the partner on the household once and keeps the first', () => {
-    expect(applyCode('PK-WAGS', 'carter')?.id).toBe('wags');
-    expect(partnerOfHousehold('carter')?.id).toBe('wags');
-    applyCode('PK-BARK', 'carter');
-    expect(partnerOfHousehold('carter')?.id).toBe('wags');
+    expect(applyCode('PK-TREAT', 'carter')?.id).toBe('treat');
+    expect(partnerOfHousehold('carter')?.id).toBe('treat');
+    applyCode('PK-ACME', 'carter');
+    expect(partnerOfHousehold('carter')?.id).toBe('treat');
     expect(partnersStore.get().referrals.filter((r) => r.household === 'carter')).toHaveLength(1);
     expect(applyCode('nope', 'lee')).toBeNull();
   });
   it('a code held at welcome moves to the household at sign-in', () => {
-    expect(holdCode('PK-LOFT')?.id).toBe('loft');
+    expect(holdCode('PK-LOFTS')?.id).toBe('lofts');
     expect(partnerOfHousehold('carter')).toBeUndefined();
     claimPending('carter');
-    expect(partnerOfHousehold('carter')?.id).toBe('loft');
+    expect(partnerOfHousehold('carter')?.id).toBe('lofts');
     expect(partnersStore.get().pending).toBeNull();
     expect(holdCode('bad')).toBeNull();
   });
@@ -66,13 +66,13 @@ describe('stats and rewards', () => {
     }
   });
   it('retention is of paying customers, and null with none', () => {
-    const bark = statsFor(PARTNERS[0]);
-    expect(bark.retention).toBeCloseTo(bark.reached2 / bark.paying);
+    const acme = statsFor(PARTNERS[0]);
+    expect(acme.retention).toBeCloseTo(acme.reached2 / acme.paying);
     expect(statsFor(PARTNERS[0], [])).toMatchObject({ signups: 0, retention: null, rewardsOwed: 0 });
   });
   it('totals add up and a new signup counts as a signup, not as paying', () => {
     const before = totalsOf(allStats());
-    applyCode('PK-BARK', 'carter');
+    applyCode('PK-ACME', 'carter');
     const after = totalsOf(allStats());
     expect(after.signups).toBe(before.signups + 1);
     expect(after.paying).toBe(before.paying);
@@ -91,10 +91,10 @@ describe('stats and rewards', () => {
 describe('perks', () => {
   it('shop perks are open to everyone and the own partner comes first', () => {
     expect(perksFor('carter').every((p) => p.partner.kind === 'shop')).toBe(true);
-    applyCode('PK-PAWS', 'carter');
+    applyCode('PK-EXDOG', 'carter');
     const perks = perksFor('carter');
     expect(perks[0]).toMatchObject({ mine: true });
-    expect(perks[0].partner.id).toBe('paws');
+    expect(perks[0].partner.id).toBe('exdog');
     expect(perks.every((p) => p.text.includes('demo'))).toBe(true);
   });
 });
@@ -108,13 +108,15 @@ describe('partner store login', () => {
     expect(guardRedirect(store, '/partner')).toBeNull();
     for (const p of ['/', '/admin', '/admin/partners', '/admin/money', '/pro']) expect(guardRedirect(store, p)).toBe('/partner');
   });
-  it('is the only account that opens /partner, and only Owner and Finance open Partners', () => {
+  it('is the only account that opens /partner; Owner, Finance and Operations open Partners (Operations read-only)', () => {
     for (const a of ACCOUNTS.filter((x) => x.id !== 'partner-store')) expect(guardRedirect(a, '/partner')).toBe(a.home);
     expect(guardRedirect(accountById('bizowner')!, '/admin/partners')).toBeNull();
     expect(guardRedirect(accountById('finance')!, '/admin/partners')).toBeNull();
-    expect(guardRedirect(accountById('admin')!, '/admin/partners')).toBe('/admin');
+    expect(guardRedirect(accountById('admin')!, '/admin/partners')).toBeNull();
+    expect(can(accountById('admin'), 'money.view')).toBe(false); // read-only: no Money
+    expect(lockedAdminPage(accountById('coordinator'), '/admin/partners')).toMatchObject({ page: 'Partners' });
   });
   it('can only see its own partner', () => {
-    expect(store.partnerId).toBe('bark');
+    expect(store.partnerId).toBe('acme');
   });
 });

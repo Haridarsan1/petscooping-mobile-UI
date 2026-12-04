@@ -4,8 +4,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
 import { Text } from '../ScaledText';
-import { programsFor, usePrograms } from '../../data/programs';
-import { BOOK_TILES, BookTile, serviceForTile, tileLine, usd } from '../../data/booking';
+import { usePrograms } from '../../data/programs';
+import { BOOK_TILES, BookTile, serviceForTile, tileLine } from '../../data/booking';
 import { serviceImages } from '../../data/images';
 import type { HouseholdKey } from '../../data/households';
 import { usePlan } from '../../data/planStore';
@@ -29,9 +29,7 @@ export function ServiceTiles({ pet, pets, household }: { pet: Pet; pets: Pet[]; 
     <View accessibilityRole="menu" style={s.grid}>
       {BOOK_TILES.map((t) => {
         const service = serviceForTile(t.id, pet.species);
-        let line = tileLine(t.id, service, plan, household, counts);
-        const progs = t.id === 'train' ? programsFor('train') : [];
-        if (progs.length && line.startsWith('from')) line = `Programs from ${usd(Math.min(...progs.map((g) => g.price)))} · demo`;
+        const line = tileLine(t.id, service, plan, household, counts);
         const off = !service;
         return (
           <Pressable

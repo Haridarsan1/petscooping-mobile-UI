@@ -34,7 +34,7 @@ export const resolveComplaint = (visitId: string) => complaintStore.set((s) => {
 export type Tip = { id: string; proId: string; label: string; amount: number };
 export const DEMO_TIPS: Tip[] = [
   { id: 'tip1', proId: 'pro-a07', label: 'Nguyen household · yard care', amount: 5 },
-  { id: 'tip2', proId: 'pro-a07', label: 'Patel household · grooming', amount: 8 },
+  { id: 'tip2', proId: 'groomer-g02', label: 'Patel household · grooming', amount: 8 },
   { id: 'tip3', proId: 'trainer-t01', label: 'Brooks household · training', amount: 10 },
 ];
 export type LateCancel = { id: string; proId: string; date: VDate; label: string };
@@ -47,12 +47,16 @@ export function hoursSinceDone(v: { date: VDate; time: string }): number {
   return Math.max(0, mins / 60);
 }
 
-export type PayLine = { visitId: string; date: string; label: string; amount: number; today: boolean; hold: Hold };
+/** Scooping is paid per stop through payroll, so it has no 48-hour hold. Holds are for independent Pros (groomers, trainers). */
+const PAYROLL: BookableServiceId[] = ['yard', 'litter'];
+export const PAYROLL_LABEL = 'Payroll · per stop';
+export type PayLine = { visitId: string; date: string; label: string; amount: number; today: boolean; hold: Hold; payroll: boolean };
 export function earnings(proId: string) {
   const done = scheduleStore.get().visits.filter((v) => v.proId === proId && v.status === 'done' && inWeek(v.date));
   const lines: PayLine[] = done.map((v) => ({
     visitId: v.id, date: dateLabel(v.date), label: `${serviceName(v.service)} · ${v.who.split(' · ')[0]}`, amount: rateFor(v.service), today: sameDate(v.date, TODAY),
-    hold: holdFor({ hoursSinceDone: hoursSinceDone(v), photos: true, complaintOpen: complaintOpen(v.id) }),
+    payroll: PAYROLL.includes(v.service),
+    hold: PAYROLL.includes(v.service) && !complaintOpen(v.id) ? ({ state: 'released', label: PAYROLL_LABEL, hoursLeft: 0 } as Hold) : holdFor({ hoursSinceDone: hoursSinceDone(v), photos: true, complaintOpen: complaintOpen(v.id) }),
   })).sort((a, b) => Number(b.today) - Number(a.today));
   const sum = (xs: { amount: number }[]) => Math.round(xs.reduce((a, l) => a + l.amount * 100, 0)) / 100;
   const tips = DEMO_TIPS.filter((t) => t.proId === proId);
@@ -68,6 +72,8 @@ export function earnings(proId: string) {
     tips, tipsTotal: sum(tips),
     lateCancels: late, lateTotal: sum(late),
     count: lines.length,
+    /** true when every line is per-stop payroll (no holds to explain) */
+    payrollOnly: lines.every((l) => l.payroll),
     note: PAYOUT_NOTE,
   };
 }

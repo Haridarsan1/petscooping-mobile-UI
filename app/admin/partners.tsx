@@ -11,6 +11,8 @@ import { copyPartnerCode, printPartnerQr } from '../../src/components/partners/q
 import { Text } from '../../src/components/ScaledText';
 import { MONEY_CONFIG, fmt } from '../../src/data/money';
 import { KIND_LABEL, PARTNER_NOTE, PartnerStats, WELCOME_OFFER, allStats, totalsOf, usePartners } from '../../src/data/partners';
+import { can } from '../../src/data/permissions';
+import { useAccount } from '../../src/data/session';
 import { colors, fonts, type } from '../../src/theme';
 
 const pct = (r: number | null) => (r === null ? 'No paying customers yet' : `${Math.round(r * 100)}%`);
@@ -18,6 +20,8 @@ const pct = (r: number | null) => (r === null ? 'No paying customers yet' : `${M
 /** Admin Partners (Owner and Finance): each partner's signups, paying customers, 2nd-month retention and rewards owed (pending). */
 export default function AdminPartners() {
   const { referrals } = usePartners();
+  const me = useAccount();
+  const readOnly = !can(me, 'money.view'); // Operations sees Partners read-only; Owner and Finance also see Money
   const [sel, setSel] = useState<PartnerStats | null>(null);
   const stats = allStats(referrals);
   const tot = totalsOf(stats);
@@ -27,6 +31,7 @@ export default function AdminPartners() {
         <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>Partners</Text>
         <DemoTag />
         <Pill text="Rewards pending" tone="gold" />
+        {readOnly ? <Pill text="Read-only" tone="gold" /> : null}
       </View>
       <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.text3, maxWidth: 720 }}>
         Pet shops, shelters, apartment managers and realtors send customers with a code or a QR. A new customer gets “{WELCOME_OFFER}”. A partner earns {fmt(MONEY_CONFIG.partnerReward)} once, when that customer reaches paid month {MONEY_CONFIG.rewardAtPaidMonth}. {PARTNER_NOTE}

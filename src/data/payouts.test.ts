@@ -13,19 +13,30 @@ describe('Pro earnings', () => {
   it('uses the 75% rule for grooming and training, and the existing per-stop rates for scooping', () => {
     expect(DEMO_PAYOUT_RATES).toEqual({ yard: 14, litter: 12, groom: 51.75, train: 44.63, vet: 0 });
   });
-  it('marks pay for a fresh visit "On hold" for 48 hours', () => {
-    setStatus('s2', 'done'); // Bella's yard visit, today
-    const l = earnings('pro-a07').lines.find((x) => x.visitId === 's2')!;
+  it('marks an independent groomer’s pay for a fresh visit "On hold" for 48 hours', () => {
+    setStatus('s3', 'done'); // Rosie's groom, today
+    const l = earnings('groomer-g02').lines.find((x) => x.visitId === 's3')!;
     expect(l.today).toBe(true);
+    expect(l.amount).toBe(51.75);
     expect(l.hold.state).toBe('hold');
     expect(l.hold.label).toMatch(/^On hold · releases in \d+h$/);
   });
-  it('releases pay once 48 hours have passed, and keeps the held amount apart', () => {
+  it('shows Pro A-07 (scooper) only per-stop payroll lines, with no 48-hour holds', () => {
+    setStatus('s2', 'done');
     const e = earnings('pro-a07');
-    const released = e.lines.filter((l) => l.hold.state === 'released');
+    expect(e.payrollOnly).toBe(true);
+    for (const l of e.lines.filter((x) => x.visitId !== 'e3')) expect(l.hold).toMatchObject({ state: 'released', label: 'Payroll · per stop' });
+    expect(e.lines.some((l) => l.hold.state === 'hold')).toBe(false);
+  });
+  it('keeps the held amount apart from the payable amount', () => {
+    const g = earnings('groomer-g02');
+    expect(g.held).toBe(51.75); // Rosie's groom on Nov 26 is still inside the 48 hours
+    expect(g.payable).toBeCloseTo(g.tipsTotal + g.lateTotal, 2);
+    const a = earnings('pro-a07');
+    const released = a.lines.filter((l) => l.hold.state === 'released');
     expect(released.length).toBeGreaterThan(0);
-    expect(e.payable).toBeCloseTo(released.reduce((a, l) => a + l.amount, 0) + e.tipsTotal + e.lateTotal, 2);
-    expect(e.held).toBeCloseTo(e.lines.filter((l) => l.hold.state !== 'released').reduce((a, l) => a + l.amount, 0), 2);
+    expect(a.payable).toBeCloseTo(released.reduce((x, l) => x + l.amount, 0) + a.tipsTotal + a.lateTotal, 2);
+    expect(a.held).toBeCloseTo(a.lines.filter((l) => l.hold.state !== 'released').reduce((x, l) => x + l.amount, 0), 2);
   });
   it('shows "Held: complaint open" while a complaint is open, then releases', () => {
     const line = () => earnings('pro-a07').lines.find((x) => x.visitId === 'e3')!;
@@ -34,12 +45,13 @@ describe('Pro earnings', () => {
     resolveComplaint('e3');
     expect(line().hold.state).not.toBe('complaint');
     openComplaint('e4');
-    expect(earnings('pro-a07').lines.find((x) => x.visitId === 'e4')!.hold.label).toBe('Held: complaint open');
+    expect(earnings('groomer-g02').lines.find((x) => x.visitId === 'e4')!.hold.label).toBe('Held: complaint open');
   });
   it('lists tips and the late-cancel fee separately, not held', () => {
     const e = earnings('pro-a07');
-    expect(e.tips.map((t) => t.amount)).toEqual([5, 8]);
-    expect(e.tipsTotal).toBe(13);
+    expect(e.tips.map((t) => t.amount)).toEqual([5]);
+    expect(e.tipsTotal).toBe(5);
+    expect(earnings('groomer-g02').tips.map((t) => t.amount)).toEqual([8]);
     expect(e.lateCancels).toHaveLength(1);
     expect(e.lateCancels[0].amount).toBe(11.25);
     expect(earnings('pro-b02').tips).toEqual([]);

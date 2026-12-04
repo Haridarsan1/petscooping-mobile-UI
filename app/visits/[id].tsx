@@ -17,6 +17,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { BackButton } from '../../src/components/BackButton';
+import { ProChip } from '../../src/components/ProChip';
 import { Button } from '../../src/components/Button';
 import { ChatIcon } from '../../src/components/Icons';
 import { VISIT_REACTIONS, VisitDef } from '../../src/data/appContent';
@@ -138,9 +139,8 @@ function Visit({ visit, top }: { visit: VisitDef; top: number }) {
           </View>
 
           <View style={styles.pro}>
-            <View style={styles.proAvatar}><Text style={{ fontFamily: fonts.bodyXBold, color: colors.coralPressed }}>CP</Text></View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Your Care Pro</Text>
+            <View style={{ flex: 1, gap: 6 }}>
+              {visit.proId ? <ProChip staffId={visit.proId} /> : <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Your Care Pro</Text>}
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text3 }}>{visit.gateNote}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Message your Care Pro" onPress={() => go('/chat')} style={styles.msgBtn}>
@@ -242,11 +242,6 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
     x.value = reduce ? -slide * w : withTiming(-slide * w, { duration: 500 });
   }, [slide, w, reduce, x]);
   const track = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-  const fill = useSharedValue(reduce ? 4 : 88);
-  useEffect(() => {
-    fill.value = reduce ? 4 : withDelay(600, withTiming(4, { duration: 1200 }));
-  }, [reduce, fill]);
-  const ring = useAnimatedProps(() => ({ strokeDashoffset: fill.value }));
   const selected = reactions.find((a) => a.id === cur);
 
   return (
@@ -298,15 +293,6 @@ function ReportCard({ visit, slide, setSlide, reduce, reactions, react, flyer, c
       </Pressable>
       {info ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text2 }}>{r.summary}</Text> : null}
 
-      <View style={styles.ringNote}>
-        <Svg width={34} height={34} viewBox="0 0 36 36">
-          <Circle cx={18} cy={18} r={14} fill="none" stroke={colors.mapGreen} strokeWidth={5} />
-          <AnimatedCircle cx={18} cy={18} r={14} fill="none" stroke={colors.sage} strokeWidth={5} strokeLinecap="round" strokeDasharray="88" animatedProps={ring} rotation={-90} origin="18, 18" />
-        </Svg>
-        <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.sageDark }}>
-          Care ring nearly closed: <Text style={{ fontFamily: fonts.bodyXBold }}>95%</Text> for today
-        </Text>
-      </View>
 
       <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
         <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Say thanks</Text>

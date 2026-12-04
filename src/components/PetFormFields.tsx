@@ -74,14 +74,15 @@ export function BreedField({ kind, breed, onChange, error }: { kind: Species; br
     const s = q.trim().toLowerCase();
     const list = BREEDS[kind].filter((b) => !s || b.toLowerCase().includes(s)).slice(0, 8);
     // an existing breed outside the short list (for example "Golden retriever") stays visible and selected
-    return breed && !list.includes(breed) && !s ? [breed, ...list] : list;
+    const has = breed ? list.some((b) => b.toLowerCase() === breed.toLowerCase()) : true;
+    return breed && !has && !s ? [breed, ...list] : list;
   }, [kind, q, breed]);
   return (
     <>
       <FieldLabel>Breed</FieldLabel>
       <TextInput accessibilityLabel="Search breeds" value={q} onChangeText={setQ} placeholder="Search breeds" placeholderTextColor={colors.placeholder} autoCorrect={false} style={[styles.input, { height: 52, fontFamily: fonts.bodyMedium, fontSize: 16 }]} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {shown.map((b) => <Chip key={b} label={b} selected={breed === b} onPress={() => onChange(b)} />)}
+        {shown.map((b) => <Chip key={b} label={b} selected={!!breed && breed.toLowerCase() === b.toLowerCase()} onPress={() => onChange(b)} />)}
       </View>
       <FieldError>{error}</FieldError>
     </>

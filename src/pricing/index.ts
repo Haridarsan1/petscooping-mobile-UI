@@ -109,7 +109,7 @@ export function quotePlan(input: PlanInput): PlanQuote {
 
   if (dogs > 0 && input.train) {
     serviceCount++;
-    lines.push({ key: 'train', name: 'Training', detail: 'Monthly', amount: TRAIN_PRICE });
+    lines.push({ key: 'train', name: 'Training', detail: 'Monthly · 2 sessions', amount: TRAIN_PRICE });
   }
 
   return { lines, total: lines.reduce((a, l) => a + l.amount, 0), serviceCount };
