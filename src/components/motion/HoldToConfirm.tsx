@@ -78,6 +78,6 @@ export function HoldToConfirm({ label, holdLabel = 'Keep holding…', onConfirm,
 }
 
 const s = StyleSheet.create({
-  btn: { minHeight: 68, borderRadius: 18, backgroundColor: colors.coralFill, borderBottomWidth: 5, borderBottomColor: colors.coralLip, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10 },
+  btn: { minHeight: 68, borderRadius: 18, backgroundColor: colors.coralFill, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10 },
   ringWrap: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
 });

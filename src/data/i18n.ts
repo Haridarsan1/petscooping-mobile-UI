@@ -7,6 +7,19 @@ import { Lang, useSettings } from './settings';
  */
 export const ES: Record<string, string> = {
   // --- simplified customer app (tabs, Home, Account, routine setup)
+  'Here’s {name}’s day': 'El día de {name}',
+  'Book at home': 'Reservar en casa',
+  'All services': 'Todos los servicios',
+  'Latest report': 'Último informe',
+  '{name}’s health': 'La salud de {name}',
+  'Open health records': 'Abrir historial de salud',
+  'Records': 'Historial',
+  'Everything is up to date': 'Todo está al día',
+  'Medicines': 'Medicamentos',
+  'current': 'al día',
+  'Add records': 'Añadir historial',
+  'Not logged': 'Sin registrar',
+  'None': 'Ninguno',
   'Account': 'Cuenta',
   'Inbox': 'Bandeja de entrada',
   'Message': 'Mensaje',

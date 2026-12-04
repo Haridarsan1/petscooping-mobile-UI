@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 22,
   },
-  raised: { position: 'absolute', top: -22, left: '50%', marginLeft: -28, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.coralFill, borderBottomWidth: 4, borderBottomColor: colors.coralLip, alignItems: 'center', justifyContent: 'center' },
+  raised: { position: 'absolute', top: -22, left: '50%', marginLeft: -28, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
   count: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },
   item: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
   slider: { position: 'absolute', top: 0, left: 0, width: 28, height: 3, borderRadius: 3, backgroundColor: colors.coralFill },

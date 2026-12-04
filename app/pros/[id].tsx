@@ -61,7 +61,7 @@ export default function ProProfile() {
           <View style={s.card}>
             <Text accessibilityRole="header" style={s.h}>Programs</Text>
             {progs.map((g) => (
-              <View key={g.id} style={{ gap: 2, backgroundColor: serviceColor(g.kind).tint, borderLeftWidth: 5, borderLeftColor: serviceColor(g.kind).fill, borderRadius: radius.md, padding: 10 }}>
+              <View key={g.id} style={{ gap: 2, backgroundColor: serviceColor(g.kind).tint, borderRadius: radius.md, padding: 10 }}>
                 <Text style={[s.checkT, { color: serviceColor(g.kind).ink }]}>{g.name} · {g.sessions} sessions</Text>
                 <Text style={[s.line, { color: serviceColor(g.kind).ink }]}>{g.audience} · {usd(g.price)} · demo</Text>
                 <Text style={[s.line, { color: serviceColor(g.kind).ink }]}>{g.goals.join(' · ')}</Text>

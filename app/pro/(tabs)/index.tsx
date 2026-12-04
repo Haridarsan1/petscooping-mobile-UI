@@ -135,7 +135,7 @@ function StaffToday() {
               <Animated.View
                 key={s.id}
                 entering={reduce ? undefined : FadeInDown.springify().damping(10).stiffness(170).delay(100 + i * 35)}
-                style={[styles.card, { borderColor: isNext ? colors.charcoal : 'transparent', borderLeftColor: hue.fill, borderLeftWidth: 6, opacity: st === 'done' ? 0.7 : 1 }]}
+                style={[styles.card, { borderColor: isNext ? colors.charcoal : 'transparent', opacity: st === 'done' ? 0.7 : 1 }]}
                 accessible={!isNext}
                 accessibilityLabel={`${s.time} ${s.service}. ${s.who}. ${st === 'done' ? 'Completed' : isNext ? `Next, ${s.eta}` : 'Upcoming'}`}
               >

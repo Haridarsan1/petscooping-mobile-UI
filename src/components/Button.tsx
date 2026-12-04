@@ -12,8 +12,8 @@ import { useQuiet } from './motion/QuietMotion';
 
 export type ButtonVariant = 'primary' | 'dark' | 'outline' | 'ghost' | 'tint' | 'black' | 'light' | 'green' | 'sunny' | 'sky' | 'purple';
 
-/** Thickness of the darker "lip" under every chunky button. It compresses to 0 when pressed. */
-export const LIP = 4;
+/** Buttons are flat now (no darker lip). Kept at 0 for any import that still reads it. */
+export const LIP = 0;
 
 type Props = {
   label: string;
@@ -48,8 +48,7 @@ export const BUTTON_COLORS: Record<ButtonVariant, { bg: string; lip: string; fg:
 };
 
 /**
- * Button3D: a thick rounded button with a darker bottom lip. On press the face drops onto the lip with a spring
- * and bounces back. Reduce motion and quiet mode (farewell) keep the lip but skip the spring.
+ * A flat rounded button. On press it dips slightly (scale) with a spring; reduce motion and quiet mode skip the motion.
  */
 export function Button({
   label, onPress, variant = 'primary', height = 56, fontSize = 17, radius = 16, left, disabled, flex, haptic = true,
@@ -60,16 +59,16 @@ export function Button({
   const quiet = useQuiet();
   const flat = variant === 'ghost';
   const h = Math.max(44, height);
-  const r = Math.min(radius, 20);
-  const y = useSharedValue(0);
-  const face = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const r = Math.min(radius, 14);
+  const y = useSharedValue(1);
+  const face = useAnimatedStyle(() => ({ transform: [{ scale: y.value }] }));
   const down = () => {
-    if (flat || disabled) return;
-    y.value = reduce || quiet ? LIP : withSpring(LIP, spring.snappy);
+    if (flat || disabled || reduce || quiet) return;
+    y.value = withSpring(0.97, spring.snappy);
   };
   const up = () => {
-    if (flat) return;
-    y.value = reduce || quiet ? 0 : withSpring(0, spring.bouncy);
+    if (flat || reduce || quiet) return;
+    y.value = withSpring(1, spring.bouncy);
   };
   return (
     <Pressable
@@ -82,13 +81,12 @@ export function Button({
       onPressIn={down}
       onPressOut={up}
       onPress={() => { if (haptic) playSfx('tap', quiet); (onPress ?? comingSoon)(); }}
-      style={[{ height: h + (flat ? 0 : LIP), borderRadius: r, opacity: disabled ? 0.5 : 1 }, flex ? { flex: 1 } : null, style]}
+      style={[{ height: h, borderRadius: r, opacity: disabled ? 0.5 : 1 }, flex ? { flex: 1 } : null, style]}
     >
-      {flat ? null : <View style={[StyleSheet.absoluteFill, { top: LIP, borderRadius: r, backgroundColor: v.lip }]} />}
       <Animated.View
         style={[
           styles.base,
-          { height: h, borderRadius: r, backgroundColor: v.bg, borderWidth: v.border ? 2 : 0, borderColor: v.border },
+          { height: h, borderRadius: r, backgroundColor: v.bg, borderWidth: v.border ? 1 : 0, borderColor: v.border },
           face,
         ]}
       >

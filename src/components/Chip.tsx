@@ -69,6 +69,6 @@ export function Chip({ label, selected, onPress, onLongPress, left, square, flex
 }
 
 const styles = StyleSheet.create({
-  base: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

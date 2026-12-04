@@ -7,11 +7,10 @@ import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { useCurrentPet } from '../../src/components/PetSwitcher';
 import { LatestReport, NoReportYet, latestDone } from '../../src/components/home/LatestReport';
 import { NextVisitCard, PendingVisitCard } from '../../src/components/home/NextVisitCard';
-import { PerksStrip } from '../../src/components/partners/PerksStrip';
+import { HealthSnapshot } from '../../src/components/home/HealthSnapshot';
 import { PetPhotos } from '../../src/components/home/PetPhotos';
 import { ServiceTiles } from '../../src/components/home/ServiceTiles';
 import { TodayTaps } from '../../src/components/home/TodayTaps';
-import { accentHue } from '../../src/theme/serviceColors';
 import { TimeTint } from '../../src/components/motion/TimeTint';
 import { PullToRefresh } from '../../src/components/motion/PullToRefresh';
 import { withAccountKey } from '../../src/components/withAccountKey';
@@ -28,11 +27,13 @@ import { useAccount, useHouseholdId } from '../../src/data/session';
 import { updateSettings, useSettings } from '../../src/data/settings';
 import { pushToast } from '../../src/data/ui';
 import { go, useTopPad } from '../../src/nav';
-import { chunky, colors, fonts, pressEdge, radius } from '../../src/theme';
+import { colors, fonts, pressEdge, radius } from '../../src/theme';
 
 /**
- * Home, in this order and nothing else: pet photos, four service tiles, the next visit, the latest report, Today (three
- * quick taps) and Perks. Image-led, few words, one primary action per card. Farewell mode shows only the gentle card.
+ * Home answers one question: "what does my pet need today?" In this order and nothing else: greeting and pet photos,
+ * the next visit (members), the pet's health (free for everyone: what is due from the records), Today's quick taps,
+ * booking at home, and the latest report. Calm: one accent color, no colored outlines. Farewell mode shows only the
+ * gentle card and the next visit.
  */
 export default withAccountKey(Home);
 
@@ -65,8 +66,12 @@ function Home() {
 
   return (
     <View style={s.root}>
-      <TimeTint minutes={clock.minutes} accent={quiet ? undefined : accentHue(pet.accent).tint} />
-      <PullToRefresh onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Everything is up to date'); r(); }, 900))} contentContainerStyle={{ paddingTop: top - 8, paddingBottom: 28, gap: 16 }} showsVerticalScrollIndicator={false}>
+      <TimeTint minutes={clock.minutes} />
+      <PullToRefresh onRefresh={() => new Promise<void>((r) => setTimeout(() => { pushToast('Everything is up to date'); r(); }, 900))} contentContainerStyle={{ paddingTop: top - 8, paddingBottom: 32, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <View style={s.greet}>
+          <Text style={s.greetK}>{t(greeting(clock.minutes))}{me?.firstName ? `, ${me.firstName}` : ''}</Text>
+          <Text accessibilityRole="header" style={s.greetT}>{quiet ? t('{name}’s care, gently', { name: pet.name }) : t('Here’s {name}’s day', { name: pet.name })}</Text>
+        </View>
         <View style={s.headerRow}>
           <PetPhotos pets={pets} current={pet} onPick={setPetId} />
           <View style={s.icons}>
@@ -82,12 +87,30 @@ function Home() {
           </View>
         </View>
 
-        {quiet ? <QuietCard petId={pet.id} name={pet.name} /> : <ServiceTiles pet={pet} pets={pets} household={hh} />}
+        {quiet ? <QuietCard petId={pet.id} name={pet.name} /> : null}
         {next ? <NextVisitCard next={next} /> : quiet ? null : <PendingVisitCard petName={pet.name} />}
-        {quiet ? null : report ? <LatestReport visit={report} /> : <NoReportYet petName={pet.name} />}
+        {quiet ? null : <HealthSnapshot petId={pet.id} petName={pet.name} />}
         {quiet ? null : <TodayTaps petId={pet.id} />}
-        {quiet ? null : <PerksStrip household={hh} who={me?.name ?? 'Member'} />}
+        {quiet ? null : <Section title={t('Book at home')} action={t('All services')} onAction={() => go('/services')} />}
+        {quiet ? null : <ServiceTiles pet={pet} pets={pets} household={hh} />}
+        {quiet ? null : report ? <LatestReport visit={report} /> : <NoReportYet petName={pet.name} />}
       </PullToRefresh>
+    </View>
+  );
+}
+
+const greeting = (minutes: number) => (minutes < 12 * 60 ? 'Good morning' : minutes < 17 * 60 ? 'Good afternoon' : 'Good evening');
+
+function Section({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={s.section}>
+      <Text accessibilityRole="header" style={s.sectionT}>{title}</Text>
+      {action && onAction ? (
+        <Pressable accessibilityRole="link" accessibilityLabel={action} onPress={onAction} style={s.sectionA}>
+          <Text style={s.sectionAT}>{action}</Text>
+          <ChevronRight size={16} color={colors.text3} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -117,11 +140,18 @@ function RoundBtn({ children, label, dot, onPress }: { children: React.ReactNode
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
+  greet: { paddingHorizontal: 20, paddingTop: 8, gap: 2 },
+  greetK: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
+  greetT: { fontFamily: fonts.heading, fontSize: 24, letterSpacing: -0.4, color: colors.charcoal },
+  section: { marginHorizontal: 20, marginTop: 10, marginBottom: -4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sectionT: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, color: colors.charcoal },
+  sectionA: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: 12 },
+  sectionAT: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 },
   headerRow: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   icons: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   badgeDot: { position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.card, backgroundColor: colors.coral },
-  lesson: { marginHorizontal: 20, minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.sunnyTint, borderRadius: radius.xl, padding: 14 },
+  lesson: { marginHorizontal: 20, minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.xl, padding: 14 },
   lessonK: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text2 },
   lessonT: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
 });

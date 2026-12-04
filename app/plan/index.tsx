@@ -155,7 +155,7 @@ export default function YourPlan() {
           const active = s > 0;
           const el = eligiblePets(d);
           return (
-            <View key={d.key} style={[styles.card, { borderColor: active ? colors.charcoal : colors.border, opacity: d.ok ? 1 : 0.55 }, active ? chunky : null, active ? { borderLeftWidth: 6, borderLeftColor: SERVICE_COLOR[d.key] } : null]}>
+            <View key={d.key} style={[styles.card, { borderColor: active ? colors.charcoal : colors.border, opacity: d.ok ? 1 : 0.55 }, active ? chunky : null]}>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
                 <View style={[styles.iconBox, { backgroundColor: d.tint }]}>
                   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={d.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

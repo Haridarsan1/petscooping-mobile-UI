@@ -63,7 +63,7 @@ function Book() {
                 accessibilityState={{ disabled: off }}
                 accessibilityLabel={`${t.label}. ${off ? 'Training is for dogs only' : line}`}
                 onPress={() => (off ? undefined : go(t.id === 'train' || t.id === 'vet' ? `/book/programs?service=${t.id}&pet=${pet.id}` : `/book/slot?service=${t.id}&pet=${pet.id}`))}
-                style={[s.row, { borderLeftWidth: 6, borderLeftColor: hue.fill }, params.service === t.id ? { borderTopColor: hue.fill, borderRightColor: hue.fill } : null, off ? { opacity: 0.6 } : null]}
+                style={[s.row, params.service === t.id ? { borderColor: colors.charcoal } : null, off ? { opacity: 0.6 } : null]}
               >
                 <Image source={PHOTO(t.id, pet.species)} style={s.photo} contentFit="cover" accessibilityLabel="" />
                 <View style={{ flex: 1, gap: 2 }}>

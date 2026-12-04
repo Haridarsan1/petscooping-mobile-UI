@@ -34,7 +34,7 @@ export default function BookPrograms() {
         <Text accessibilityRole="header" style={s.h}>Programs</Text>
         {list.length === 0 ? <Text style={s.line}>No programs are open for booking yet.</Text> : null}
         {list.map((g) => (
-          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.sessions} sessions, ${usd(g.price)} demo price. Choose a start time`} onPress={() => go(`/book/slot?service=${kind}&pet=${pet}&program=${g.id}`)} style={[s.card, { backgroundColor: serviceColor(kind).tint, borderLeftWidth: 6, borderLeftColor: serviceColor(kind).fill }]}>
+          <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.sessions} sessions, ${usd(g.price)} demo price. Choose a start time`} onPress={() => go(`/book/slot?service=${kind}&pet=${pet}&program=${g.id}`)} style={[s.card, { backgroundColor: serviceColor(kind).tint }]}>
             <View style={s.row}>
               <Text style={s.name}>{g.name} · {g.sessions} sessions</Text>
               <Badge small label={`${usd(g.price)} · demo`} custom={{ bg: colors.card, ink: serviceColor(kind).ink }} />
