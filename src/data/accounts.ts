@@ -6,7 +6,7 @@ import { colors } from '../theme';
  * Staff appear as roles or IDs only (never invented names).
  */
 export type Role = 'owner' | 'member' | 'pro' | 'trainer' | 'vet' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner';
-export type AppKind = 'customer' | 'pro' | 'admin';
+export type AppKind = 'customer' | 'pro' | 'admin' | 'partner';
 export type HouseholdId = 'rivera' | 'lee' | 'carter';
 export type AccountId = 'maya' | 'alex' | 'ruth' | 'sam' | 'pro-a07' | 'pro-n01' | 'trainer-t01' | 'vet-v03' | 'coordinator' | 'admin' | 'bizowner' | 'finance' | 'partner-store';
 
@@ -39,7 +39,7 @@ export type Avatar =
   | { kind: 'pet'; image: Pet['image'] }
   | { kind: 'initials'; text: string; bg: string; fg: string };
 
-export type AccountGroup = 'Customers' | 'Care team' | 'PawKeep team';
+export type AccountGroup = 'Customers' | 'Care team' | 'PawKeep team' | 'Partners';
 
 export type Account = {
   id: AccountId;
@@ -56,6 +56,8 @@ export type Account = {
   email?: string;
   avatar: Avatar;
   householdId?: HouseholdId;
+  /** a partner-store account sees only this partner's signups and rewards */
+  partnerId?: string;
   /** where this role lands after signing in */
   home: string;
   permissions: Permission[];
@@ -137,7 +139,13 @@ ACCOUNTS.push(
   },
 );
 
-export const ACCOUNT_GROUPS: AccountGroup[] = ['Customers', 'Care team', 'PawKeep team'];
+ACCOUNTS.push({
+  id: 'partner-store', role: 'partner', app: 'partner', group: 'Partners', name: 'Partner store', firstName: 'Partner store', roleLabel: 'Partner store',
+  blurb: 'A demo pet shop (Barkley’s Pet Supply): one read-only screen with its own signups and rewards. No customer names, no pricing, no admin tools.',
+  avatar: { kind: 'initials', text: 'PS', bg: colors.surface, fg: colors.text2 }, home: '/partner', partnerId: 'bark', permissions: ['partner.store'],
+});
+
+export const ACCOUNT_GROUPS: AccountGroup[] = ['Customers', 'Care team', 'PawKeep team', 'Partners'];
 export const accountById = (id: string | null | undefined): Account | null => ACCOUNTS.find((a) => a.id === id) ?? null;
 
 /** Pets by household, so staff and admin screens can show pet and household names. */

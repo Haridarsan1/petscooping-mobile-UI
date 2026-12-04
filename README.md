@@ -28,9 +28,24 @@ switcher in the app) and the app lands on that role's home.
 | Independent vet V-03 | Vet | Patients and charts: record vaccines, weights, medications. Clinical care comes from independent licensed vets. |
 | Care Coordinator | PawKeep team | Inbox of chats, issues and farewell cases, customer timelines, verification. Pricing and service areas are locked. |
 | Operations admin | PawKeep team | Dispatch, schedule, storm mode, pricing draft, service areas, lesson studio, reports, staff. |
+| Pro N-01 | New applicant | The Apply flow in eight steps (application to go live), all simulated. The submission appears in Admin → Verification; approving it turns on the Verified badge. |
+| Finance | PawKeep team | Admin Money (month summary and the split of each payment) and Partners. Owner and Finance are the only roles that see them. |
+| Partner store | Partner (read-only) | One screen: a demo pet shop's own QR, signups and pending rewards. Customers show as numbers, no pricing, no admin. |
 
 Roles are enforced by `src/data/permissions.ts`: each account sees only its own app, and some routes need a specific
 permission on top (for example `/checkout` needs `payment.manage`, `/pets/[id]/edit` needs `pets.edit`).
+
+## 5-minute partner pitch
+
+Defined in `PITCH_PATH` (`src/data/presenterNotes.ts`). All prices, rates and rewards are demo values and every payment is pending.
+
+1. **Home** (Maya): service tiles, next visit with a verified Pro, latest report, Perks strip.
+2. **Book a groom** (Maya, `/book`): service, time slot, confirm. Shows “Uses 1 included groom” or the add-on price.
+3. **Pro profile and Verified badge** (`/pros/pro-a07`): five checks with dates.
+4. **Pro earnings** (Pro A-07, Me → Earnings): holds until 48 hours after a visit with photos, tips apart.
+5. **Admin Money** (Finance): month summary; tap the $69 groom: $51.75 Pro, $2.30 card fee, $14.95 PawKeep.
+6. **Partners** (Finance): signups, paying customers, 2nd-month retention, rewards owed (pending); then sign in as Partner store.
+7. **Waitlist ZIP** (`/welcome`): 78745 joins the waitlist; 78704 and 78701 are covered.
 
 ## Guided tour and scenarios
 

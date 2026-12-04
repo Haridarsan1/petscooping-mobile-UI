@@ -5,7 +5,7 @@ import { assignStore, planStore } from './planStore';
 import { proStore } from './proStore';
 import { getAccount, lastOf, signIn } from './session';
 import { DEFAULT_PLAN_TOTAL, quotePlan } from '../pricing';
-import { notesFor, routeKey, PRESENTER_NOTES } from './presenterNotes';
+import { notesFor, routeKey, PRESENTER_NOTES, PITCH_PATH } from './presenterNotes';
 import { TOUR_STEPS } from './tourSteps';
 import { accountById } from './accounts';
 import { guardRedirect } from './permissions';
@@ -84,5 +84,13 @@ describe('tour and presenter notes', () => {
   it('never calls payment successful and shows prices only as the default $454', () => {
     const text = JSON.stringify([TOUR_STEPS, PRESENTER_NOTES]).toLowerCase();
     expect(text).not.toMatch(/payment successful|booking confirmed/);
+  });
+  it('has a 7-step partner pitch path in order, each step opening a route its account may use', () => {
+    expect(PITCH_PATH.map((x) => x.screen)).toEqual(['Home', 'Book a groom', 'Pro profile and Verified badge', 'Pro earnings', 'Admin Money', 'Partners', 'Waitlist ZIP']);
+    for (const st of PITCH_PATH) {
+      expect(accountById(st.account)).not.toBeNull();
+      expect(PRESENTER_NOTES[routeKey(st.route)]).toBeDefined();
+      if (st.route !== '/welcome') expect(guardRedirect(accountById(st.account), st.route)).toBeNull();
+    }
   });
 });

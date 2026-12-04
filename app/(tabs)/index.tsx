@@ -7,6 +7,7 @@ import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { useCurrentPet } from '../../src/components/PetSwitcher';
 import { LatestReport, latestDone } from '../../src/components/home/LatestReport';
 import { NextVisitCard, PendingVisitCard } from '../../src/components/home/NextVisitCard';
+import { PerksStrip } from '../../src/components/partners/PerksStrip';
 import { PetPhotos } from '../../src/components/home/PetPhotos';
 import { ServiceTiles } from '../../src/components/home/ServiceTiles';
 import { TodayTaps } from '../../src/components/home/TodayTaps';
@@ -22,7 +23,7 @@ import { useT } from '../../src/data/i18n';
 import { useNotifsFor } from '../../src/data/moments';
 import { recordsStore } from '../../src/data/petRecords';
 import { scheduleStore } from '../../src/data/schedule';
-import { useHouseholdId } from '../../src/data/session';
+import { useAccount, useHouseholdId } from '../../src/data/session';
 import { pushToast } from '../../src/data/ui';
 import { go, useTopPad } from '../../src/nav';
 import { chunky, colors, fonts, radius } from '../../src/theme';
@@ -38,6 +39,7 @@ function Home() {
   const t = useT();
   const clock = useClock();
   const hh = useHouseholdId();
+  const me = useAccount();
   const { pet, pets, setPetId, household } = useCurrentPet();
   const { unread: chatUnread } = useChat();
   const { read: notifRead, gone: notifGone } = notifStore.use();
@@ -73,6 +75,7 @@ function Home() {
         {next ? <NextVisitCard next={next} /> : quiet ? null : <PendingVisitCard petName={pet.name} />}
         {quiet || !report ? null : <LatestReport visit={report} />}
         {quiet ? null : <TodayTaps petId={pet.id} />}
+        {quiet ? null : <PerksStrip household={hh} who={me?.name ?? 'Member'} />}
       </PullToRefresh>
     </View>
   );

@@ -27,6 +27,7 @@ import { resetBooking } from './booking';
 import { resetPros } from './pros';
 import { resetPrograms } from './programs';
 import { resetComplaints } from './payouts';
+import { resetPartners } from './partners';
 
 /**
  * Demo mode: the guided tour and the presenter tools share this one store.
@@ -81,5 +82,6 @@ export function resetDemo() {
   resetPros();
   resetPrograms();
   resetComplaints();
+  resetPartners();
   demoStore.set({ tourActive: false, tourStep: 0 });
 }

@@ -5,10 +5,11 @@ export function can(account: Account | null | undefined, action: Permission): bo
   return !!account && account.permissions.includes(action);
 }
 
-/** The app a path belongs to: customer app, Care team (/pro) or PawKeep team (/admin). */
+/** The app a path belongs to: customer app, Care team (/pro), PawKeep team (/admin) or the partner store (/partner). */
 export function appOfPath(pathname: string): AppKind {
   if (pathname === '/pro' || pathname.startsWith('/pro/')) return 'pro';
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'admin';
+  if (pathname === '/partner' || pathname.startsWith('/partner/')) return 'partner';
   return 'customer';
 }
 

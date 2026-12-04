@@ -9,6 +9,7 @@ import { AnimatedPressable as Pressable } from '../../src/components/motion/Anim
 import { Text } from '../../src/components/ScaledText';
 import { MONEY_CONFIG, MONEY_NOTE, SHARES, SHARE_LABEL, Share, fmt, monthSummary, splitPayment } from '../../src/data/money';
 import { DemoPayment, demoPayments } from '../../src/data/moneyDemo';
+import { referralFor } from '../../src/data/partners';
 import { useSchedule } from '../../src/data/schedule';
 import { colors, fonts, type } from '../../src/theme';
 
@@ -34,7 +35,7 @@ function Bar({ label, value, total, color, sub }: { label: string; value: number
 export default function AdminMoney() {
   useSchedule();
   const [sel, setSel] = useState<DemoPayment | null>(null);
-  const payments = demoPayments();
+  const payments = demoPayments((h) => referralFor(h));
   const m = monthSummary(payments);
   const split = sel ? splitPayment(sel) : null;
   const rows: { label: string; value: number; color: string; sub?: string }[] = [

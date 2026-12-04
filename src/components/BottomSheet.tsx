@@ -47,13 +47,21 @@ export function BottomSheet({ visible, onClose, title, label, snap = 'auto', chi
 const stack: { id: number; close: () => void }[] = [];
 let nextId = 1;
 
+let handoff: HTMLElement | null = null;
 /** Web only: focus in, Tab trap, Escape (top sheet only) and focus back to the opener. */
 function useWebDialog(panel: React.RefObject<unknown>, onClose: () => void, ready: boolean) {
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
     if (!ready || Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const opener = document.activeElement as HTMLElement | null;
+    // a sheet opened from another sheet's button (More → Reschedule) inherits that sheet's opener, so focus still lands back on the page
+    const active = document.activeElement as HTMLElement | null;
+    const lost = !active || active === document.body || !document.contains(active);
+    const opener = lost && handoff && document.contains(handoff) ? handoff : active;
+    handoff = null;
+    // the opener's ancestors, nearest first: if the opener is gone when the sheet closes (a "More" menu that closed), focus lands on the nearest one that is still there
+    const ancestors: HTMLElement[] = [];
+    for (let n = opener?.parentElement ?? null; n && n !== document.body; n = n.parentElement) ancestors.push(n);
     const id = nextId++;
     stack.push({ id, close: () => closeRef.current() });
     const el = panel.current as unknown as HTMLElement | null;
@@ -79,7 +87,25 @@ function useWebDialog(panel: React.RefObject<unknown>, onClose: () => void, read
       document.removeEventListener('keydown', onKey, true);
       const at = stack.findIndex((s) => s.id === id);
       if (at >= 0) stack.splice(at, 1);
-      if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus({ preventScroll: true });
+      // Once the last sheet is gone: take inert/aria-hidden off the page first, then give focus back on the next frame.
+      requestAnimationFrame(() => {
+        if (stack.length > 0 || !opener || document.querySelector('#pk-overlays [role=dialog]')) return; // another sheet took over: leave the page inert
+        const app = document.getElementById('pk-app');
+        app?.removeAttribute('inert'); app?.removeAttribute('aria-hidden');
+        const ok = (n: HTMLElement) => document.contains(n) && typeof n.focus === 'function';
+        if (ok(opener)) { opener.focus({ preventScroll: true }); return; }
+        let target: HTMLElement | null = null;
+        {
+          for (const a of ancestors) {
+            if (!document.contains(a)) continue;
+            target = a.matches('button,a[href],[tabindex]:not([tabindex="-1"])') ? a : a.querySelector<HTMLElement>('button:not([disabled]),[role=button],a[href],[tabindex]:not([tabindex="-1"])');
+            if (target) break;
+          }
+        }
+        target?.focus({ preventScroll: true });
+      });
+      handoff = opener;
+      setTimeout(() => { if (handoff === opener) handoff = null; }, 400);
     };
   }, [panel, ready]);
 }

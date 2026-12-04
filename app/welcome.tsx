@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ReferralField } from '../src/components/partners/ReferralField';
 import { Pip } from '../src/components/pip/Pip';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
@@ -190,6 +191,7 @@ export default function Welcome() {
                     <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>All six services available in your area.</Text>
                   </View>
                 </View>
+                <ReferralField />
                 <Button label="Tell us about your pet" onPress={() => setStep(4)} />
               </Animated.View>
             )}

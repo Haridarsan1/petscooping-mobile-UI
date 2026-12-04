@@ -137,11 +137,11 @@ function ServicesHub() {
     <View style={styles.root}>
       {/* sticky header with live plan pill */}
       <View style={[styles.header, { paddingTop: top }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, ...(winW < 420 ? { width: '100%' as const } : { flex: 1 }) }}>
           <BackButton fallback="/visits" />
           <Text accessibilityRole="header" style={type.h1}>{t('Services')}</Text>
         </View>
-        <Animated.View {...(tourPlan as object)} style={pillStyle}>
+        <Animated.View {...(tourPlan as object)} style={[pillStyle, winW < 420 ? { marginLeft: 54 } : null]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Your plan, ${quote.total} dollars per month, ${quote.serviceCount} ${quote.serviceCount === 1 ? 'service' : 'services'}. Demonstration pricing. Opens your plan.`}

@@ -26,6 +26,14 @@ describe('theme tokens', () => {
   it('dark ink on the sunny fill meets AA', () => {
     expect(contrast('#232326', LIGHT.sunny)).toBeGreaterThanOrEqual(4.5);
   });
+  it.each([['light', LIGHT], ['dark', DARK]] as const)('%s: body-map labels (ink on the translucent overlay) meet AA over any photo', (_m, map) => {
+    const m = /rgba\((\d+),(\d+),(\d+),([\d.]+)\)/.exec(map.overlay)!;
+    const a = Number(m[4]);
+    for (const photo of [0x00, 0x80, 0xff]) {
+      const hex = '#' + [1, 2, 3].map((i) => Math.round(Number(m[i]) * a + photo * (1 - a)).toString(16).padStart(2, '0')).join('');
+      expect(contrast(map.charcoal, hex)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
   for (const [mode, map] of [['light', LIGHT], ['dark', DARK]] as const) {
     it.each(pairs)(`${mode}: %s on %s meets AA (4.5:1) — %s`, (fg, bg) => {
       expect(contrast((map as Record<string, string>)[fg], (map as Record<string, string>)[bg])).toBeGreaterThanOrEqual(4.5);

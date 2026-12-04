@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScreenSkeleton } from './ScreenSkeleton';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AnimatedPressable as Pressable } from './motion/AnimatedPressable';
 import { Text } from './ScaledText';
 import Animated, { Easing, FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -39,12 +39,20 @@ const STAGES = ['young', 'adult', 'senior'] as const;
 
 type Props = { petId: string; showBack?: boolean };
 
+const STAGE_EXPLAIN: Record<string, string> = {
+  young: 'New pet: house training, first vaccines and settling in.',
+  adult: 'Adult: steady routines, regular check-ups and enrichment.',
+  senior: 'Senior: gentler routines, comfort and wellness check-ins.',
+  farewell: 'Farewell: quiet, comfort-first care with no routines or reminders.',
+};
+
 /** Pet profile body, used by the Pets tab (first pet) and /pets/[id]. */
 export function PetProfileView({ petId, showBack = true }: Props) {
   const reduce = useReduceMotion();
   const profile = useApi<PetProfile | null>(() => api.getPetProfile(petId), [petId]);
   const [tab, setTab] = useState<'timeline' | 'about'>('timeline');
-  const [stageInfo, setStageInfo] = useState(false);
+  const [stageInfo, setStageInfo] = useState<string | null>(null);
+  const { width: winW } = useWindowDimensions();
   const live = useTimeline();
   const { pets: farewellPets } = farewellStore.use();
   const zoom = useSharedValue(reduce ? 1 : 1.12);
@@ -108,17 +116,17 @@ export function PetProfileView({ petId, showBack = true }: Props) {
         </View>
 
         <View style={styles.sheet}>
-          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ gap: 4, flex: 1 }}>
+          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ flexDirection: winW < 400 ? 'column' : 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+            <View style={{ gap: 4, flex: winW < 400 ? undefined : 1 }}>
               <Text accessibilityRole="header" style={[type.h1, { fontSize: 28 }]}>{pet.name}</Text>
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3 }}>{profile.subtitle}</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text3 }}>{profile.subtitle.replace(/(\d) (lbs|months?|years?|weeks?)/g, (_m, n: string, u: string) => `${n}\u00A0${u}`)}</Text>
             </View>
             <Animated.View entering={ZoomIn.duration(500).delay(300)}><Badge label={`${STAGE_LABEL[pet.stage]} stage`} tone="gold" /></Animated.View>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(80)} style={styles.journey}>
             <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal }}>{pet.name}’s life journey</Text>
-            <View style={{ height: 54 }}>
+            <View style={{ height: 68 }}>
               <View style={{ position: 'absolute', left: 14, right: 14, top: 13, height: 3, borderRadius: 3, backgroundColor: colors.border }} />
               <View style={{ position: 'absolute', left: 14, top: 13, width: progress as `${number}%`, height: 3, borderRadius: 3, backgroundColor: colors.coralFill }} />
               <View style={{ ...StyleSheet.absoluteFill, flexDirection: 'row' }}>
@@ -137,18 +145,23 @@ export function PetProfileView({ petId, showBack = true }: Props) {
                               : { backgroundColor: colors.card, borderWidth: 3, borderColor: colors.borderStrong },
                         ]}
                       />
-                      <Text style={{ fontFamily: current ? fonts.bodyXBold : fonts.bodySemi, fontSize: 13, color: current ? colors.charcoal : colors.text3 }}>
-                        {s === 'farewell' ? 'Farewell' : STAGE_LABEL[s]}
-                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`About ${s === 'farewell' ? 'Farewell' : STAGE_LABEL[s]} stage`}
+                        accessibilityState={{ expanded: stageInfo === s }}
+                        onPress={() => setStageInfo(stageInfo === s ? null : s)}
+                        style={{ minHeight: 44, minWidth: 44, justifyContent: 'flex-start', alignItems: i === 0 ? 'flex-start' : i === arr.length - 1 ? 'flex-end' : 'center' }}
+                      >
+                        <Text style={{ fontFamily: current ? fonts.bodyXBold : fonts.bodySemi, fontSize: 13, color: current ? colors.charcoal : colors.text3, textDecorationLine: 'underline' }}>
+                          {s === 'farewell' ? 'Farewell' : STAGE_LABEL[s]}
+                        </Text>
+                      </Pressable>
                     </View>
                   );
                 })}
               </View>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={stageInfo ? 'Hide the stage note' : 'Show the stage note'} accessibilityState={{ expanded: stageInfo }} onPress={() => setStageInfo(!stageInfo)} style={{ alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.headingBold, fontSize: 16, color: colors.charcoal }}>{stageInfo ? '×' : 'i'}</Text>
-            </Pressable>
-            {stageInfo ? <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.text2 }}>{profile.stageNote}</Text> : null}
+            {stageInfo ? <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19.5, color: colors.text2 }}>{stageInfo === pet.stage && !quiet ? profile.stageNote : STAGE_EXPLAIN[stageInfo]}</Text> : <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.text3 }}>Tap a stage to learn more</Text>}
           </Animated.View>
 
           {quiet ? null : (

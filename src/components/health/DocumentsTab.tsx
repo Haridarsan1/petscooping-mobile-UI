@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { BottomSheet } from '../BottomSheet';
@@ -48,6 +48,8 @@ export function DocumentsTab({ petId, petName }: { petId: string; petName: strin
   const docs = docsOf(petId);
   const [add, setAdd] = useState<null | 'menu' | 'scan' | 'form'>(null);
   const [scanning, setScanning] = useState(false);
+  const scanTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (scanTimer.current) clearTimeout(scanTimer.current); }, []);
   const [form, setForm] = useState<{ type: DocType; title: string; expiresOn: string }>({ type: 'other', title: '', expiresOn: '' });
   const [share, setShare] = useState<PetDoc | null>(null);
   const [view, setView] = useState<PetDoc | null>(null);
@@ -56,7 +58,7 @@ export function DocumentsTab({ petId, petName }: { petId: string; petName: strin
 
   const startScan = () => {
     setAdd('scan'); setScanning(true);
-    setTimeout(() => { setScanning(false); setForm({ type: 'vaccine', title: `Rabies certificate (scanned)`, expiresOn: '2027-11-30' }); setAdd('form'); }, 1700);
+    scanTimer.current = setTimeout(() => { setScanning(false); setForm({ type: 'vaccine', title: `Rabies certificate (scanned)`, expiresOn: '2027-11-30' }); setAdd('form'); }, 1700);
   };
   const choose = async () => {
     const name = await pickFile();
@@ -101,7 +103,7 @@ export function DocumentsTab({ petId, petName }: { petId: string; petName: strin
         <Button label="Scan a certificate" variant="outline" height={52} fontSize={16} onPress={startScan} />
         <Button label="Cancel" variant="ghost" height={44} fontSize={15} onPress={() => setAdd(null)} />
       </BottomSheet>
-      <BottomSheet visible={add === 'scan'} onClose={() => { setScanning(false); setAdd(null); }} title="Scanning…">
+      <BottomSheet visible={add === 'scan'} onClose={() => { if (scanTimer.current) clearTimeout(scanTimer.current); setScanning(false); setAdd(null); }} title="Scanning…">
         <View accessibilityLabel="Scanning a certificate (demo)" style={{ height: 180, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text3 }}>Demo scan, no camera used</Text>
           <ScanLine active={scanning} />

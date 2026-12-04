@@ -5,6 +5,7 @@ import { AnimatedPressable as Pressable } from '../../src/components/motion/Anim
 import { Avatar, RoleBadge } from '../../src/components/Avatar';
 import { Button } from '../../src/components/Button';
 import { ChevronRight } from '../../src/components/Icons';
+import { PerksList } from '../../src/components/partners/PerksList';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { Text } from '../../src/components/ScaledText';
 import { withAccountKey } from '../../src/components/withAccountKey';
@@ -39,12 +40,16 @@ function Account() {
   if (!me || !household) return <ScreenSkeleton variant="profile" />;
 
   const rows: Row[] = [
-    { id: 'plan', label: 'Plan and billing', sub: `$${quote.total}/${t('month')} · ${t('demo')}`, href: '/profile?s=plan' },
+    { id: 'billing', label: 'Billing', href: '/profile?s=plan' },
     { id: 'household', label: 'Household', href: '/profile?s=household' },
     { id: 'profile', label: 'Profile', href: '/profile?s=profile' },
     { id: 'settings', label: 'Settings', href: '/profile?s=settings' },
     { id: 'notifications', label: 'Notification settings', href: '/profile?s=notifications' },
-    { id: 'help', label: 'Help', sub: unread > 0 ? `${unread} ${unread === 1 ? t('unread message') : t('unread messages')}` : undefined, href: '/profile?s=help' },
+    { id: 'help', label: 'Help', href: '/profile?s=help' },
+  ];
+  const top2: Row[] = [
+    { id: 'messages', label: 'Messages', sub: unread > 0 ? `${unread} ${unread === 1 ? t('unread message') : t('unread messages')}` : t('Chat with your care team'), href: '/chat' },
+    { id: 'plan', label: 'Your plan', sub: `$${quote.total}/${t('month')} · ${t('demo')}`, href: '/plan' },
   ];
 
   return (
@@ -58,6 +63,19 @@ function Account() {
             <Text style={s.name}>{me.name}</Text>
             <RoleBadge account={me} />
           </View>
+        </View>
+
+        <View style={s.list}>
+          {top2.map((r, i) => (
+            <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={`${t(r.label)}${r.sub ? `. ${r.sub}` : ''}`} onPress={() => go(r.href)} style={[s.row, i < top2.length - 1 ? s.rule : null]}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.rowTitle}>{t(r.label)}</Text>
+                {r.sub ? <Text style={s.sub} numberOfLines={1}>{r.sub}</Text> : null}
+              </View>
+              {r.id === 'messages' && unread > 0 ? <View accessible accessibilityLabel={`${unread} unread`} style={s.count}><Text style={s.countTxt}>{unread > 9 ? '9+' : unread}</Text></View> : null}
+              <ChevronRight size={18} color={colors.text3} />
+            </Pressable>
+          ))}
         </View>
 
         <View style={{ gap: 8 }}>
@@ -74,6 +92,8 @@ function Account() {
           ))}
           <Button label={t('Add pet')} variant="outline" height={48} fontSize={15} onPress={() => (canAdd ? go('/pets/new') : openAskOwner('add a pet'))} />
         </View>
+
+        <PerksList household={hh} who={me.name} />
 
         <View style={s.list}>
           {rows.map((r, i) => (
@@ -107,5 +127,7 @@ const s = StyleSheet.create({
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   rule: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowTitle: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
+  count: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
+  countTxt: { fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill },
   muted: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3, textAlign: 'center' },
 });

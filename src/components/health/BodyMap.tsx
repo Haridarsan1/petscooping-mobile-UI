@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   photo: { width: SIZE, height: SIZE, borderRadius: 40, overflow: 'hidden', backgroundColor: colors.surface },
   spot: { position: 'absolute', width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   spotFace: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
-  spotLabel: { position: 'absolute', top: 42, minWidth: 56, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.onFill, backgroundColor: colors.overlay, borderRadius: 8, paddingHorizontal: 4, overflow: 'hidden' },
+  spotLabel: { position: 'absolute', top: 42, minWidth: 56, textAlign: 'center', fontFamily: fonts.bodyXBold, fontSize: 12, color: colors.charcoal, backgroundColor: colors.overlay, borderRadius: 8, paddingHorizontal: 4, overflow: 'hidden' },
   dot: { position: 'absolute', right: 2, top: 2, width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
   bigDot: { width: 22, height: 22, borderRadius: 11 },
   stamp: { width: 60, height: 60, borderRadius: 30, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },

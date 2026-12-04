@@ -13,6 +13,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { ReferralField } from '../src/components/partners/ReferralField';
+import { claimPending } from '../src/data/partners';
 import { Pip } from '../src/components/pip/Pip';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
@@ -83,6 +85,7 @@ export default function SignIn() {
 
   const land = (a: Account) => {
     signIn(a.id);
+    if (a.app === 'customer') claimPending(a.householdId);
     replace(a.home);
   };
   // After the Face ID animation, land on the chosen role's home.
@@ -220,6 +223,8 @@ export default function SignIn() {
           </View>
           {tried && pw.length < 8 ? <Text style={styles.err} accessibilityLiveRegion="polite">Use at least 8 characters.</Text> : null}
         </Animated.View>
+
+        {mode === 'create' ? <ReferralField /> : null}
 
         <Button label={mode === 'create' ? t('Create account') : t('Sign in')} height={54} onPress={submit} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

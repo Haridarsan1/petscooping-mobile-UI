@@ -47,7 +47,7 @@ describe('can(): every role', () => {
   });
   it('staff are roles or IDs, never invented names', () => {
     const staff = ACCOUNTS.filter((a) => a.app !== 'customer').map((a) => a.name);
-    expect(staff).toEqual(['Pro A-07', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin', 'Owner', 'Finance']);
+    expect(staff).toEqual(['Pro A-07', 'Pro N-01', 'Trainer T-01', 'Independent vet V-03', 'Care Coordinator', 'Operations admin', 'Owner', 'Finance', 'Partner store']);
     expect(JSON.stringify(ACCOUNTS).toLowerCase()).not.toContain('partner vet');
   });
 });

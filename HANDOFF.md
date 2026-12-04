@@ -169,3 +169,9 @@ All demo data. Microchip, license, lot and policy numbers are obviously fake (`D
 - **Quick logging**: due meals and medicines show "Fed ✓" / "Given ✓" in Updates and the lock-screen mock (`src/data/quickLog.ts`); entries read "Logged from notification".
 - **Demo handle**: the "⋯" handle shows on phone-sized screens only in presenter mode (`?presenter=1` on web, see `src/data/presenterMode.ts`) and sits in the bottom safe area.
 - **Demo clock**: the day is the real date; only the time of day is demo time. Known limit: the pricing module's plan-calendar weekday defaults (yard Monday, litter Thursday, groom Saturday) are fixed, so they can differ from the shifted schedule's weekdays.
+
+## Partners (Phase 4)
+- `src/data/partners.ts`: made-up Austin partners (pet shops, shelters, apartment managers, realtors), codes, QR (`qrMatrix.ts`, pre-generated), referrals per household, `statsFor` (signups, paying, 2nd-month retention, rewards owed, always "pending"), `perksFor`. The reward rule and amount come from `MONEY_CONFIG` in `money.ts`.
+- Welcome and sign-up have a "Have a code? / Scan store QR" field (`ReferralField`); a valid code shows "First visit free · demo" and `claimPending` stores the partner on the household at sign-in.
+- Perks strip on Home, Perks list in Account, each with a member store card. Admin → Partners (`partners.view`: Owner and Finance). Partner store login (`partner-store`, `/partner`) is read-only.
+- Pitch path: `PITCH_PATH` in `presenterNotes.ts` (also in the README).
