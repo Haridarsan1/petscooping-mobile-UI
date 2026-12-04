@@ -135,7 +135,7 @@ function Pets() {
                     ))}
                   </View>
                 ) : null}
-                <View style={{ marginHorizontal: 20 }}><Button label="Open the learning path" variant="outline" height={48} fontSize={15} onPress={() => go('/care?full=1')} /></View>
+                <View style={{ marginHorizontal: 20 }}><Button label="Open the learning path" variant="outline" height={48} fontSize={15} onPress={() => go(`/pets/${pet.id}/lessons`)} /></View>
               </>
             )}
           </>

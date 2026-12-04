@@ -25,7 +25,7 @@ export function useTodayPath(pet: Pick<Pet, 'id' | 'species'> | undefined): { no
     routine: routineOf(pet.id, log),
     items,
     lessonDone: Object.keys(log.lessons).length > 0,
-    lessonHref: '/care?full=1',
+    lessonHref: `/pets/${pet.id}/lessons`,
     visit: today ? { id: today.customerVisitId ?? today.id, done: today.status === 'done' } : null,
     homework: hw ? { slug: hw.slug, done: lessonFinished(hw.slug) } : null,
   });

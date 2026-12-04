@@ -33,6 +33,7 @@ export const PRESENTER_NOTES: Record<string, PresenterNote> = {
   '/plan': { screen: 'Your plan', bullets: ['Counters, per-service options and a rolling total.', `Default demo plan is $${DEFAULT_PLAN_TOTAL} a month.`, 'Example month calendar shows visit days.'] },
   '/plan/manage': { screen: 'Manage plan', bullets: ['Skip visits, pause, vacation calendar.', 'Cancel flow offers a pause first.'] },
   '/checkout': { screen: 'Checkout', bullets: ['Address, access notes, first visit and window.', 'Ends in “payment pending”, never “success”.'] },
+  '/pets/[id]/lessons': { screen: 'Learning path', bullets: ['The full winding learning path for this pet, opened from Pets → Training.', 'Back returns to Pets.'] },
   '/care': { screen: 'Care hub', bullets: ['The pet’s routine for today, then a winding learning path with big lesson nodes.', 'Only real milestones get a celebration: a first visit report, a finished lesson, a new stamp.'], tryThis: 'Log a meal, then finish a lesson and watch the stamp.' },
   '/care/lesson/[slug]': { screen: 'Lesson', bullets: ['Four animated steps with Pip’s tips, a quick check and hold-to-log practice.', 'Right answers get a green “Spot on!”, others a gold “Almost!” banner. Finishing plays a celebration.'] },
   '/care/body-language': { screen: 'Body language', bullets: ['Photo hotspots and a swipe quiz.'] },
