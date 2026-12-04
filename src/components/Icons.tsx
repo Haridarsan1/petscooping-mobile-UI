@@ -46,6 +46,19 @@ export const BellIcon = ({ size = 19, color = colors.charcoal }: P) => (
     <Path d="M10 20a2 2 0 0 0 4 0" />
   </Svg>
 );
+/** Sun (shown in dark mode, tap for light) or moon (shown in light mode, tap for dark). */
+export const ThemeIcon = ({ dark, size = 19, color = colors.charcoal }: P & { dark: boolean }) => (
+  <Svg {...base(size)} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    {dark ? (
+      <>
+        <Circle cx={12} cy={12} r={4} />
+        <Path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+      </>
+    ) : (
+      <Path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />
+    )}
+  </Svg>
+);
 export const PinIcon = ({ size = 26, color = colors.coral }: P) => (
   <Svg {...base(size)} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     <Path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />

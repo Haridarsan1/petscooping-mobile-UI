@@ -1,8 +1,8 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Appearance, Platform, StyleSheet, View } from 'react-native';
 import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
 import { Text } from '../../src/components/ScaledText';
-import { BellIcon, ChevronRight, InboxIcon } from '../../src/components/Icons';
+import { BellIcon, ChevronRight, InboxIcon, ThemeIcon } from '../../src/components/Icons';
 import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
 import { useCurrentPet } from '../../src/components/PetSwitcher';
 import { LatestReport, NoReportYet, latestDone } from '../../src/components/home/LatestReport';
@@ -25,6 +25,7 @@ import { useNotifsFor } from '../../src/data/moments';
 import { recordsStore } from '../../src/data/petRecords';
 import { scheduleStore } from '../../src/data/schedule';
 import { useAccount, useHouseholdId } from '../../src/data/session';
+import { updateSettings, useSettings } from '../../src/data/settings';
 import { pushToast } from '../../src/data/ui';
 import { go, useTopPad } from '../../src/nav';
 import { chunky, colors, fonts, radius } from '../../src/theme';
@@ -41,6 +42,12 @@ function Home() {
   const clock = useClock();
   const hh = useHouseholdId();
   const me = useAccount();
+  const { theme } = useSettings();
+  const isDark = theme === 'dark' || (theme === 'system' && Appearance.getColorScheme() === 'dark');
+  const toggleTheme = () => {
+    updateSettings({ theme: isDark ? 'light' : 'dark' });
+    if (Platform.OS !== 'web') pushToast(t('Applies the next time you open the app.'));
+  };
   const { pet, pets, setPetId, household } = useCurrentPet();
   const { unread: chatUnread } = useChat();
   const { read: notifRead, gone: notifGone } = notifStore.use();
@@ -65,6 +72,9 @@ function Home() {
           <View style={s.icons}>
             <RoundBtn label={unreadChat > 0 ? `${t('Inbox')}, ${unreadChat} ${t('unread messages')}` : t('Inbox')} dot={unreadChat > 0} onPress={() => go('/chat')}>
               <InboxIcon size={20} />
+            </RoundBtn>
+            <RoundBtn label={isDark ? t('Switch to light theme') : t('Switch to dark theme')} onPress={toggleTheme}>
+              <ThemeIcon dark={isDark} />
             </RoundBtn>
             <RoundBtn label={hasUnread ? t('Notifications, new updates') : t('Notifications')} dot={hasUnread} onPress={() => go('/notifications')}>
               <BellIcon />

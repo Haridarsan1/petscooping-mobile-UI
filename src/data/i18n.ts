@@ -129,6 +129,8 @@ export const ES: Record<string, string> = {
   'On': 'Sí',
   'Off': 'No',
   'Appearance': 'Apariencia',
+  'Switch to dark theme': 'Cambiar al tema oscuro',
+  'Switch to light theme': 'Cambiar al tema claro',
   'Light': 'Claro',
   'Dark': 'Oscuro',
   'System': 'Sistema',
