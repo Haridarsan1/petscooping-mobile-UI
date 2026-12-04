@@ -74,7 +74,7 @@ function Passport() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>Stamps · {earned} of {stamps.length}</Text>
         </View>
-        {mode === 'empty' ? <EmptyState title="No stamps yet" body="Your first one is a lesson or a play ring away." action="Open Care" onAction={() => go('/care')} /> : null}
+        {mode === 'empty' ? <EmptyState title="No stamps yet" body="Your first one is a lesson or a play ring away." action="Open Pets" onAction={() => go('/pets')} /> : null}
         <View style={[styles.grid, chunky, mode === 'empty' ? { display: 'none' } : null]}>
           {stamps.map((s, i) => (
             <StampCell

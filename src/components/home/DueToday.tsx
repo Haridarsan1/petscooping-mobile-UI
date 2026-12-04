@@ -52,7 +52,7 @@ export function DueToday({ petId, petName, items, hasRoutine }: { petId: string;
           <ChevronRight size={18} color={colors.text3} />
         </Pressable>
       ))}
-      {items.length > 0 ? <Button label={t('See all')} variant="light" height={44} fontSize={15} onPress={() => go('/care')} /> : null}
+      {items.length > 0 ? <Button label={t('See all')} variant="light" height={44} fontSize={15} onPress={() => go(`/care/history?pet=${petId}`)} /> : null}
     </View>
   );
 }

@@ -1,63 +1,55 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import { Redirect, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ChevronRight } from '../../src/components/Icons';
-import { PetSwitcher, useCurrentPet } from '../../src/components/PetSwitcher';
-import { withAccountKey } from '../../src/components/withAccountKey';
-import { BottomSheet } from '../../src/components/BottomSheet';
-import { Button } from '../../src/components/Button';
-import { Chip } from '../../src/components/Chip';
-import { EmptyState } from '../../src/components/EmptyState';
-import { ScreenSkeleton } from '../../src/components/ScreenSkeleton';
-import { Text } from '../../src/components/ScaledText';
-import { SlidingSegmentedControl } from '../../src/components/motion/SlidingSegmentedControl';
-import { AnimatedPressable as Pressable } from '../../src/components/motion/AnimatedPressable';
-import { DocumentsTab } from '../../src/components/health/DocumentsTab';
-import { Card, Note, Row, Strong, Sub , DemoQr } from '../../src/components/health/kit';
-import { MedsTab } from '../../src/components/health/MedsTab';
-import { MonitoringTab } from '../../src/components/health/MonitoringTab';
-import { OverviewTab } from '../../src/components/health/OverviewTab';
-import { EmergencyCardSheet, PetIdCard } from '../../src/components/health/PetIdCard';
-import { VaccinesTab } from '../../src/components/health/VaccinesTab';
-import { HEALTH_TABS, HealthTab, isHealthTab } from '../../src/components/health/useHealthPet';
-import { useScreenState } from '../../src/data/demoState';
-import { useT } from '../../src/data/i18n';
-import { searchRecords, useRecords } from '../../src/data/petRecords';
-import { useCan, useHouseholdId } from '../../src/data/session';
-import { openEmergency } from '../../src/data/ui';
-import { go, useTopPad } from '../../src/nav';
-import { colors, fonts, type } from '../../src/theme';
-import { useReduceMotion } from '../../src/theme/useReduceMotion';
+import { ChevronRight } from '../Icons';
+import { PetSwitcher, useCurrentPet } from '../PetSwitcher';
+import { BottomSheet } from '../BottomSheet';
+import { BackButton } from '../BackButton';
+import { Button } from '../Button';
+import { Chip } from '../Chip';
+import { EmptyState } from '../EmptyState';
+import { ScreenSkeleton } from '../ScreenSkeleton';
+import { Text } from '../ScaledText';
+import { SlidingSegmentedControl } from '../motion/SlidingSegmentedControl';
+import { AnimatedPressable as Pressable } from '../motion/AnimatedPressable';
+import { DocumentsTab } from './DocumentsTab';
+import { Card, Note, Row, Strong, Sub , DemoQr } from './kit';
+import { MedsTab } from './MedsTab';
+import { MonitoringTab } from './MonitoringTab';
+import { OverviewTab } from './OverviewTab';
+import { EmergencyCardSheet, PetIdCard } from './PetIdCard';
+import { VaccinesTab } from './VaccinesTab';
+import { HEALTH_TABS, HealthTab, isHealthTab } from './useHealthPet';
+import { useScreenState } from '../../data/demoState';
+import { useT } from '../../data/i18n';
+import { searchRecords, useRecords } from '../../data/petRecords';
+import { useCan, useHouseholdId } from '../../data/session';
+import { openEmergency } from '../../data/ui';
+import { healthHref } from '../../data/healthLinks';
+import { go, replace, useTopPad } from '../../nav';
+import { colors, fonts, type } from '../../theme';
+import { useReduceMotion } from '../../theme/useReduceMotion';
 
 /**
  * Health hub: Overview, Vaccines, Meds, Monitoring and Documents for each pet. Due dates and healthy ranges are
  * only what a vet entered. Nothing here is medical advice.
  */
-const KeyedHealth = withAccountKey(HealthHub);
-/** A bare /health goes to Pets (Records). Links that name a tab or a pet open the full records hub. */
-export default function HealthRoute() {
-  const { tab, pet } = useLocalSearchParams<{ tab?: string; pet?: string }>();
-  return tab || pet ? <KeyedHealth /> : <Redirect href="/pets" />;
-}
-
-function HealthHub() {
+/** The health hub for one pet. It lives at /pets/[id]/records, with ?tab= naming the section; Back returns to Pets. */
+export function HealthHubScreen({ petId: urlPetId, tab: urlTab }: { petId: string; tab?: string }) {
   const top = useTopPad();
   const reduce = useReduceMotion();
   const hh = useHouseholdId();
   const tr = useT();
-  const params = useLocalSearchParams<{ tab?: string; pet?: string }>();
-  const { pet: curPet, pets: allPets, setPetId: setCurPet, household } = useCurrentPet();
+  const { pets: allPets, setPetId: setCurPet, household } = useCurrentPet();
+  const curPet = allPets.find((p) => p.id === urlPetId);
   const mode = useScreenState();
   const winW = useWindowDimensions().width;
   const narrow = winW < 360;
   const canLog = useCan('health.view');
   useRecords();
-  const petIds = allPets.map((p) => p.id);
-  const petId = curPet?.id ?? '';
-  const setPetId = setCurPet;
-  const [tab, setTab] = useState<HealthTab>(isHealthTab(params.tab) ? params.tab : 'overview');
+  const petId = urlPetId;
+    const [tab, setTab] = useState<HealthTab>(isHealthTab(urlTab) ? urlTab : 'overview');
   const [q, setQ] = useState('');
   const tabScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [tabBox, setTabBox] = useState({ view: 0, content: 0, x: 0 });
@@ -65,12 +57,11 @@ function HealthHub() {
   const [proof, setProof] = useState(false);
   const [idSheet, setIdSheet] = useState(false);
   const [emg, setEmg] = useState(false);
-  // follow the ?tab= and ?pet= links (Needs attention, search, scenarios) when they change while the screen is open
-  const [seen, setSeen] = useState({ tab: params.tab, pet: params.pet });
-  if (seen.tab !== params.tab || seen.pet !== params.pet) {
-    setSeen({ tab: params.tab, pet: params.pet });
-    if (isHealthTab(params.tab)) setTab(params.tab);
-    if (params.pet && petIds.includes(String(params.pet))) setPetId(String(params.pet));
+  // follow the ?tab= link when it changes while the screen is open (Needs attention, search, scenarios)
+  const [seenTab, setSeenTab] = useState(urlTab);
+  if (seenTab !== urlTab) {
+    setSeenTab(urlTab);
+    if (isHealthTab(urlTab)) setTab(urlTab);
   }
 
   if (!household || !curPet || mode === 'loading') return <ScreenSkeleton variant="health" />;
@@ -82,8 +73,9 @@ function HealthHub() {
     <View style={s.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 48, gap: 14 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Row>
-          <Text accessibilityRole="header" style={[type.h1, { flex: 1 }]}>{tr('Health')}</Text>
-          <PetSwitcher pets={allPets} current={pet} onPick={(id) => { setPetId(id); setQ(''); }} />
+          <BackButton label="Back to Pets" fallback="/pets" />
+          <Text accessibilityRole="header" style={[type.h1, { flex: 1, fontSize: 24 }]}>{tr('Health')}</Text>
+          <PetSwitcher pets={allPets} current={pet} onPick={(id) => { setCurPet(id); setQ(''); replace(healthHref(id, tab)); }} />
         </Row>
         <Row>
           <Chip label={tr('Emergency help')} onPress={openEmergency} />

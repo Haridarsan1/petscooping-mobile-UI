@@ -5,6 +5,7 @@ import { farewellStore } from './appState';
 import { recordsStore } from './petRecords';
 import { sameDate, scheduleStore, TODAY } from './schedule';
 import { buildPath, PathNode } from './todayPath';
+import { lessonsHref } from './healthLinks';
 import type { Item } from './careCore';
 import type { Pet } from './types';
 
@@ -25,7 +26,7 @@ export function useTodayPath(pet: Pick<Pet, 'id' | 'species'> | undefined): { no
     routine: routineOf(pet.id, log),
     items,
     lessonDone: Object.keys(log.lessons).length > 0,
-    lessonHref: `/pets/${pet.id}/lessons`,
+    lessonHref: lessonsHref(pet.id),
     visit: today ? { id: today.customerVisitId ?? today.id, done: today.status === 'done' } : null,
     homework: hw ? { slug: hw.slug, done: lessonFinished(hw.slug) } : null,
   });

@@ -1,3 +1,4 @@
+import { healthHref } from './healthLinks';
 import { TODAY_ISO, addIsoDays, dm, dowOfIso, labelOfIso, shiftText } from './today';
 import type {
   AddressSuggestion,
@@ -96,13 +97,13 @@ export const DEMO_CARDS: Record<string, TodayCard[]> = {
   bella: [
     { id: 'b1', tag: 'Live now', meta: 'Yard care', title: 'Your Care Pro is 8 min away', body: 'Follow along on the map and get a photo report when it’s done.', cta: 'Track visit', href: '/visits/v_001', theme: 'dark' },
     { id: 'b2', tag: 'Lesson · 3 min', meta: '3 of 8', title: 'Teach “Sit” today', body: 'Animated steps, a quick check, then practice together.', cta: 'Start lesson', href: '/care/lesson/sit', theme: 'sage' },
-    { id: 'b3', tag: 'Reminder', meta: shiftText('Sun, Nov 29'), title: 'Heartworm reminder', body: 'From your vet’s schedule. Log it when given.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'b3', tag: 'Reminder', meta: shiftText('Sun, Nov 29'), title: 'Heartworm reminder', body: 'From your vet’s schedule. Log it when given.', cta: 'Open wallet', href: healthHref('bella', 'meds'), theme: 'gold' },
     { id: 'b4', tag: 'Did you know', meta: 'Puppy tip', title: 'Short sessions win', body: 'Two-minute training bursts keep puppies keen and learning faster.', cta: 'More tips', href: '/care/lesson/sit', theme: 'pink' },
   ],
   milo: [
     { id: 'm1', tag: 'Scheduled', meta: shiftText('Thu, Dec 3'), title: 'Litter care visit', body: 'Weekly scoop, refill and box wash. We’ll text you when we’re on the way.', cta: 'View visit', href: '/visits/v_002', theme: 'dark' },
     { id: 'm2', tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Reading tail signals', body: 'Swipe through real cat poses and learn what Milo is telling you.', cta: 'Start lesson', href: '/care/body-language', theme: 'sage' },
-    { id: 'm3', tag: 'Reminder', meta: shiftText('Tue, Dec 1'), title: 'Flea & tick reminder', body: 'From your vet’s schedule. Log it when given.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+    { id: 'm3', tag: 'Reminder', meta: shiftText('Tue, Dec 1'), title: 'Flea & tick reminder', body: 'From your vet’s schedule. Log it when given.', cta: 'Open wallet', href: healthHref('milo', 'meds'), theme: 'gold' },
   ],
 };
 
@@ -171,7 +172,7 @@ DEMO_RINGS.pepper = { learn: 0.4, care: 0.9, play: 0.2 };
 
 DEMO_CARDS.pepper = [
   { id: 'p0', tag: 'Weekly check-in', meta: '1 minute', title: 'How is Pepper this week?', body: 'Four gentle questions about moving, eating, resting and comfort. Your care team sees your answers.', cta: 'Start check-in', href: '/wellness', theme: 'sage' },
-  { id: 'p1', tag: 'Reminder', meta: shiftText('Tue, Dec 8'), title: 'Wellness check-in coming up', body: 'A home visit with an independent licensed veterinarian. Note anything new about appetite, sleep or stiffness.', cta: 'Open wallet', href: '/health', theme: 'gold' },
+  { id: 'p1', tag: 'Reminder', meta: shiftText('Tue, Dec 8'), title: 'Wellness check-in coming up', body: 'A home visit with an independent licensed veterinarian. Note anything new about appetite, sleep or stiffness.', cta: 'Open wallet', href: healthHref('pepper'), theme: 'gold' },
   { id: 'p2', tag: 'Lesson · 4 min', meta: '2 of 5', title: 'Gentle play for older legs', body: 'Short, low-impact play that keeps Pepper moving and comfortable.', cta: 'Start lesson', href: '/care/lesson/gentle-play', theme: 'sage' },
   { id: 'p3', tag: 'Grooming', meta: shiftText('Sat, Dec 5'), title: 'Gentler grooming for Pepper', body: 'Shorter sessions, warm towels and no dryer, so grooming stays calm.', cta: 'See grooming', href: '/services/groom', theme: 'pink' },
   { id: 'p4', tag: 'Did you know', meta: 'Senior tip', title: 'Warm beds help stiff joints', body: 'A thick, warm bed away from drafts makes mornings easier for older dogs.', cta: 'More tips', href: '/care/lesson/gentle-play', theme: 'dark' },

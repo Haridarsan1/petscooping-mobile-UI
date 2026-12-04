@@ -4,7 +4,7 @@ import path from 'path';
 import { ES, translate } from './data/i18n';
 
 const root = path.resolve(__dirname, '..');
-const FILES = ['app/(tabs)/index.tsx', 'app/services/index.tsx', 'app/(tabs)/account.tsx', 'app/(tabs)/visits.tsx', 'app/(tabs)/care.tsx', 'src/components/PetSwitcher.tsx', 'src/components/home/NextVisitCard.tsx', 'src/components/home/DueToday.tsx', 'src/components/home/QuickLog.tsx', 'src/components/home/FirstWeek.tsx', 'app/profile.tsx', 'app/sign-in.tsx', 'src/components/ServiceCard.tsx', 'src/components/AccountSwitcher.tsx', 'src/components/SignOutSheet.tsx', 'src/components/SwitchTransition.tsx'];
+const FILES = ['app/(tabs)/index.tsx', 'app/services/index.tsx', 'app/(tabs)/account.tsx', 'app/(tabs)/visits.tsx', 'src/components/care/LearningPathScreen.tsx', 'src/components/PetSwitcher.tsx', 'src/components/home/NextVisitCard.tsx', 'src/components/home/DueToday.tsx', 'src/components/home/QuickLog.tsx', 'src/components/home/FirstWeek.tsx', 'app/profile.tsx', 'app/sign-in.tsx', 'src/components/ServiceCard.tsx', 'src/components/AccountSwitcher.tsx', 'src/components/SignOutSheet.tsx', 'src/components/SwitchTransition.tsx'];
 
 describe('i18n', () => {
   it('falls back to English when there is no Spanish entry and fills placeholders', () => {

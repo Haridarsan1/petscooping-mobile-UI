@@ -27,6 +27,7 @@ import { healthSummary, useRecords, vaccinesOf } from '../../src/data/petRecords
 import { customerVisits } from '../../src/data/schedule';
 import { useCan, useHouseholdId } from '../../src/data/session';
 import { programProgress, usePrograms } from '../../src/data/programs';
+import { healthHref, lessonsHref } from '../../src/data/healthLinks';
 import { go, useTopPad } from '../../src/nav';
 import { colors, fonts, radius, type, cardEdge } from '../../src/theme';
 import { accentHue } from '../../src/theme/serviceColors';
@@ -61,7 +62,7 @@ function Pets() {
   const newOwner = !quiet && customerVisits(hh).past.length === 0 && !setUp;
   const steps: FirstStep[] = [
     { id: 'routine', label: 'Set up the routine', done: setUp, href: `/pets/${pet.id}/routine` },
-    { id: 'records', label: 'Add vet records', done: vaccinesOf(pet.id).length > 0, href: `/health?tab=documents&pet=${pet.id}` },
+    { id: 'records', label: 'Add vet records', done: vaccinesOf(pet.id).length > 0, href: healthHref(pet.id, 'documents') },
     { id: 'lesson', label: 'Try a lesson', done: Object.keys(log.lessons).length > 0, href: lesson.href },
   ];
   const sum = healthSummary(pet.id);
@@ -135,7 +136,7 @@ function Pets() {
                     ))}
                   </View>
                 ) : null}
-                <View style={{ marginHorizontal: 20 }}><Button label="Open the learning path" variant="outline" height={48} fontSize={15} onPress={() => go(`/pets/${pet.id}/lessons`)} /></View>
+                <View style={{ marginHorizontal: 20 }}><Button label="Open the learning path" variant="outline" height={48} fontSize={15} onPress={() => go(lessonsHref(pet.id))} /></View>
               </>
             )}
           </>
@@ -150,7 +151,7 @@ function Pets() {
               <Text style={s.src}>{t('Dates come from what your vet entered. Not medical advice.')}</Text>
             </View>
             <View style={{ marginHorizontal: 20, gap: 8 }}>
-              <Button label="Open health records" variant="dark" height={48} fontSize={15} onPress={() => go(`/health?pet=${pet.id}`)} />
+              <Button label="Open health records" variant="dark" height={48} fontSize={15} onPress={() => go(healthHref(pet.id))} />
               <Button label="Pet ID and passport" variant="outline" height={48} fontSize={15} onPress={() => go(`/passport?pet=${pet.id}`)} />
             </View>
           </>

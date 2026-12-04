@@ -21,12 +21,12 @@ describe('the full learning path is its own route, /pets/[id]/lessons', () => {
     expect(screen).toMatch(/<BackButton label="Back to Pets" fallback="\/pets"/);
   });
   it('Pets and Home point at the route, never at /care?full=1 or a hidden tab', () => {
-    expect(read('app/(tabs)/pets.tsx')).toContain('/pets/${pet.id}/lessons');
-    expect(read('src/data/useTodayPath.ts')).toContain('/pets/${pet.id}/lessons');
-    for (const f of ['app/(tabs)/pets.tsx', 'src/data/useTodayPath.ts', 'app/(tabs)/care.tsx', 'src/components/care/LearningPathScreen.tsx']) {
+    expect(read('app/(tabs)/pets.tsx')).toContain('lessonsHref(pet.id)');
+    expect(read('src/data/useTodayPath.ts')).toContain('lessonsHref(pet.id)');
+    for (const f of ['app/(tabs)/pets.tsx', 'src/data/useTodayPath.ts', 'src/components/care/LearningPathScreen.tsx']) {
       expect(read(f)).not.toContain('full=1');
     }
-    expect(read('app/(tabs)/care.tsx')).toContain('<Redirect href="/pets" />');
+    expect(read('app/care.tsx')).toContain('OldLinkRedirect');
   });
   it('a customer may open it; a Pro or admin account is sent to their own home', () => {
     expect(guardRedirect(accountById('maya')!, '/pets/bella/lessons')).toBeNull();

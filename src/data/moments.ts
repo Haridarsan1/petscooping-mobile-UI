@@ -1,4 +1,5 @@
 import { shiftText } from './today';
+import { healthHref } from './healthLinks';
 import { HouseholdId, HOUSEHOLD_PETS } from './accounts';
 import { Notif } from './appContent';
 import { feedStore, notifsFor, pushNotif, resetFeed, useNotifsFor } from './notifFeed';
@@ -80,7 +81,7 @@ export function addVaccine(petId: string, name: string, by = 'Independent vet V-
   pushNotif({
     id: `n-${id}`, pet: petId, household: h, group: TODAY, time: 'Just now',
     title: `${name} added to ${petName(petId)}’s health wallet`, body: 'Recorded today by an independent licensed veterinarian.',
-    kind: 'shield', href: '/health', category: 'health',
+    kind: 'shield', href: healthHref(petId, 'vaccines'), category: 'health',
   });
   logEvent({ household: h, petId, actor: by, kind: 'health', text: `${name} vaccine recorded (given today).` });
 }

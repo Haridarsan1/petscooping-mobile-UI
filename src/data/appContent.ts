@@ -1,5 +1,6 @@
 import type { HouseholdId } from './accounts';
 import { dm, shiftText } from './today';
+import { healthHref } from './healthLinks';
 import { colors } from '../theme';
 /** Demonstration content for visits, health wallet, notifications and chat. */
 
@@ -135,7 +136,7 @@ export const NOTIFS: Notif[] = [
   { id: 'n1', pet: 'bella', group: 'Today', time: '10:22 AM', title: 'Your Care Pro is on the way', body: 'Yard care for Bella · about 8 minutes away.', kind: 'van', href: '/visits/v_001', ring: true, category: 'visit' },
   { id: 'n2', pet: 'bella', group: 'Today', time: '9:43 AM', title: 'New message from your trainer', body: '“Great progress on Name response this week…”', kind: 'chat', href: '/chat', category: 'message' },
   { id: 'n3', pet: 'bella', group: 'Today', time: '8:00 AM', title: 'Today’s lesson is ready', body: 'Teach “Sit” · 3 minutes · Sit Star stamp up for grabs.', kind: 'book', href: '/care/lesson/sit', category: 'lesson' },
-  { id: 'n4', pet: 'milo', group: 'Earlier', time: 'Yesterday', title: 'Flea & tick reminder, Tuesday', body: 'From your vet’s schedule. Log it when given.', kind: 'shield', href: '/health', category: 'health' },
+  { id: 'n4', pet: 'milo', group: 'Earlier', time: 'Yesterday', title: 'Flea & tick reminder, Tuesday', body: 'From your vet’s schedule. Log it when given.', kind: 'shield', href: healthHref('milo', 'meds'), category: 'health' },
   { id: 'n5', pet: 'bella', group: 'Earlier', time: 'Wed', title: 'Bella’s November recap is ready', body: '9 visits, 41 practice minutes and 3 new stamps.', kind: 'star', href: '/recap', category: 'recap' },
   { id: 'n6', pet: 'milo', group: 'Earlier', time: 'Tue', title: 'Rain expected Thursday', body: 'Litter care is indoors, so Milo’s visit is unchanged.', kind: 'cloud', href: '/plan/manage', category: 'info' },
 ];
@@ -199,7 +200,7 @@ export const NOTIFS_CARTER: Notif[] = [];
 
 export const NOTIFS_LEE: Notif[] = [
   { id: 'ln1', pet: 'pepper', household: 'lee', group: 'Today', time: '8:00 AM', title: 'Today’s lesson is ready', body: 'Gentle play for older legs · 4 minutes.', kind: 'book', href: '/care/lesson/gentle-play', category: 'lesson' },
-  { id: 'ln2', pet: 'pepper', household: 'lee', group: 'Earlier', time: 'Yesterday', title: shiftText('Wellness check-in on Dec 8'), body: 'A home visit with an independent licensed veterinarian. Tap to see what to prepare.', kind: 'shield', href: '/health', category: 'health' },
+  { id: 'ln2', pet: 'pepper', household: 'lee', group: 'Earlier', time: 'Yesterday', title: shiftText('Wellness check-in on Dec 8'), body: 'A home visit with an independent licensed veterinarian. Tap to see what to prepare.', kind: 'shield', href: healthHref('pepper'), category: 'health' },
   { id: 'ln3', pet: 'pepper', household: 'lee', group: 'Earlier', time: 'Tue', title: 'Gentler grooming booked', body: shiftText('Pepper’s grooming on Sat, Dec 5 uses warm towels and no dryer.'), kind: 'book', href: '/services/groom', category: 'info' },
 ];
 

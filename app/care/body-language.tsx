@@ -34,7 +34,7 @@ export default function BodyLanguage() {
   return (
     <View style={styles.root}>
       <View style={[styles.header, { top }]}>
-        <BackButton label="Back to Care" fallback="/care" />
+        <BackButton label="Back to Pets" fallback="/pets" />
         <View accessibilityRole="tablist" style={styles.tabs}>
           {(['explore', 'quiz'] as const).map((t) => {
             const on = tab === t;
@@ -178,7 +178,7 @@ function SwipeQuiz({ cards }: { cards: SwipeQuizCard[] }) {
         </Animated.Text>
         <Button label="Play again" variant="outline" height={52} fontSize={16} onPress={() => { setI(0); setScore(0); setJudged(null); dx.value = 0; setReplay(replay + 1); }} />
         <View style={{ marginTop: 'auto', width: '100%' }}>
-          <Button label="Back to Care" onPress={() => go('/care')} />
+          <Button label="Back to Pets" onPress={() => go('/pets')} />
         </View>
       </View>
     );

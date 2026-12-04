@@ -41,7 +41,8 @@ const TAG: Record<LessonState, { text: string; bg: string; fg: string }> = {
 };
 
 function lessonHref(pathId: string, l: CareLesson) {
-  if (l.state !== 'now') return null;
+  // the current lesson and finished ones open (finished ones for practice); only locked, next and goal nodes stay untappable
+  if (l.state !== 'now' && l.state !== 'done') return null;
   return pathId === 'body' ? '/care/body-language' : `/care/lesson/${l.slug}`;
 }
 

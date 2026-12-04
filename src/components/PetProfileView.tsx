@@ -16,6 +16,7 @@ import { farewellStore } from '../data/appState';
 import { MILESTONES, WEIGHT_HISTORY } from '../data/petFacts';
 import { useTimeline } from '../data/timeline';
 import { TODAY_LABEL } from '../data/today';
+import { healthHref } from '../data/healthLinks';
 import { go } from '../nav';
 import { colors, fonts, radius, type, cardEdge } from '../theme';
 import { useReduceMotion } from '../theme/useReduceMotion';
@@ -301,7 +302,7 @@ export function PetProfileView({ petId, showBack = true }: Props) {
 
           <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(500)} style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <LinkCard title="Health & records" sub="" onPress={() => go(`/health?pet=${pet.id}`)} />
+              <LinkCard title="Health & records" sub="" onPress={() => go(healthHref(pet.id))} />
               <LinkCard title="Pet resume" sub="" onPress={() => go(`/pets/${pet.id}/resume`)} />
               <LinkCard title="Farewell care" sub="" onPress={() => go(`/pets/${pet.id}/farewell`)} />
             </View>

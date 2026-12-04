@@ -2,6 +2,7 @@ import { SHIFT_DAYS, TODAY_ISO, TODAY_MONTH, TODAY_YEAR, addIsoDays, deepShift }
 import { HOUSEHOLD_PETS, HouseholdId } from './accounts';
 import { isFarewell } from './appState';
 import { createStore } from './createStore';
+import { healthHref } from './healthLinks';
 import { pushNotif } from './notifFeed';
 import { logEvent } from './timeline';
 import { WEIGHT_HISTORY } from './petFacts';
@@ -222,17 +223,17 @@ export function needsAttentionForPet(petId: string): AttentionItem[] {
     const st = vaccineStatus(v);
     if (st === 'ok') continue;
     const date = v.nextDue ?? TODAY_ISO;
-    out.push({ id: `a-${v.id}`, petId, kind: 'vaccine', short: `${name} · ${v.name}`, title: `${name}’s ${v.name} ${st === 'expired' ? 'has expired' : st === 'overdue' ? 'is overdue' : 'is due soon'}`, sub: `${st === 'soon' || !v.givenOn ? 'Due' : 'Was due'} ${fmtDate(date)} · set by the vet`, date, status: st, href: '/health?tab=vaccines', action: 'Open vaccines' });
+    out.push({ id: `a-${v.id}`, petId, kind: 'vaccine', short: `${name} · ${v.name}`, title: `${name}’s ${v.name} ${st === 'expired' ? 'has expired' : st === 'overdue' ? 'is overdue' : 'is due soon'}`, sub: `${st === 'soon' || !v.givenOn ? 'Due' : 'Was due'} ${fmtDate(date)} · set by the vet`, date, status: st, href: healthHref(petId, 'vaccines'), action: 'Open vaccines' });
   }
   const lc = licenceCheck(petId);
   const l = licenceOf(petId);
   if (l && lc) {
-    if (lc.blocked) out.push({ id: `a-${l.id}-rabies`, petId, kind: 'rabies-license', short: `${name} · License`, title: `${name}: many areas need a current rabies vaccine to renew. Check your city’s rules.`, sub: `${name}’s license expires ${fmtDate(l.expiresOn)}`, date: l.expiresOn < TODAY_ISO ? l.expiresOn : (vaccinesOf(petId).find((x) => x.name === 'Rabies')?.nextDue ?? l.expiresOn), status: lc.status, href: '/health?tab=documents', action: 'Open license' });
-    else if (lc.status !== 'ok') out.push({ id: `a-${l.id}`, petId, kind: 'license', short: `${name} · License`, title: `${name}’s license ${lc.status === 'expired' ? 'has expired' : 'renews soon'}`, sub: LICENSE_NOTE, date: l.expiresOn, status: lc.status, href: '/health?tab=documents', action: 'Renew' });
+    if (lc.blocked) out.push({ id: `a-${l.id}-rabies`, petId, kind: 'rabies-license', short: `${name} · License`, title: `${name}: many areas need a current rabies vaccine to renew. Check your city’s rules.`, sub: `${name}’s license expires ${fmtDate(l.expiresOn)}`, date: l.expiresOn < TODAY_ISO ? l.expiresOn : (vaccinesOf(petId).find((x) => x.name === 'Rabies')?.nextDue ?? l.expiresOn), status: lc.status, href: healthHref(petId, 'documents'), action: 'Open license' });
+    else if (lc.status !== 'ok') out.push({ id: `a-${l.id}`, petId, kind: 'license', short: `${name} · License`, title: `${name}’s license ${lc.status === 'expired' ? 'has expired' : 'renews soon'}`, sub: LICENSE_NOTE, date: l.expiresOn, status: lc.status, href: healthHref(petId, 'documents'), action: 'Renew' });
   }
   for (const m of medsOf(petId)) {
     const st = statusOf(m.refillOn, 'due');
-    if (st !== 'ok') out.push({ id: `a-${m.id}`, petId, kind: 'med', short: `${name} · ${m.name}`, title: `${name}’s ${m.name} refill`, sub: `Refill by ${fmtDate(m.refillOn)}`, date: m.refillOn, status: st, href: '/health?tab=meds', action: 'Open meds' });
+    if (st !== 'ok') out.push({ id: `a-${m.id}`, petId, kind: 'med', short: `${name} · ${m.name}`, title: `${name}’s ${m.name} refill`, sub: `Refill by ${fmtDate(m.refillOn)}`, date: m.refillOn, status: st, href: healthHref(petId, 'meds'), action: 'Open meds' });
   }
   return out.sort(sortDate);
 }
@@ -332,7 +333,7 @@ export function recordVaccine(i: VaccineInput): VaccineRec {
   const certificate: PetDoc = { id: docId, petId: i.petId, type: 'vaccine', title: `${i.name} certificate`, file: `demo-${docId}.pdf`, issuedOn: given, expiresOn: i.expiresOn, addedBy: by, links: [], demo: true };
   recordsStore.set((s) => ({ vaccines: existing ? s.vaccines.map((v) => (v.id === existing.id ? rec : v)) : [...s.vaccines, rec], docs: [...s.docs, certificate] }));
   if (i.silent) return rec;
-  notifyOwner(i.petId, `n-vx-${rec.id}-${given}`, `${i.name} added to ${petName(i.petId)}’s health wallet`, 'Recorded today by an independent licensed veterinarian. The certificate is in Documents.', '/health?tab=vaccines');
+  notifyOwner(i.petId, `n-vx-${rec.id}-${given}`, `${i.name} added to ${petName(i.petId)}’s health wallet`, 'Recorded today by an independent licensed veterinarian. The certificate is in Documents.', healthHref(i.petId, 'vaccines'));
   const h = householdOfPet(i.petId);
   if (h) logEvent({ household: h, petId: i.petId, actor: by === V3 ? 'Independent vet V-03' : by, kind: 'health', text: `${i.name} vaccine recorded (lot ${rec.lot}). Next due ${fmtDate(i.nextDue)}.` });
   return rec;
@@ -355,7 +356,7 @@ export function setHealthyRange(petId: string, min: number, max: number, by = V3
 export function addMedication(petId: string, m: { name: string; dose: string; schedule: string; refillOn: string }, by = V3) {
   if (!m.name.trim()) return;
   recordsStore.set((s) => ({ meds: [...s.meds, { id: nextId(`m-${petId}`), petId, name: m.name.trim(), dose: m.dose.trim() || 'As directed (demo)', schedule: m.schedule.trim() || 'As directed', refillOn: m.refillOn, log: [], prescribedBy: by }] }));
-  notifyOwner(petId, `n-med-${petId}-${m.name}`, `${m.name} added for ${petName(petId)}`, 'Your vet added a medicine. See the schedule in Meds.', '/health?tab=meds');
+  notifyOwner(petId, `n-med-${petId}-${m.name}`, `${m.name} added for ${petName(petId)}`, 'Your vet added a medicine. See the schedule in Meds.', healthHref(petId, 'meds'));
 }
 /** Owner marks a dose given. Never twice in one day. */
 export function logDose(medId: string, on = TODAY_ISO): boolean {
@@ -409,7 +410,7 @@ export function answerQuestion(id: string, answer: string, by = 'Independent vet
   const q = R().questions.find((x) => x.id === id);
   if (!q) return;
   recordsStore.set((s) => ({ questions: s.questions.map((x) => (x.id === id ? { ...x, answer: answer.trim(), answeredBy: by } : x)) }));
-  notifyOwner(q.petId, `n-ans-${id}`, `Your vet replied about ${petName(q.petId)}`, answer.trim().slice(0, 90), '/health?tab=monitoring');
+  notifyOwner(q.petId, `n-ans-${id}`, `Your vet replied about ${petName(q.petId)}`, answer.trim().slice(0, 90), healthHref(q.petId, 'monitoring'));
 }
 
 /* documents */

@@ -23,7 +23,7 @@ export function LessonHeader({ top, lesson, phase, prog, reduce }: { top: number
 
   return (
     <View style={[styles.header, { top }]}>
-      <BackButton variant="close" label="Close lesson" fallback="/care" />
+      <BackButton variant="close" label="Close lesson" fallback="/pets" />
       <View style={{ flex: 1, gap: 6 }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text3 }}>
           {lesson.pathLabel} · lesson {lesson.lessonNo} of {lesson.lessonTotal} · {phaseName}

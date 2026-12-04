@@ -1,3 +1,4 @@
+import { healthHref } from './healthLinks';
 import type { AccountId } from './accounts';
 import { setFarewell } from './appState';
 import { coordinatorReply } from './chatStore';
@@ -65,9 +66,9 @@ export const VACCINE_DAY: Scenario = {
   blurb: 'The vet records rabies; the owner’s wallet, license check and Needs attention update; Ops compliance clears.',
   start: () => resetRecords(),
   steps: [
-    { title: 'Before: rabies is open', body: 'Maya sees Bella’s rabies due and her license waiting on a current rabies vaccine in Needs attention.', account: 'maya', route: '/health?tab=overview' },
+    { title: 'Before: rabies is open', body: 'Maya sees Bella’s rabies due and her license waiting on a current rabies vaccine in Needs attention.', account: 'maya', route: healthHref('bella', 'overview') },
     { title: 'The vet records rabies', body: 'Independent vet V-03 records Bella’s rabies vaccine with a lot number and the next due date. The certificate says DEMO · not valid.', account: 'vet-v03', route: '/pro/patient/bella', apply: () => { recordVaccine({ petId: 'bella', name: 'Rabies', product: 'DEMO Rabies product', lot: 'DEMO-LOT-9001', expiresOn: '2027-11-30', nextDue: '2027-11-27', by: 'vet-v03' }); } },
-    { title: 'Maya’s wallet updates', body: 'Rabies is Up to date in Vaccines, the certificate is in Documents, and the license check no longer needs a rabies vaccine.', account: 'maya', route: '/health?tab=vaccines' },
+    { title: 'Maya’s wallet updates', body: 'Rabies is Up to date in Vaccines, the certificate is in Documents, and the license check no longer needs a rabies vaccine.', account: 'maya', route: healthHref('bella', 'vaccines') },
     { title: 'Needs attention shrinks', body: 'Home’s Needs attention list drops the rabies and license items for Bella.', account: 'maya', route: '/' },
     { title: 'Ops compliance clears', body: 'The Pet compliance report no longer lists Bella for expiring rabies or license.', account: 'admin', route: '/admin/reports' },
   ],

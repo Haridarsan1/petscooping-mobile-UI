@@ -74,7 +74,7 @@ function Node({ lesson: l, index, hue, href, last, focusSignal, onY }: { lesson:
   const flashRing = useAnimatedStyle(() => ({ opacity: flash.value * 0.7, transform: [{ scale: 1 + flash.value * 0.9 }] }));
   const flashBub = useAnimatedStyle(() => ({ transform: [{ scale: 1 + flash.value * 0.25 }] }));
   const size = goal ? NODE + 14 : NODE;
-  const label = now ? `Start lesson: ${l.title}. ${l.meta}` : `${l.title}. ${l.meta}. ${done ? 'Done' : goal ? 'Path stamp' : 'Locked'}`;
+  const label = now ? `Start lesson: ${l.title}. ${l.meta}` : `${l.title}. ${l.meta}. ${done ? 'Done. Open to practice again' : goal ? 'Path stamp' : 'Locked'}`;
   const body = (
     <View style={{ alignItems: 'center', gap: 8, width: 200 }}>
       <View style={{ width: size, height: size + LIP + 4, alignItems: 'center', justifyContent: 'flex-end' }}>

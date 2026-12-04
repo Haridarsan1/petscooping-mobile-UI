@@ -45,7 +45,7 @@ describe('Vet adds a vaccine -> Maya’s health wallet', () => {
     expect(after.vaccines.find((v) => v.name === 'Rabies')).toMatchObject({ ok: true, status: 'Up to date' });
     expect(after.stats[1][0]).toBe('3 of 3');
     expect(after.records[0].note).toContain('independent licensed veterinarian');
-    expect(notifsFor('rivera')[0]).toMatchObject({ category: 'health', href: '/health' });
+    expect(notifsFor('rivera')[0]).toMatchObject({ category: 'health', href: '/pets/bella/records?tab=vaccines' });
   });
   it('adds a new vaccine row and keeps Ruth’s wallet separate', async () => {
     addVaccine('bella', 'Leptospirosis');

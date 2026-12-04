@@ -29,7 +29,7 @@ export default function LessonRoute() {
   if (lesson === null) {
     return (
       <View style={[styles.root, { paddingTop: top, paddingHorizontal: 24, gap: 14 }]}>
-        <BackButton variant="close" fallback="/care" />
+        <BackButton variant="close" fallback="/pets" />
         <Text accessibilityRole="header" style={type.h1}>This lesson is coming soon</Text>
         <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.text2 }}>
           The demo includes one full animated lesson, “Teach Sit”. Other lessons in the path will arrive with the content team.

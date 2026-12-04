@@ -109,7 +109,7 @@ describe('Vaccine day scenario and demo plumbing', () => {
   });
   it('tour has the Pet ID and vet-vaccine stops and presenter notes cover the new screens', () => {
     expect(TOUR_STEPS.map((s) => s.id)).toEqual(expect.arrayContaining(['petid', 'vet-vaccine']));
-    for (const r of ['/health', '/pets/[id]/resume', '/care/training', '/pro/patients', '/pro/patient/[id]', '/pro/training', '/pro/training/[id]', '/admin/verification']) expect(PRESENTER_NOTES[r]).toBeTruthy();
+    for (const r of ['/pets/[id]/records', '/pets/[id]/resume', '/care/training', '/pro/patients', '/pro/patient/[id]', '/pro/training', '/pro/training/[id]', '/admin/verification']) expect(PRESENTER_NOTES[r]).toBeTruthy();
   });
   it('resetDemo restores records, credentials and training', () => {
     reviewCredential('c-v05-lic', 'approve', 'Ops');

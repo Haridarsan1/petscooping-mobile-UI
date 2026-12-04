@@ -29,7 +29,7 @@ export default function TrainingPlan() {
   return (
     <View style={s.root}>
       <ScrollView contentContainerStyle={{ paddingTop: top, paddingHorizontal: 20, paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
-        <Row><BackButton label="Back to Care" fallback="/care" /><Text accessibilityRole="header" style={[type.h1, { flex: 1, fontSize: 26 }]}>{name}’s training</Text></Row>
+        <Row><BackButton label="Back to Pets" fallback="/pets" /><Text accessibilityRole="header" style={[type.h1, { flex: 1, fontSize: 26 }]}>{name}’s training</Text></Row>
         <VerifiedBadge staffId="trainer-t01" small={false} />
         {ms.length === 0 ? <Card><Sub>No training plan yet. Ask your trainer.</Sub><Button label="Message the care team" variant="outline" height={48} fontSize={15} onPress={() => go('/chat')} /></Card> : null}
         <Card>
