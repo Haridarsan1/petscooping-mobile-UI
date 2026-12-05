@@ -9,7 +9,7 @@ import type { NextVisit } from '../../data/homeData';
 import { useT } from '../../data/i18n';
 import { ServiceIcon } from '../service/ServiceIcon';
 import { farewellStore } from '../../data/appState';
-import { STATUS_TONE, serviceColor, visitStateOf } from '../../theme/serviceColors';
+import { STATUS_TONE, visitStateOf } from '../../theme/serviceColors';
 import { go } from '../../nav';
 import { useTourTarget } from '../demo/useTourTarget';
 import { colors, fonts, radius, cardEdge } from '../../theme';
@@ -21,7 +21,7 @@ export function NextVisitCard({ next }: { next: NextVisit }) {
   const tour = useTourTarget('home-next-visit');
   const quiet = !!farewellStore.use().pets[next.visit.petId ?? ''];
   return (
-    <View {...tour} style={[s.card, { borderLeftColor: serviceColor(next.visit.service, quiet).fill }]}>
+    <View {...tour} style={s.card}>
       <View style={s.top}>
         <ServiceIcon service={next.visit.service} size={48} quiet={quiet} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -39,7 +39,7 @@ export function NextVisitCard({ next }: { next: NextVisit }) {
 }
 
 const s = StyleSheet.create({
-  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, ...cardEdge, borderLeftWidth: 6 },
+  card: { marginHorizontal: 20, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, ...cardEdge },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontFamily: fonts.bodyXBold, fontSize: 17, letterSpacing: -0.2, lineHeight: 22, color: colors.charcoal },
   status: { fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.text2 },
@@ -51,7 +51,7 @@ const s = StyleSheet.create({
 export function PendingVisitCard({ petName }: { petName: string }) {
   const t = useT();
   return (
-    <View style={[s.card, { borderLeftColor: colors.gold }]}>
+    <View style={s.card}>
       <View style={s.top}>
         <Illustration name="van" size={44} />
         <View style={{ flex: 1, gap: 2 }}>

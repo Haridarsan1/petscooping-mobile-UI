@@ -81,6 +81,10 @@ Put this in ONE shared pricing module with unit tests. Every screen reads from i
 
 ## Rules that must survive the rebuild
 
+- Positioning: PawKeep is a free app for every owner (records, reminders, lessons) with member visits where we operate. Onboarding and Home say so.
+- Calm visual system: flat buttons (no darker lip), no colored outlines or left stripes on cards, no rings around icons. Cards sit on the page by a soft shadow. One accent (coral) for the main action; service colors only on small icons and dots.
+- Home answers "what does my pet need today?": greeting, next visit, health (from records), Today taps, Book at home, latest report.
+
 - All prices are labelled “demonstration pricing”. ZIP coverage is demo data.
 - Never show “payment successful” or “booking confirmed” without backend confirmation; use “pending”.
 - Vet care is always described as provided by independent licensed veterinarians.

@@ -17,7 +17,7 @@ import { CustomerVisit, customerVisits, pendingOf, requestChange, scheduleStore,
 import { SERVICE_COLOR } from '../../src/data/servicesContent';
 import { ServiceIcon } from '../../src/components/service/ServiceIcon';
 import { farewellStore } from '../../src/data/appState';
-import { STATUS_TONE, serviceColor, visitStateOf } from '../../src/theme/serviceColors';
+import { STATUS_TONE, visitStateOf } from '../../src/theme/serviceColors';
 import { Illustration, IllustrationName } from '../../src/components/illustrations';
 
 import { staffLabel } from '../../src/data/staff';
@@ -69,7 +69,7 @@ export default function Visits() {
     const live = x.customerVisitId;
     const quietPet = !!farewell[x.petId ?? ''];
     const card = (
-      <View style={[s.card, { borderLeftWidth: 6, borderLeftColor: serviceColor(x.service, quietPet).fill }]}>
+      <View style={s.card}>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <ServiceIcon service={x.service} size={38} quiet={quietPet} />
           <View style={{ flex: 1, gap: 1 }}>
@@ -200,13 +200,13 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   h2: { fontFamily: fonts.bodyXBold, fontSize: 17, color: colors.charcoal },
   card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, gap: 10, ...cardEdge },
-  addCard: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, borderWidth: 2, borderColor: colors.border },
+  addCard: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 12, ...cardEdge },
   addTitle: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   title: { fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal },
   sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text3 },
   dot: { width: 12, height: 12, borderRadius: 6 },
   pend: { backgroundColor: colors.goldTint, borderRadius: 12, padding: 10 },
-  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.border },
+  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   chip: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: colors.inverse, borderColor: colors.charcoal },
   chipTxt: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },

@@ -76,14 +76,13 @@ export const shadows = {
   }) as ViewStyle,
 } as const;
 
-/** Content card edge: a 1px warm border and a soft shadow. Cards never look pressable; only buttons, chips and tiles have a lip. */
-export const cardEdge = { borderWidth: 1, borderColor: colors.border, ...shadows.soft } as ViewStyle;
+/** Content card edge: no outline, only a soft two-layer shadow. Cards sit on the page by depth, never by a colored border. */
+export const cardEdge = { borderWidth: 0, ...shadows.soft } as ViewStyle;
 /** Kept for existing imports: now the card edge. */
 export const chunky = cardEdge;
-/** The thick border with a darker bottom lip, only for things you press (round header buttons, choice tiles, the demo fab). */
+/** Things you press (round header buttons, choice tiles, the demo fab): a hairline and a small shadow, no lip. */
 export const pressEdge = {
-  borderWidth: 2,
+  borderWidth: 1,
   borderColor: colors.border,
-  borderBottomWidth: 5,
-  borderBottomColor: colors.lip,
+  ...shadows.chip,
 } as ViewStyle;

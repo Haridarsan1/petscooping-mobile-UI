@@ -109,7 +109,7 @@ export function EmergencyCardSheet({ petId, visible, onClose }: { petId: string;
   );
 }
 const s = StyleSheet.create({
-  card: { flex: 1, borderRadius: 24, padding: 16, gap: 8, justifyContent: 'space-between', borderBottomWidth: 5, borderBottomColor: colors.lip },
+  card: { flex: 1, borderRadius: 24, padding: 16, gap: 8, justifyContent: 'space-between' },
   photo: { width: 72, height: 72, borderRadius: 20 },
   k: { fontFamily: fonts.bodyXBold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.sageDark },
   v: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.charcoal },

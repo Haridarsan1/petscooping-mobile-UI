@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ReferralField } from '../src/components/partners/ReferralField';
-import { Pip } from '../src/components/pip/Pip';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import { AnimatedPressable as Pressable } from '../src/components/motion/AnimatedPressable';
 import { Text } from '../src/components/ScaledText';
@@ -10,21 +9,20 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { Button } from '../src/components/Button';
 import { Chip } from '../src/components/Chip';
-import { CheckIcon, PawIcon, PinIcon, PlayIcon } from '../src/components/Icons';
-import { StampBadge } from '../src/components/StampBadge';
+import { CheckIcon, PawIcon, PinIcon } from '../src/components/Icons';
+import { usd } from '../src/data/booking';
+import { fromPrice } from '../src/pricing/services';
 import { api } from '../src/data/api';
 import { petImages } from '../src/data/images';
-import { CoverageResult, LifeStage, Species, StarterPlanItem } from '../src/data/types';
+import { CoverageResult, LifeStage, Species } from '../src/data/types';
 import { startTour } from '../src/data/demoActions';
 import { go, useTopPad } from '../src/nav';
-import { colors, fonts, type, cardEdge } from '../src/theme';
+import { colors, fonts, cardEdge } from '../src/theme';
 import { useReduceMotion } from '../src/theme/useReduceMotion';
 
 const STAGES: [LifeStage, string][] = [['young', 'New pet'], ['adult', 'Adult'], ['senior', 'Senior']];
@@ -51,7 +49,7 @@ function Copy({ eyebrow, title, body }: { eyebrow: string; title: string; body: 
   const { height } = useWindowDimensions();
   const compact = height < 700;
   return (
-    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(150)} style={[styles.copy, compact ? { paddingTop: 16, gap: 8 } : null]}>
+    <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170).delay(150)} style={[styles.copy, compact ? { paddingTop: 16, gap: 8 } : null]}>
       <Text style={styles.eyebrow}>{eyebrow}</Text>
       <Text accessibilityRole="header" style={[styles.h1, compact ? { fontSize: 22, lineHeight: 27 } : null]}>{title}</Text>
       <Text style={[styles.p, compact ? { fontSize: 15, lineHeight: 20 } : null]}>{body}</Text>
@@ -68,7 +66,7 @@ function TimelineCard() {
   const fill = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   const labels = ['New pet', 'Adult', 'Senior', 'Farewell'];
   return (
-    <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(300)} style={styles.timeline}>
+    <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170).delay(300)} style={styles.timeline}>
       <View style={styles.track}>
         <Animated.View style={[styles.trackFill, fill]} />
       </View>
@@ -76,7 +74,7 @@ function TimelineCard() {
         {labels.map((l, i) => (
           <Animated.Text
             key={l}
-            entering={FadeInDown.springify().damping(10).stiffness(170).delay(700 + i * 500)}
+            entering={FadeInDown.springify().damping(14).stiffness(170).delay(700 + i * 500)}
             style={[styles.stageLbl, i === 3 ? { color: colors.text3 } : null]}
           >
             {l}
@@ -87,19 +85,40 @@ function TimelineCard() {
   );
 }
 
-function PulsePlay() {
-  const reduce = useReduceMotion();
-  const p = useSharedValue(0);
-  useEffect(() => {
-    if (reduce) return;
-    p.value = withRepeat(withSequence(withTiming(1, { duration: 1600 }), withTiming(0, { duration: 0 })), -1);
-  }, [reduce, p]);
-  const ring = useAnimatedStyle(() => ({ opacity: 0.45 * (1 - p.value), transform: [{ scale: 1 + 0.7 * p.value }] }));
+/** The free care plan a new owner gets on day one: what is due and when. Reminders only; no visit is booked. */
+type CareItem = { title: string; note: string };
+function firstYearPlan(kind: Species, stage: LifeStage): CareItem[] {
+  const dog = kind === 'dog';
+  const parasites = { title: dog ? 'Flea, tick and heartworm' : 'Flea and parasite prevention', note: 'Monthly reminder' };
+  if (stage === 'young') return [
+    { title: dog ? 'Puppy vaccine schedule' : 'Kitten vaccine schedule', note: 'Boosters every 3–4 weeks until 16 weeks' },
+    { title: 'First vet check', note: 'Within the first two weeks home' },
+    parasites,
+    { title: dog ? 'Puppy basics' : 'Kitten basics', note: 'Short lessons, free' },
+  ];
+  if (stage === 'senior') return [
+    { title: 'Check-up twice a year', note: 'We remind you a month ahead' },
+    { title: 'Weight and mobility log', note: 'Spot changes early' },
+    parasites,
+    { title: 'Medicine reminders', note: 'Add any daily medicine' },
+  ];
+  return [
+    { title: 'Yearly check-up', note: 'We remind you a month ahead' },
+    { title: 'Vaccines', note: 'Upload records once, we track the dates' },
+    parasites,
+    { title: 'Dental check', note: 'Once a year' },
+  ];
+}
+
+function VisitChip() {
   return (
-    <View style={styles.playBox}>
-      <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 12, backgroundColor: colors.coralFill }, ring]} />
-      <PlayIcon size={18} />
-    </View>
+    <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170).delay(350)} style={styles.lessonChip}>
+      <View style={styles.playBox}><CheckIcon size={18} color={colors.onFill} /></View>
+      <View style={{ gap: 2 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Yard care · done 10:42</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Gate closed · 3 photos · verified pro</Text>
+      </View>
+    </Animated.View>
   );
 }
 
@@ -111,13 +130,11 @@ export default function Welcome() {
   const [kind, setKind] = useState<Species>('dog');
   const [name, setName] = useState('Bella');
   const [stage, setStage] = useState<LifeStage>('young');
-  const [plan, setPlan] = useState<StarterPlanItem[]>([]);
   const displayName = name.trim() || 'Your pet';
   const previewImg = kind === 'dog' ? 'bella' : 'milo';
 
-  useEffect(() => {
-    if (step === 5) api.getStarterPlan(kind, stage).then(setPlan);
-  }, [step, kind, stage]);
+  const plan = firstYearPlan(kind, stage);
+  const memberFrom = fromPrice(kind === 'dog' ? 'yard' : 'litter');
 
   const inStory = step < 3;
 
@@ -135,38 +152,31 @@ export default function Welcome() {
               <PawIcon size={20} />
               <Text style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.charcoal }}>PawKeep</Text>
             </View>
-            <View style={{ position: 'absolute', right: 16, bottom: 16 }}><Pip state="wave" size={84} /></View>
           </Hero>
-          <Copy eyebrow="One subscription · One caring team" title="Everything your pet needs." body="Yard care, litter care, grooming, home vet visits and training, coordinated by one team you can actually reach." />
+          <Copy eyebrow="Free for every pet owner" title="Your pet’s whole life, in one app." body="Records, vaccines and reminders in one calm place, from the day they come home to the very end." />
         </View>
       )}
       {step === 1 && (
         <View style={styles.fill}>
           <Hero img="milo" alt="Tabby cat relaxing on a sofa"><TimelineCard /></Hero>
-          <Copy eyebrow="Whole-life care" title="From first walk to forever." body="Every visit, record and milestone lives on one timeline. Care adapts as your pet grows, and we stay with you at the end." />
+          <Copy eyebrow="Always know what’s due" title="Nothing slips through." body="Vaccines, medicine, check-ups and grooming on one timeline. We remind you before anything is late." />
         </View>
       )}
       {step === 2 && (
         <View style={styles.fill}>
-          <Hero img="rosie" alt="Corgi puppy looking up attentively">
-            <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(350)} style={styles.lessonChip}>
-              <PulsePlay />
-              <View style={{ gap: 2 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: colors.charcoal }}>Teach “Sit”</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>Animated lesson · 3 min</Text>
-              </View>
-            </Animated.View>
+          <Hero img="rosie" alt="Corgi puppy looking up in a clean backyard">
+            <VisitChip />
           </Hero>
-          <Copy eyebrow="Learn together" title="We guide you, step by step." body="Short animated lessons show exactly how to train and care for your pet, with gentle help when it isn’t working yet." />
+          <Copy eyebrow="PawKeep Members" title="Trusted help, at your door." body="Where we operate, one tap brings a vetted scooper, groomer or trainer to your door at member prices. Home vet visits come from independent licensed veterinarians." />
         </View>
       )}
 
       {step === 3 && (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: top + 20, paddingHorizontal: 28, paddingBottom: 32, gap: 20 }}>
-          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 20 }}>
+          <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170)} style={{ gap: 20 }}>
             <View style={styles.pinBox}><PinIcon /></View>
-            <Text accessibilityRole="header" style={[styles.h1, { fontSize: 26, lineHeight: 31 }]}>Do we care for pets near you?</Text>
-            <Text style={styles.p}>Enter your ZIP code to check coverage.</Text>
+            <Text accessibilityRole="header" style={[styles.h1, { fontSize: 26, lineHeight: 31 }]}>Where do you live?</Text>
+            <Text style={styles.p}>The app works everywhere in the US. Your ZIP tells us whether member visits are available near you too.</Text>
             <View style={{ gap: 8 }}>
               <Text style={styles.label}>ZIP code</Text>
               <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -180,15 +190,15 @@ export default function Welcome() {
                 />
                 <Button label="Check" variant="dark" height={56} fontSize={16} radius={16} onPress={async () => setCoverage(await api.checkCoverage(zip))} />
               </View>
-              <Text style={styles.hint}>Try 78704, 78701 or 78745. Coverage shown is demonstration data.</Text>
+              <Text style={styles.hint}>Try 78704 (visits available) or 10001 (app only). Demonstration data.</Text>
             </View>
             {coverage?.covered && (
-              <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={{ gap: 16 }}>
+              <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170)} style={{ gap: 16 }}>
                 <View style={styles.okCard} accessibilityLiveRegion="polite">
                   <View style={styles.okDot}><CheckIcon size={18} color={colors.onFill} /></View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>Great news, we’re in {coverage.city}</Text>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>All six services available in your area.</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>Member visits are available in {coverage.city}</Text>
+                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text2 }}>Scooping, grooming, training and home vet visits, whenever you want them.</Text>
                   </View>
                 </View>
                 <ReferralField />
@@ -196,12 +206,13 @@ export default function Welcome() {
               </Animated.View>
             )}
             {coverage && !coverage.covered && (
-              <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170)} style={styles.noCard} accessibilityLiveRegion="polite">
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>We’re not in your area yet</Text>
+              <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170)} style={styles.noCard} accessibilityLiveRegion="polite">
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.charcoal }}>Visits aren’t in your area yet</Text>
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text3 }}>
-                  Join the waitlist and we’ll tell you the day we arrive. Meanwhile, every training lesson is free to explore.
+                  Everything else works today: records, reminders and lessons. We’ll tell you the day visits arrive.
                 </Text>
-                <Button label="Join the waitlist" variant="outline" height={48} fontSize={16} />
+                <Button label="Continue with the free app" height={48} fontSize={16} onPress={() => setStep(4)} />
+                <Button label="Notify me when visits arrive" variant="outline" height={48} fontSize={16} />
               </Animated.View>
             )}
           </Animated.View>
@@ -246,9 +257,8 @@ export default function Welcome() {
                 {kind === 'dog' ? 'Dog' : 'Cat'} · {STAGES.find(([id]) => id === stage)?.[1]}
               </Text>
             </View>
-            <Text style={styles.passportTag}>PASSPORT</Text>
           </View>
-          <Button label={`Build ${displayName}’s plan`} onPress={() => setStep(5)} />
+          <Button label={`Set up ${displayName}’s care plan`} onPress={() => setStep(5)} />
         </ScrollView>
       )}
 
@@ -258,26 +268,31 @@ export default function Welcome() {
           <View style={styles.avatarBox}>
             <Image source={petImages[previewImg]} style={styles.avatar} accessibilityLabel="" />
           </View>
-          <Animated.Text entering={FadeInDown.springify().damping(10).stiffness(170).delay(200)} accessibilityRole="header" style={[styles.h1, { fontSize: 22, textAlign: 'center', lineHeight: 28 }]}>
-            {displayName}’s starter plan is ready
+          <Animated.Text entering={FadeInDown.springify().damping(14).stiffness(170).delay(150)} accessibilityRole="header" style={[styles.h1, { fontSize: 22, textAlign: 'center', lineHeight: 28 }]}>
+            {displayName}’s care plan is ready
           </Animated.Text>
-          {plan.map((p, i) => (
-            <Animated.View key={p.title} entering={FadeInDown.springify().damping(10).stiffness(170).delay(400 + i * 200)} style={styles.planItem}>
-              <View style={styles.planCheck}><CheckIcon size={16} color={colors.sageDark} /></View>
-              <View style={{ flex: 1, gap: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{p.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{p.note}</Text>
-              </View>
+          <Text style={[styles.hint, { textAlign: 'center', marginTop: -6 }]}>Free · reminders are on · edit any time</Text>
+          <View style={styles.planList}>
+            {plan.map((p, i) => (
+              <Animated.View key={p.title} entering={FadeInDown.springify().damping(14).stiffness(170).delay(300 + i * 120)} style={[styles.planItem, i > 0 ? styles.planDivider : null]}>
+                <View style={styles.planCheck}><CheckIcon size={16} color={colors.sageDark} /></View>
+                <View style={{ flex: 1, gap: 1 }}>
+                  <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 16, color: colors.charcoal }}>{p.title}</Text>
+                  <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text3 }}>{p.note}</Text>
+                </View>
+              </Animated.View>
+            ))}
+          </View>
+          {coverage?.covered ? (
+            <Animated.View entering={FadeInDown.springify().damping(14).stiffness(170).delay(900)} style={styles.memberCard}>
+              <Text style={{ fontFamily: fonts.bodyXBold, fontSize: 15, color: colors.charcoal }}>Optional: PawKeep Weekly</Text>
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.text2 }}>
+                A {kind === 'dog' ? 'yard' : 'litter'} visit every week, a health note each time, and member prices on grooming and home vet visits. From {usd(memberFrom)}/mo (demo pricing). Add it later from Home.
+              </Text>
             </Animated.View>
-          ))}
-          <Animated.View entering={FadeInDown.springify().damping(10).stiffness(170).delay(1100)} style={styles.stampCard}>
-            <StampBadge text="HELLO" delay={1300} />
-            <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, color: colors.goldDark }}>
-              First passport stamp earned: welcome to PawKeep, {displayName}.
-            </Text>
-          </Animated.View>
+          ) : null}
           <View style={{ marginTop: 'auto' }}>
-            <Button label="Save plan and create account" onPress={() => go('/sign-in')} />
+            <Button label="Create my free account" onPress={() => go('/sign-in')} />
           </View>
         </ScrollView>
       )}
@@ -314,7 +329,7 @@ const styles = StyleSheet.create({
   trackFill: { height: 4, backgroundColor: colors.coralFill, borderRadius: 4 },
   stageLbl: { flex: 1, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 13, color: colors.charcoal },
   lessonChip: { position: 'absolute', left: 20, bottom: 20, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.overlay, borderRadius: 18, paddingVertical: 12, paddingLeft: 12, paddingRight: 16 },
-  playBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.coralFill, alignItems: 'center', justifyContent: 'center' },
+  playBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.leaf, alignItems: 'center', justifyContent: 'center' },
   storyNav: { position: 'absolute', left: 28, right: 28, bottom: 24, gap: 12 },
   pinBox: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.pinkTint, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.bodyXBold, fontSize: 14, color: colors.charcoal },
@@ -325,14 +340,15 @@ const styles = StyleSheet.create({
   noCard: { gap: 14, backgroundColor: colors.card, borderRadius: 18, padding: 18, ...cardEdge },
   progress: { height: 8, borderRadius: 8, backgroundColor: colors.border, overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.coralFill },
-  species: { flex: 1, height: 150, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },
+  species: { flex: 1, height: 150, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },
   speciesImg: { width: 84, height: 84, borderRadius: 42 },
   nameInput: { height: 54, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.card, paddingHorizontal: 18, fontFamily: fonts.bodyBold, fontSize: 17, color: colors.charcoal },
   preview: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.inverse, borderRadius: 22, padding: 14 },
-  passportTag: { position: 'absolute', right: 14, top: 14, fontFamily: fonts.bodyXBold, fontSize: 13, color: colors.pink },
-  avatarBox: { alignSelf: 'center', width: 120, height: 120, marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 60, borderWidth: 3, borderStyle: 'dashed', borderColor: colors.pink },
-  avatar: { width: 100, height: 100, borderRadius: 50 },
-  planItem: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
+  avatarBox: { alignSelf: 'center', width: 112, height: 112, marginTop: 8, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 104, height: 104, borderRadius: 52 },
+  planList: { backgroundColor: colors.card, borderRadius: 20, ...cardEdge },
+  planItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  planDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   planCheck: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.sageLight, alignItems: 'center', justifyContent: 'center' },
-  stampCard: { backgroundColor: colors.goldTint, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', gap: 10, alignItems: 'center' },
+  memberCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 16, gap: 6 },
 });

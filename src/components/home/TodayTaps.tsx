@@ -7,7 +7,7 @@ import { addEntry, canLogCare, entriesOf, logMedicine, todayItems, careLogStore 
 import { useCan } from '../../data/session';
 import { openAskOwner, pushToast } from '../../data/ui';
 import { go } from '../../nav';
-import { colors, fonts, radius } from '../../theme';
+import { cardEdge, colors, fonts, radius } from '../../theme';
 import { CARE_COLORS } from '../../theme/careColors';
 import { TODAY_ISO } from '../../data/today';
 
@@ -45,9 +45,9 @@ export function TodayTaps({ petId }: { petId: string }) {
         {TAPS.map((t) => {
           const d = done[t.id];
           return (
-            <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={d ? `${t.done}. Log again` : `Log: ${t.label}`} onPress={() => press(t)} style={[s.btn, { backgroundColor: d ? colors.leafTint : t.tint }]}>
+            <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={d ? `${t.done}. Log again` : `Log: ${t.label}`} onPress={() => press(t)} style={[s.btn, { backgroundColor: d ? colors.leafTint : colors.card }, d ? null : cardEdge]}>
               <Illustration name={t.art} size={36} />
-              <Text style={[s.label, { color: d ? colors.leafInk : t.ink }]}>{d ? t.done : t.label}</Text>
+              <Text style={[s.label, { color: d ? colors.leafInk : colors.charcoal }]}>{d ? t.done : t.label}</Text>
             </Pressable>
           );
         })}
